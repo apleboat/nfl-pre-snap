@@ -1,0 +1,19 @@
+[project]
+name = "nfl-pre-snap"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Rajvir Singh", email = "support@presnap.dev" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "nflreadpy>=0.1.5",
+]
+
+[project.scripts]
+nfl-pre-snap = "nfl_pre_snap:main"
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"

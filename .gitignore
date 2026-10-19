@@ -1,0 +1,42 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# macOS
+.DS_Store
+
+# Node tooling
+node_modules/
+
+# Raw / cached NFL data (re-download with nflreadpy)
+data/
+*.parquet
+*.csv
+*.feather
+*.arrow
+*.duckdb
+*.sqlite
+*.sqlite3
+.nflreadpy_cache/
+
+# AI agent / skills / memory tooling
+.claude/
+.agents/
+.cmem-projects/
+.claude-mem/
+agent-transcripts/
+skills-lock.json
+.mcp.json
+.github/copilot-instructions.md
+CLAUDE.md
+AGENTS.md
+
+# Stray installer
+get-pip.py
