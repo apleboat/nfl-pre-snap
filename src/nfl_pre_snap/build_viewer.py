@@ -9,6 +9,7 @@ Output: data/view/player_stats_<season>.html (git-ignored; open it in a browser)
 import argparse
 import json
 import sys
+import webbrowser
 from pathlib import Path
 
 import polars as pl
@@ -358,6 +359,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"build failed for season {args.season}: {e!r}", file=sys.stderr)
         return 1
     print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB)")
+    webbrowser.open(out.resolve().as_uri())
     return 0
 
 
