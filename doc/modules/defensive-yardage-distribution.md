@@ -8,17 +8,17 @@
 
 **Formula:**
 
-```text
+
 Role Yardage Share = Yards Allowed to Role / Total Receiving Yards Allowed
 Role Yards Allowed per Game = Yards Allowed to Role / Games Sampled
-```
+
 
 **Example (hypothetical):** Across five games, a defense allows 1,050 total receiving yards, including 420 to WR1s.
 
-```text
+
 WR1 share = 420 / 1,050 = 40%
 WR1 yards allowed per game = 420 / 5 = 84
-```
+
 
 **Output:** Defensive team, role, games sampled, yardage share, and yards allowed per game.
 

@@ -8,22 +8,22 @@
 
 **Formula (starting hypothesis):**
 
-```text
+
 Matchup Factor = Defense Role Yards Allowed / League Role Yards Average
 Projected Yards = Player Pregame Average × Matchup Factor
 Difference vs Line = Projected Yards − Sportsbook Line
-```
+
 
 **Example (entirely hypothetical):**
 
-```text
+
 Puka average = 90 yards
 49ers WR1 yards allowed/game = 84
 League WR1 average = 74.5
 Matchup factor = 84 / 74.5 = 1.128
 Projection = 90 × 1.128 ≈ 101.5 yards
 Line = 88.5 → difference = +13.0 yards
-```
+
 
 **Output:** Projected yards, comparison to the line, and calculation inputs. A positive difference means the projection is above the line; it does **not** by itself establish over probability, value, or a recommended bet.
 
