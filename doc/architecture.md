@@ -1,8 +1,13 @@
 # Current Architecture
 
-As of December 14, 2026. This shows what exists today, not what is planned.
+As of December 16, 2026. This shows what exists today, not what is planned.
 
-PRESNAP is a Python pipeline that produces a static HTML viewer. There is no server, database or API.
+PRESNAP has two separate parts:
+
+- `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
+- `engine/` (Java, Spring Boot) is a web server. So far it has one endpoint and does not read any NFL data.
+
+There is no database yet, and the two parts are not connected.
 
 ```mermaid
 flowchart TD
@@ -24,9 +29,16 @@ flowchart TD
     R --> B
     B --> H
     H --> W
+
+    subgraph engine["engine/ (Java, Spring Boot), port 8080"]
+        P["PingController<br/>GET /api/ping"]
+        A["Actuator<br/>GET /actuator/health"]
+    end
+
+    C[curl or browser] -->|HTTP| P & A
 ```
 
-## Components
+## Pipeline components
 
 All modules are in `pipeline/src/nfl_pre_snap/`.
 
@@ -39,6 +51,18 @@ All modules are in `pipeline/src/nfl_pre_snap/`.
 
 Only regular-season data is kept. `players.parquet` maps snap-count player IDs to the IDs used in player stats.
 
+## Engine components
+
+| File (under `engine/`) | Job |
+| --- | --- |
+| `pom.xml` | Dependencies and build (Maven) |
+| `src/main/java/com/presnap/engine/EngineApplication.java` | Starts the server |
+| `src/main/java/com/presnap/engine/PingController.java` | `GET /api/ping` returns `{"app":"presnap-engine"}` |
+| `src/main/resources/application.properties` | Settings (only the app name so far) |
+| `src/test/java/com/presnap/engine/EngineApplicationTests.java` | Checks that the app starts |
+
+Actuator provides `GET /actuator/health`.
+
 ## Where the logic lives
 
 | Logic | Location |
@@ -49,7 +73,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 
 ## Running it
 
-From `pipeline/`:
+Pipeline, from `pipeline/`:
 
 ```sh
 uv run python -m nfl_pre_snap.ingest_player_stats
@@ -60,6 +84,28 @@ uv run view
 
 Existing files are not downloaded again unless you pass `--force`.
 
+Engine, from `engine/`:
+
+```sh
+./mvnw test
+./mvnw spring-boot:run
+```
+
 ## Stack
 
-Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and vanilla JavaScript.
+Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and vanilla JavaScript. The engine uses Java 21, Spring Boot 4.2.0 and Maven.
+
+## Key decisions
+
+| Decision | Why | Rejected |
+| --- | --- | --- |
+| Java engine in its own `engine/` folder | Separate language and build from the pipeline | One mixed project |
+| Maven | Common and easy to read | Gradle |
+| No database dependency yet | The app would not start without a configured database | Adding PostgreSQL now |
+
+## Glossary
+
+- **Controller:** a class that maps URLs to Java methods.
+- **Record:** a short Java class for plain data. Spring returns it as JSON.
+- **Actuator:** Spring Boot's built-in health and status endpoints.
+- **Maven wrapper (`./mvnw`):** runs Maven without installing it.
