@@ -26,17 +26,5 @@ data/
 *.sqlite3
 .nflreadpy_cache/
 
-# AI agent / skills / memory tooling
-.claude/
-.agents/
-.cmem-projects/
-.claude-mem/
-agent-transcripts/
-skills-lock.json
-.mcp.json
-.github/copilot-instructions.md
-CLAUDE.md
-AGENTS.md
-
 # Stray installer
 get-pip.py
