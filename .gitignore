@@ -26,5 +26,8 @@ data/
 *.sqlite3
 .nflreadpy_cache/
 
+# Small sample data bundled inside the Java engine (kept in git on purpose)
+!engine/src/main/resources/sample/*.csv
+
 # Stray installer
 get-pip.py
