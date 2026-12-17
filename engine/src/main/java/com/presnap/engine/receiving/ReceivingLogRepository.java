@@ -18,6 +18,8 @@ import org.springframework.stereotype.Repository;
  * Data access for weekly receiving logs.
  *
  * For now the data is a small CSV bundled inside the app (src/main/resources/sample).
+ * Every game the player took an offensive snap in has a row, including games with
+ * zero targets, so per-game averages count those games too.
  * It is read once, when Spring creates this bean at startup, and kept in memory.
  * The rest of the app only calls findByPlayer and findSeason, so the data source
  * can change later without touching the service or controller.
@@ -26,7 +28,7 @@ import org.springframework.stereotype.Repository;
 public class ReceivingLogRepository {
 
     static final String SAMPLE_FILE = "sample/receiving_2025_sample.csv";
-    private static final int COLUMN_COUNT = 15;
+    private static final int COLUMN_COUNT = 17;
 
     /** All rows, grouped by player id, each list sorted by season then week. */
     private final Map<String, List<WeeklyReceiving>> rowsByPlayer;
@@ -93,6 +95,7 @@ public class ReceivingLogRepository {
                 f[6], f[7],
                 Integer.parseInt(f[8]), Integer.parseInt(f[9]), Integer.parseInt(f[10]),
                 Integer.parseInt(f[11]), Integer.parseInt(f[12]), Integer.parseInt(f[13]),
-                Double.parseDouble(f[14]));
+                Double.parseDouble(f[14]),
+                Integer.parseInt(f[15]), Double.parseDouble(f[16]));
     }
 }

@@ -40,6 +40,19 @@ class ReceivingLogControllerTests {
     }
 
     @Test
+    void includesSnapShareForEachGame() {
+        // Week 13: St. Brown left early and played 6% of offensive snaps.
+        assertThat(mvc.get().uri("/api/players/{id}/receiving", ST_BROWN))
+                .hasStatusOk()
+                .bodyJson()
+                .satisfies(json -> {
+                    assertThat(json).extractingPath("$.games[?(@.week == 13)].offenseSnapShare")
+                            .asArray().containsExactly(0.06);
+                    assertThat(json).extractingPath("$.games[0].offenseSnaps").isNotNull();
+                });
+    }
+
+    @Test
     void unknownPlayerReturns404() {
         assertThat(mvc.get().uri("/api/players/{id}/receiving", "00-0000000"))
                 .hasStatus(HttpStatus.NOT_FOUND);

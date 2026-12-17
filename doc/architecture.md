@@ -73,7 +73,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
 | `src/main/java/com/presnap/engine/receiving/WeeklyReceiving.java`, `ReceivingLog.java` | Records for one CSV row and for the JSON response |
-| `src/main/resources/sample/receiving_2025_sample.csv` | 165 regular-season games for the ten 2025 receiving-yard leaders (nflverse `stats_player_week_2025`) |
+| `src/main/resources/sample/receiving_2025_sample.csv` | 165 regular-season games for the ten 2025 receiving-yard leaders (nflverse `stats_player_week_2025`, plus snaps from `snap_counts_2025`) |
 | `src/main/resources/application.properties` | Settings (only the app name so far) |
 | `src/test/java/com/presnap/engine/EngineApplicationTests.java` | Checks that the app starts |
 | `src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java` | Calls the receiving endpoint through MockMvc: success, 404s, bad season |
@@ -81,7 +81,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 
 Sample player IDs: `00-0038543` Jaxon Smith-Njigba, `00-0039075` Puka Nacua, `00-0037247` George Pickens, `00-0036900` Ja'Marr Chase, `00-0036963` Amon-Ra St. Brown, `00-0037744` Trey McBride, `00-0039064` Zay Flowers, `00-0037239` Chris Olave, `00-0036554` Nico Collins, `00-0037240` Jameson Williams.
 
-The sample only has games where the player recorded a stat. Games with snaps but no target are missing (see the M2 audit), so per-game averages here are slightly high for low-usage players.
+The sample was checked against 2025 PFR snap counts: every regular-season game where one of these players took an offensive snap has a row, so per-game averages count every game played. A game with snaps but no target would appear as a row of zeros (none of these ten had one in 2025). Each row also carries `offense_snaps` and `offense_pct` from snap counts.
 
 Actuator provides `GET /actuator/health`.
 

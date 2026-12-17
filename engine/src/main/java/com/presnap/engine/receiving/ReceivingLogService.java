@@ -32,7 +32,8 @@ public class ReceivingLogService {
                 .map(r -> new ReceivingLog.Game(
                         r.week(), r.gameId(), r.team(), r.opponent(),
                         r.targets(), r.receptions(), r.receivingYards(), r.receivingTds(),
-                        r.airYards(), r.yardsAfterCatch(), r.targetShare()))
+                        r.airYards(), r.yardsAfterCatch(), r.targetShare(),
+                        r.offenseSnaps(), r.offenseSnapShare()))
                 .toList();
 
         int yards = rows.stream().mapToInt(WeeklyReceiving::receivingYards).sum();

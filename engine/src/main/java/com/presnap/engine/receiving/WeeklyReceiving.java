@@ -22,5 +22,7 @@ public record WeeklyReceiving(
         int receivingTds,
         int airYards,
         int yardsAfterCatch,
-        double targetShare) {
+        double targetShare,
+        int offenseSnaps,
+        double offenseSnapShare) {
 }
