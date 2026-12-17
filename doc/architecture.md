@@ -1,13 +1,13 @@
 # Current Architecture
 
-As of December 16, 2026. This shows what exists today, not what is planned.
+As of December 17, 2026. This shows what exists today, not what is planned.
 
 PRESNAP has two separate parts:
 
 - `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
-- `engine/` (Java, Spring Boot) is a web server. So far it has one endpoint and does not read any NFL data.
+- `engine/` (Java, Spring Boot) is a web server. It serves a player's weekly receiving log from a small 2025 sample CSV bundled inside the app.
 
-There is no database yet, and the two parts are not connected.
+There is no database, and the two parts are not connected. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
 ```mermaid
 flowchart TD
@@ -33,9 +33,14 @@ flowchart TD
     subgraph engine["engine/ (Java, Spring Boot), port 8080"]
         P["PingController<br/>GET /api/ping"]
         A["Actuator<br/>GET /actuator/health"]
+        RC["ReceivingLogController<br/>GET /api/players/{id}/receiving"]
+        RS[ReceivingLogService]
+        RR[ReceivingLogRepository]
+        CSV[("receiving_2025_sample.csv<br/>bundled resource")]
+        RC --> RS --> RR --> CSV
     end
 
-    C[curl or browser] -->|HTTP| P & A
+    C[curl or browser] -->|HTTP| P & A & RC
 ```
 
 ## Pipeline components
@@ -58,8 +63,18 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `pom.xml` | Dependencies and build (Maven) |
 | `src/main/java/com/presnap/engine/EngineApplication.java` | Starts the server |
 | `src/main/java/com/presnap/engine/PingController.java` | `GET /api/ping` returns `{"app":"presnap-engine"}` |
+| `src/main/java/com/presnap/engine/receiving/ReceivingLogController.java` | `GET /api/players/{playerId}/receiving?season=2025`; 404 if the player has no games |
+| `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Builds the log and season totals from the rows |
+| `src/main/java/com/presnap/engine/receiving/ReceivingLogRepository.java` | Reads the sample CSV once at startup and keeps it in memory |
+| `src/main/java/com/presnap/engine/receiving/WeeklyReceiving.java`, `ReceivingLog.java` | Records for one CSV row and for the JSON response |
+| `src/main/resources/sample/receiving_2025_sample.csv` | 165 regular-season games for the ten 2025 receiving-yard leaders (nflverse `stats_player_week_2025`) |
 | `src/main/resources/application.properties` | Settings (only the app name so far) |
 | `src/test/java/com/presnap/engine/EngineApplicationTests.java` | Checks that the app starts |
+| `src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java` | Calls the receiving endpoint through MockMvc: success, 404s, bad season |
+
+Sample player IDs: `00-0038543` Jaxon Smith-Njigba, `00-0039075` Puka Nacua, `00-0037247` George Pickens, `00-0036900` Ja'Marr Chase, `00-0036963` Amon-Ra St. Brown, `00-0037744` Trey McBride, `00-0039064` Zay Flowers, `00-0037239` Chris Olave, `00-0036554` Nico Collins, `00-0037240` Jameson Williams.
+
+The sample only has games where the player recorded a stat. Games with snaps but no target are missing (see the M2 audit), so per-game averages here are slightly high for low-usage players.
 
 Actuator provides `GET /actuator/health`.
 
@@ -70,6 +85,7 @@ Actuator provides `GET /actuator/health`.
 | Download and regular-season filter | Ingest modules |
 | Joins between datasets | `build_viewer`, Python |
 | Season totals, averages, records | JavaScript inside the HTML page |
+| Receiving log season totals | `ReceivingLogService`, Java |
 
 ## Running it
 
@@ -89,11 +105,12 @@ Engine, from `engine/`:
 ```sh
 ./mvnw test
 ./mvnw spring-boot:run
+curl localhost:8080/api/players/00-0036963/receiving
 ```
 
 ## Stack
 
-Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and vanilla JavaScript. The engine uses Java 25, Spring Boot 4.2.0 and Maven.
+Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and vanilla JavaScript. The engine uses Java 21, Spring Boot 4.2.0 and Maven.
 
 ## Key decisions
 
@@ -102,10 +119,16 @@ Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and v
 | Java engine in its own `engine/` folder | Separate language and build from the pipeline | One mixed project |
 | Maven | Common and easy to read | Gradle |
 | No database dependency yet | The app would not start without a configured database | Adding PostgreSQL now |
+| Sample data as a CSV on the classpath, read into memory | No database or extra library; the file ships inside the jar | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
+| Controller, service, repository layers | Each layer has one job, so the CSV can be swapped for another source later without touching the HTTP code | Everything in the controller |
 
 ## Glossary
 
 - **Controller:** a class that maps URLs to Java methods.
 - **Record:** a short Java class for plain data. Spring returns it as JSON.
+- **Service:** a class (`@Service`) that holds the logic between the controller and the data.
+- **Repository:** a class (`@Repository`) that fetches data. Here it reads a CSV; later it could read anything else.
+- **Constructor injection:** Spring creates each bean once and passes it into the constructor of the class that needs it.
+- **MockMvc:** sends fake HTTP requests to the controllers in a test, without starting a real server.
 - **Actuator:** Spring Boot's built-in health and status endpoints.
 - **Maven wrapper (`./mvnw`):** runs Maven without installing it.
