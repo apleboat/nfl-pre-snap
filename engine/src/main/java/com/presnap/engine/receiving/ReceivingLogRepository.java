@@ -45,6 +45,16 @@ public class ReceivingLogRepository {
                 .toList();
     }
 
+    /**
+     * The most recent row for every player in the data, one per player.
+     * Used by player search to get each player's name, position and current team.
+     */
+    public List<WeeklyReceiving> findLatestRowPerPlayer() {
+        return rowsByPlayer.values().stream()
+                .map(List::getLast)
+                .toList();
+    }
+
     private static List<WeeklyReceiving> load(String path) {
         var resource = new ClassPathResource(path);
         try (var reader = new BufferedReader(

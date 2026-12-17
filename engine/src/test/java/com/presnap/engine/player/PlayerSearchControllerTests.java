@@ -1,0 +1,63 @@
+package com.presnap.engine.player;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class PlayerSearchControllerTests {
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @Test
+    void findsPlayerByPartOfName() {
+        assertThat(mvc.get().uri("/api/players?name=amon"))
+                .hasStatusOk()
+                .bodyJson()
+                .satisfies(json -> {
+                    assertThat(json).extractingPath("$.length()").isEqualTo(1);
+                    assertThat(json).extractingPath("$[0].playerId").isEqualTo("00-0036963");
+                    assertThat(json).extractingPath("$[0].name").isEqualTo("Amon-Ra St. Brown");
+                    assertThat(json).extractingPath("$[0].team").isEqualTo("DET");
+                    assertThat(json).extractingPath("$[0].receivingLogUrl")
+                            .isEqualTo("/api/players/00-0036963/receiving");
+                });
+    }
+
+    @Test
+    void ignoresCasePunctuationAndSpaces() {
+        assertThat(mvc.get().uri("/api/players?name=JAMARR"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$[0].name").isEqualTo("Ja'Marr Chase");
+        assertThat(mvc.get().uri("/api/players?name=amon ra"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$[0].name").isEqualTo("Amon-Ra St. Brown");
+    }
+
+    @Test
+    void noMatchReturnsEmptyList() {
+        assertThat(mvc.get().uri("/api/players?name=zzz"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.length()").isEqualTo(0);
+    }
+
+    @Test
+    void noNameReturnsEveryPlayerSortedByName() {
+        assertThat(mvc.get().uri("/api/players"))
+                .hasStatusOk()
+                .bodyJson()
+                .satisfies(json -> {
+                    assertThat(json).extractingPath("$.length()").isEqualTo(10);
+                    assertThat(json).extractingPath("$[0].name").isEqualTo("Amon-Ra St. Brown");
+                });
+    }
+}

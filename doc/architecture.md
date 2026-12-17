@@ -34,13 +34,16 @@ flowchart TD
         P["PingController<br/>GET /api/ping"]
         A["Actuator<br/>GET /actuator/health"]
         RC["ReceivingLogController<br/>GET /api/players/{id}/receiving"]
+        PC["PlayerSearchController<br/>GET /api/players?name="]
+        PS[PlayerSearchService]
         RS[ReceivingLogService]
         RR[ReceivingLogRepository]
         CSV[("receiving_2025_sample.csv<br/>bundled resource")]
         RC --> RS --> RR --> CSV
+        PC --> PS --> RR
     end
 
-    C[curl or browser] -->|HTTP| P & A & RC
+    C[curl or browser] -->|HTTP| P & A & RC & PC
 ```
 
 ## Pipeline components
@@ -66,11 +69,15 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogController.java` | `GET /api/players/{playerId}/receiving?season=2025`; 404 if the player has no games |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Builds the log and season totals from the rows |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogRepository.java` | Reads the sample CSV once at startup and keeps it in memory |
+| `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players (empty list if none, every player if no name) |
+| `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
+| `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
 | `src/main/java/com/presnap/engine/receiving/WeeklyReceiving.java`, `ReceivingLog.java` | Records for one CSV row and for the JSON response |
 | `src/main/resources/sample/receiving_2025_sample.csv` | 165 regular-season games for the ten 2025 receiving-yard leaders (nflverse `stats_player_week_2025`) |
 | `src/main/resources/application.properties` | Settings (only the app name so far) |
 | `src/test/java/com/presnap/engine/EngineApplicationTests.java` | Checks that the app starts |
 | `src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java` | Calls the receiving endpoint through MockMvc: success, 404s, bad season |
+| `src/test/java/com/presnap/engine/player/PlayerSearchControllerTests.java` | Calls player search: partial name, case and punctuation, no match, no name |
 
 Sample player IDs: `00-0038543` Jaxon Smith-Njigba, `00-0039075` Puka Nacua, `00-0037247` George Pickens, `00-0036900` Ja'Marr Chase, `00-0036963` Amon-Ra St. Brown, `00-0037744` Trey McBride, `00-0039064` Zay Flowers, `00-0037239` Chris Olave, `00-0036554` Nico Collins, `00-0037240` Jameson Williams.
 
@@ -105,6 +112,7 @@ Engine, from `engine/`:
 ```sh
 ./mvnw test
 ./mvnw spring-boot:run
+curl "localhost:8080/api/players?name=amon"
 curl localhost:8080/api/players/00-0036963/receiving
 ```
 
