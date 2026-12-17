@@ -1,7 +1,7 @@
 [project]
 name = "nfl-pre-snap"
 version = "0.1.0"
-description = "Add your description here"
+description = "PRESNAP data pipeline: ingest nflverse data to raw Parquet and build a local HTML viewer"
 readme = "README.md"
 authors = [
     { name = "Rajvir Singh", email = "support@presnap.dev" }
@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "nflreadpy>=0.1.5",
+    "polars>=1.30",
 ]
 
 [project.scripts]
@@ -18,3 +19,8 @@ view = "nfl_pre_snap.build_viewer:main"
 [build-system]
 requires = ["uv_build>=0.13.0,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
