@@ -93,7 +93,7 @@ Engine, from `engine/`:
 
 ## Stack
 
-Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and vanilla JavaScript. The engine uses Java 21, Spring Boot 4.2.0 and Maven.
+Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and vanilla JavaScript. The engine uses Java 25, Spring Boot 4.2.0 and Maven.
 
 ## Key decisions
 
