@@ -1,0 +1,55 @@
+/*
+  PRESNAP shared styles.
+  Spring Boot serves this file at /css/style.css. Pages link it with:
+    <link rel="stylesheet" href="/css/style.css">
+  Colours come from tokens.css (load it first). Only use semantic tokens here.
+  Custom fonts: put the files in ../fonts/ and add an @font-face rule here
+  (see fonts/README.md).
+*/
+/* FK Grotesk (trial). Weights 400, 500, 700; the browser uses 700 where CSS asks for 600.
+   The trial files lack some characters (for example % # $ + = ·); those fall back to the
+   system font listed after it in font-family. */
+@font-face { font-family: "FK Grotesk"; src: url("/fonts/FKGroteskTrial-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "FK Grotesk"; src: url("/fonts/FKGroteskTrial-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "FK Grotesk"; src: url("/fonts/FKGroteskTrial-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+/* FK Raster Grotesk (trial), Sharp cut: pixel-style numerals for the stat tiles. One weight only. */
+@font-face { font-family: "FK Raster Grotesk"; src: url("/fonts/fk-raster-grotesk/FKRasterGroteskTrial-Sharp.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 var(--font-body);
+       background: var(--bg); color: var(--ink); }
+header { padding: 20px 24px 8px; }
+header h1 { margin: 0; font-size: 20px; letter-spacing: .02em; }
+header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+main > * { min-width: 0; }
+main { display: grid; grid-template-columns: 280px 1fr; gap: 16px; padding: 12px 24px 32px; align-items: start; }
+@media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+input { width: 100%; padding: 9px 11px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+ul { list-style: none; margin: 12px 0 0; padding: 0; }
+li button { width: 100%; text-align: left; background: none; border: 0; border-radius: 8px;
+            padding: 8px 10px; font: inherit; color: inherit; cursor: pointer; display: flex; justify-content: space-between; }
+li button:hover, li button:focus-visible { background: var(--active); outline: none; }
+li button[aria-current="true"] { background: var(--accent-soft); }
+.meta { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); padding: 24px 4px; }
+h2 { margin: 0; font-size: 22px; }
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 16px 0; }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.tile b { display: block; font-family: var(--font-numeral); font-weight: 400; font-size: 26px; line-height: 1.15; }
+.tile span { color: var(--muted); font-size: 12px; }
+h3 { font-size: 14px; margin: 20px 0 6px; }
+.legend { color: var(--muted); font-size: 12px; margin: 0 0 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; }
+svg text { font-size: 11px; fill: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+th { color: var(--muted); font-weight: 600; }
+.snap { display: inline-flex; align-items: center; gap: 6px; }
+.snap span { display: inline-block; height: 6px; background: var(--data); border-radius: 3px; }
+.low td { color: var(--muted); }
+.table-wrap { overflow-x: auto; }

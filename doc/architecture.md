@@ -5,7 +5,7 @@ As of December 17, 2026. This shows what exists today, not what is planned.
 PRESNAP has two separate parts:
 
 - `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
-- `engine/` (Java, Spring Boot) is a web server. It serves a player's weekly receiving log from a small 2025 sample CSV bundled inside the app.
+- `engine/` (Java, Spring Boot) is a web server. It serves a player's weekly receiving log from a small 2025 sample CSV bundled inside the app, plus a research page at `http://localhost:8080/` that shows that data.
 
 There is no database, and the two parts are not connected. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
@@ -36,6 +36,7 @@ flowchart TD
         RC["ReceivingLogController<br/>GET /api/players/{id}/receiving"]
         PC["PlayerSearchController<br/>GET /api/players?name="]
         PS[PlayerSearchService]
+        UI["static/index.html<br/>research page at /"]
         RS[ReceivingLogService]
         RR[ReceivingLogRepository]
         CSV[("receiving_2025_sample.csv<br/>bundled resource")]
@@ -44,6 +45,8 @@ flowchart TD
     end
 
     C[curl or browser] -->|HTTP| P & A & RC & PC
+    C -->|opens /| UI
+    UI -->|fetch JSON| PC & RC
 ```
 
 ## Pipeline components
@@ -73,10 +76,15 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
 | `src/main/java/com/presnap/engine/receiving/WeeklyReceiving.java`, `ReceivingLog.java` | Records for one CSV row and for the JSON response |
+| `src/main/resources/static/index.html` | Research page served at `/`: search box, season totals, yards-by-week chart, game log with snap share. Plain HTML, CSS and JavaScript, no build step |
+| `src/main/resources/static/css/tokens.css` | Design tokens: the rose/carbon/paper palette plus semantic names (`--bg`, `--ink`, `--accent`, `--data`); a dark theme is defined but off. Load before `style.css` |
+| `src/main/resources/static/css/style.css` | Shared page styles, served at `/css/style.css`; uses only semantic tokens from `tokens.css` |
+| `src/main/resources/static/fonts/` | Font files, served at `/fonts/...`; README shows the `@font-face` rule |
 | `src/main/resources/sample/receiving_2025_sample.csv` | 165 regular-season games for the ten 2025 receiving-yard leaders (nflverse `stats_player_week_2025`, plus snaps from `snap_counts_2025`) |
 | `src/main/resources/application.properties` | Settings (only the app name so far) |
 | `src/test/java/com/presnap/engine/EngineApplicationTests.java` | Checks that the app starts |
 | `src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java` | Calls the receiving endpoint through MockMvc: success, 404s, bad season |
+| `src/test/java/com/presnap/engine/ResearchPageTests.java` | Checks the research page is served |
 | `src/test/java/com/presnap/engine/player/PlayerSearchControllerTests.java` | Calls player search: partial name, case and punctuation, no match, no name |
 
 Sample player IDs: `00-0038543` Jaxon Smith-Njigba, `00-0039075` Puka Nacua, `00-0037247` George Pickens, `00-0036900` Ja'Marr Chase, `00-0036963` Amon-Ra St. Brown, `00-0037744` Trey McBride, `00-0039064` Zay Flowers, `00-0037239` Chris Olave, `00-0036554` Nico Collins, `00-0037240` Jameson Williams.
@@ -112,6 +120,7 @@ Engine, from `engine/`:
 ```sh
 ./mvnw test
 ./mvnw spring-boot:run
+open http://localhost:8080/
 curl "localhost:8080/api/players?name=amon"
 curl localhost:8080/api/players/00-0036963/receiving
 ```
@@ -128,6 +137,7 @@ Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and v
 | Maven | Common and easy to read | Gradle |
 | No database dependency yet | The app would not start without a configured database | Adding PostgreSQL now |
 | Sample data as a CSV on the classpath, read into memory | No database or extra library; the file ships inside the jar | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
+| Research page as one static HTML file in Spring Boot | Nothing extra to install or run; same server and port as the API | A separate React app (more setup; worth it once the UI grows) |
 | Controller, service, repository layers | Each layer has one job, so the CSV can be swapped for another source later without touching the HTTP code | Everything in the controller |
 
 ## Glossary

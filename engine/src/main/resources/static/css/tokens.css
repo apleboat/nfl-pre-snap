@@ -1,0 +1,67 @@
+/*
+  PRESNAP design tokens: "Rag paper, carbon & rose signal" (Direction A, Risograph).
+  Load this file BEFORE style.css. Change colours here, never in style.css.
+
+  Two layers:
+  1. Palette tokens (--paper-*, --carbon-*, --rose-*, --grey-*): the raw colours,
+     named for what they are. Don't use them directly in components.
+  2. Semantic tokens (--bg, --ink, --accent, ...): named for the job they do.
+     Components use only these, so a theme switch just remaps this layer.
+*/
+:root {
+  /* ---- Palette: light grounds ---- */
+  --paper-50:  #FBF9FA;  /* uncoated rag paper ground (39%) */
+  --paper-100: #F1ECEE;  /* rose-ash bento container (13%) */
+  --paper-0:   #FFFFFF;  /* crisp KPI tiles & hairlines (5%) */
+  --paper-200: #E6DCE0;  /* active tab & featured tile (3%) */
+
+  /* ---- Palette: carbon (dark grounds) ---- */
+  --carbon-900: #0A0809; /* deepest rail & terminal (10%) */
+  --carbon-800: #120E10; /* carbon-plum dark band (17%) */
+  --carbon-700: #1A1417; /* elevated modal & quotes (8%) */
+  --carbon-600: #241C20; /* primary ink & chips (1.5%) */
+
+  /* ---- Palette: rose signal ---- */
+  --rose-500: #F387A1;   /* riso rose: CTA, accent & glow */
+  --rose-400: #FFA6BC;   /* hover bloom & frosted dock */
+  --rose-700: #C45371;   /* deep: mosaic midtone & status */
+  --rose-100: #FFD9E3;   /* rose tint */
+
+  /* ---- Palette: neutrals & support ---- */
+  --grey-600: #6E6166;
+  --grey-400: #A89CA1;
+  --blue-400: #7A9CE8;   /* secondary data series */
+
+  /* ---- Type ---- */
+  --font-body:    "FK Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-numeral: "FK Raster Grotesk", "FK Grotesk", -apple-system, sans-serif;  /* big stat numbers */
+
+  /* ---- Semantic: light theme (default) ---- */
+  --bg:           var(--paper-50);   /* page ground */
+  --surface:      var(--paper-0);    /* containers, cards (white; rose-ash --paper-100 removed by request) */
+  --card:         var(--paper-0);    /* tiles, inputs, tables */
+  --active:       var(--paper-200);  /* selected / featured */
+  --ink:          var(--carbon-600); /* main text */
+  --muted:        var(--grey-600);   /* secondary text */
+  --line:         var(--paper-200);  /* borders, grid lines */
+  --accent:       var(--rose-500);   /* focus, highlights, CTA */
+  --accent-hover: var(--rose-400);
+  --accent-soft:  var(--rose-100);   /* selected row background */
+  --data:         var(--rose-700);   /* main chart series (darker for contrast on paper) */
+  --data-alt:     var(--blue-400);   /* second chart series */
+  --low:          var(--grey-400);   /* de-emphasised data */
+}
+
+/* Dark theme, ready but off. Turn it on with <html data-theme="dark">. */
+[data-theme="dark"] {
+  --bg:          var(--carbon-800);
+  --surface:     var(--carbon-700);
+  --card:        var(--carbon-600);
+  --active:      var(--carbon-900);
+  --ink:         var(--paper-100);
+  --muted:       var(--grey-400);
+  --line:        var(--carbon-600);
+  --accent-soft: var(--carbon-900);
+  --data:        var(--rose-500);
+  --low:         var(--grey-600);
+}
