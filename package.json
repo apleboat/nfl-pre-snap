@@ -1,0 +1,7 @@
+{
+  "name": "presnap",
+  "private": true,
+  "scripts": {
+    "start": "cd engine && ./mvnw spring-boot:run"
+  }
+}

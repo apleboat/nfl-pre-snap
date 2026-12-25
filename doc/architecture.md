@@ -115,11 +115,24 @@ uv run view
 
 Existing files are not downloaded again unless you pass `--force`.
 
-Engine, from `engine/`:
+Run the engine and web page together from the repository root with npm and JDK 21. No `npm install` is needed.
+
+```sh
+npm start
+```
+
+Open [the research page](http://localhost:8080/) once Spring Boot starts. The same server handles the API. Press Ctrl+C to stop both.
+
+To test or start the engine directly from `engine/`:
 
 ```sh
 ./mvnw test
 ./mvnw spring-boot:run
+```
+
+With the server running, try these in another terminal.
+
+```sh
 open http://localhost:8080/
 curl "localhost:8080/api/players?name=amon"
 curl localhost:8080/api/players/00-0036963/receiving
