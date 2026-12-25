@@ -10,7 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * HTTP layer: maps a URL to a method, reads the inputs, returns JSON.
  *
- * GET /api/players/{playerId}/receiving?season=2025
+ * GET /api/players/{playerId}/receiving?season=2025&beforeWeek=10
  */
 @RestController
 class ReceivingLogController {
@@ -24,8 +24,12 @@ class ReceivingLogController {
     @GetMapping("/api/players/{playerId}/receiving")
     ReceivingLog receivingLog(
             @PathVariable String playerId,
-            @RequestParam(defaultValue = "2025") int season) {
-        return service.getLog(playerId, season)
+            @RequestParam(defaultValue = "2025") int season,
+            @RequestParam(required = false) Integer beforeWeek) {
+        if (beforeWeek != null && (beforeWeek < 1 || beforeWeek > 18)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "beforeWeek must be 1–18");
+        }
+        return service.getLog(playerId, season, beforeWeek)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
                         "No receiving games for player " + playerId + " in " + season));

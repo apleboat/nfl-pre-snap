@@ -40,12 +40,66 @@ class ReceivingLogControllerTests {
     }
 
     @Test
+    void beforeWeekTenSkipsTheByeAndHidesAllLaterResultsAndWarnings() {
+        assertThat(mvc.get().uri("/api/players/{id}/receiving?beforeWeek=10", ST_BROWN))
+                .hasStatusOk().bodyJson().satisfies(json -> {
+                    assertThat(json).extractingPath("$.cutoffWeek").isEqualTo(10);
+                    assertThat(json).extractingPath("$.sampleSize").isEqualTo(8);
+                    assertThat(json).extractingPath("$.excludedFutureWeeks").asArray()
+                            .containsExactly(10, 11, 12, 13, 14, 15, 16, 17, 18);
+                    assertThat(json).extractingPath("$.games[*].week").asArray()
+                            .containsExactly(1, 2, 3, 4, 5, 6, 7, 9);
+                    assertThat(json).extractingPath("$.totals.games").isEqualTo(8);
+                    assertThat(json).extractingPath("$.totals.targets").isEqualTo(74);
+                    assertThat(json).extractingPath("$.totals.receptions").isEqualTo(59);
+                    assertThat(json).extractingPath("$.totals.receivingYards").isEqualTo(635);
+                    assertThat(json).extractingPath("$.totals.receivingTds").isEqualTo(7);
+                    assertThat(json).extractingPath("$.totals.yardsPerGame").isEqualTo(79.4);
+                    assertThat(json).extractingPath("$.totals.healthySnapAvg").isEqualTo(79.4);
+                    assertThat(json).extractingPath("$.caveats").asArray().isEmpty();
+                });
+    }
+
+    @Test
+    void weekOneHasNoGamesOrAverages() {
+        assertThat(mvc.get().uri("/api/players/{id}/receiving?beforeWeek=1", ST_BROWN))
+                .hasStatusOk().bodyJson().satisfies(json -> {
+                    assertThat(json).extractingPath("$.sampleSize").isEqualTo(0);
+                    assertThat(json).extractingPath("$.games").asArray().isEmpty();
+                    assertThat(json).extractingPath("$.totals.yardsPerGame").isNull();
+                    assertThat(json).extractingPath("$.totals.healthySnapAvg").isNull();
+                    assertThat(json).extractingPath("$.caveats").asArray().hasSize(1);
+                });
+    }
+
+    @Test
+    void smallSampleWarningStopsAtFourGames() {
+        assertThat(mvc.get().uri("/api/players/{id}/receiving?beforeWeek=4", ST_BROWN))
+                .hasStatusOk().bodyJson().extractingPath("$.caveats[0]").asString().contains("Small sample");
+        assertThat(mvc.get().uri("/api/players/{id}/receiving?beforeWeek=5", ST_BROWN))
+                .hasStatusOk().bodyJson().extractingPath("$.caveats").asArray().isEmpty();
+    }
+
+    @Test
+    void invalidWeekReturns400() {
+        for (String week : new String[]{"0", "19", "abc"}) {
+            assertThat(mvc.get().uri("/api/players/{id}/receiving?beforeWeek={week}", ST_BROWN, week))
+                    .hasStatus(HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @Test
     void includesSnapShareForEachGame() {
         // Week 13: St. Brown left early and played 6% of offensive snaps.
         assertThat(mvc.get().uri("/api/players/{id}/receiving", ST_BROWN))
                 .hasStatusOk()
                 .bodyJson()
                 .satisfies(json -> {
+                    assertThat(json).extractingPath("$.cutoffWeek").isNull();
+                    assertThat(json).extractingPath("$.excludedFutureWeeks").asArray().isEmpty();
+                    assertThat(json).extractingPath("$.totals.yardsPerGame").isEqualTo(82.4);
+                    assertThat(json).extractingPath("$.totals.healthySnapAvg").isEqualTo(87.6);
+                    assertThat(json).extractingPath("$.caveats[0]").asString().contains("Week 13", "6%");
                     assertThat(json).extractingPath("$.games[?(@.week == 13)].offenseSnapShare")
                             .asArray().containsExactly(0.06);
                     assertThat(json).extractingPath("$.games[0].offenseSnaps").isNotNull();

@@ -11,6 +11,10 @@ public record ReceivingLog(
         String playerName,
         String position,
         int season,
+        Integer cutoffWeek,
+        int sampleSize,
+        List<Integer> excludedFutureWeeks,
+        List<String> caveats,
         SeasonTotals totals,
         List<Game> games) {
 
@@ -21,7 +25,8 @@ public record ReceivingLog(
             int receptions,
             int receivingYards,
             int receivingTds,
-            double yardsPerGame) {
+            Double yardsPerGame,
+            Double healthySnapAvg) {
     }
 
     /** One game. Player name and position are left out because they sit at the top. */

@@ -20,6 +20,10 @@
 </header>
 <main>
   <section class="card" aria-label="Player search">
+    <label for="beforeWeek">Game window</label>
+    <select id="beforeWeek">
+      <option value="">Full season</option>
+    </select>
     <label for="q">Search players</label>
     <input id="q" type="search" placeholder="e.g. amon, puka, mcbride" autocomplete="off">
     <ul id="results"></ul>
@@ -71,42 +75,73 @@ $("#results").addEventListener("click", (e) => {
   selectedId = btn.dataset.id;
   document.querySelectorAll("#results button").forEach((b) =>
     b.setAttribute("aria-current", b === btn));
-  showLog(btn.dataset.url);
+  selectedUrl = btn.dataset.url;
+  showLog();
 });
 
 // ---- Game log: calls GET /api/players/{id}/receiving -------------------
-async function showLog(url) {
-  const log = await getJson(url);
+let selectedUrl;
+let requestNumber = 0;
+const windowSelect = $("#beforeWeek");
+for (let week = 1; week <= 18; week++) {
+  windowSelect.add(new Option("Before Week " + week, week));
+}
+windowSelect.addEventListener("change", () => {
+  if (selectedUrl) showLog();
+});
+
+async function showLog() {
+  const request = ++requestNumber;
+  const url = new URL(selectedUrl, location.origin);
+  if (windowSelect.value) url.searchParams.set("beforeWeek", windowSelect.value);
+  $("#detail").textContent = "Loading games…";
+  let log;
+  try {
+    log = await getJson(url);
+  } catch {
+    if (request === requestNumber) $("#detail").textContent = "Could not load games. Please try again.";
+    return;
+  }
+  // A slower response for a previous selection must never restore hidden games.
+  if (request !== requestNumber) return;
   const t = log.totals;
   $("#detail").innerHTML = `
     <h2>${esc(log.playerName)}</h2>
-    <div class="meta">${esc(log.position)} · ${log.season} season</div>
+    <div class="meta">${esc(log.position)} · ${log.season} · ${log.cutoffWeek ? "Before Week " + log.cutoffWeek : "Full season"}</div>
     <div class="tiles">
       ${tile(t.games, "Games")}${tile(t.targets, "Targets")}${tile(t.receptions, "Receptions")}
-      ${tile(t.receivingYards.toLocaleString(), "Rec yards")}${tile(t.receivingTds, "TDs")}${tile(t.yardsPerGame, "Yards / game")}
+      ${tile(t.receivingYards.toLocaleString(), "Rec yards")}${tile(t.receivingTds, "TDs")}${tile(t.yardsPerGame ?? "—", "Yards / game")}
     </div>
+    <div><strong>${t.healthySnapAvg ?? "—"}</strong> yards / game with 50%+ of offensive snaps</div>
+    ${log.caveats.map((message) => `<p class="caveat">${esc(message)}</p>`).join("")}
+    <div id="weekly"></div>`;
+  if (!log.sampleSize) {
+    $("#weekly").textContent = "No games played in this window.";
+    return;
+  }
+  $("#weekly").innerHTML = `
     <h3>Receiving yards by week</h3>
     <p class="legend">
       <i style="background:var(--data)"></i>Played 50%+ of snaps
       <i style="background:var(--low)"></i>Under 50% of snaps
-      <i style="background:none;border-top:2px dashed var(--ink);height:0;border-radius:0"></i>Season average (${t.yardsPerGame})
+      <i style="background:none;border-top:2px dashed var(--ink);height:0;border-radius:0"></i>Raw average (${t.yardsPerGame})
       · – = bye or missed game
     </p>
-    ${chart(log.games, t.yardsPerGame)}
+    ${chart(log.games, t.yardsPerGame, (log.cutoffWeek ?? 19) - 1)}
     <h3>Game log</h3>
     <div class="table-wrap">${table(log.games)}</div>`;
 }
 
 const tile = (value, label) => `<div class="tile"><b>${esc(value)}</b><span>${label}</span></div>`;
 
-// Bar chart drawn as inline SVG: one slot per week 1–18, so bye weeks and
+// Bar chart drawn as inline SVG: one slot per visible week, so bye weeks and
 // missed games show as gaps instead of silently disappearing.
-function chart(games, avg) {
+function chart(games, avg, weeks) {
   const W = 720, H = 220, padL = 34, padB = 22, padT = 10;
   const byWeek = new Map(games.map((g) => [g.week, g]));
   const max = Math.max(50, ...games.map((g) => g.receivingYards));
   const top = Math.ceil(max / 50) * 50;
-  const slot = (W - padL) / 18, barW = slot * 0.62;
+  const slot = (W - padL) / weeks, barW = Math.min(60, slot * 0.62);
   const y = (v) => padT + (H - padT - padB) * (1 - Math.max(v, 0) / top);
 
   let out = "";
@@ -114,7 +149,7 @@ function chart(games, avg) {
     out += `<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>
             <text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end" font-family="var(--font-numeral)" font-size="12">${v}</text>`;
   }
-  for (let wk = 1; wk <= 18; wk++) {
+  for (let wk = 1; wk <= weeks; wk++) {
     const x = padL + (wk - 1) * slot + (slot - barW) / 2;
     const g = byWeek.get(wk);
     out += `<text x="${x + barW / 2}" y="${H - 6}" text-anchor="middle">${wk}</text>`;
@@ -131,7 +166,7 @@ function chart(games, avg) {
   }
   out += `<line x1="${padL}" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"
-            aria-label="Receiving yards by week, season average ${avg}">${out}</svg>`;
+            aria-label="Receiving yards by week, raw average ${avg}">${out}</svg>`;
 }
 
 function table(games) {

@@ -69,25 +69,35 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `pom.xml` | Dependencies and build (Maven) |
 | `src/main/java/com/presnap/engine/EngineApplication.java` | Starts the server |
 | `src/main/java/com/presnap/engine/PingController.java` | `GET /api/ping` returns `{"app":"presnap-engine"}` |
-| `src/main/java/com/presnap/engine/receiving/ReceivingLogController.java` | `GET /api/players/{playerId}/receiving?season=2025`; 404 if the player has no games |
-| `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Builds the log and season totals from the rows |
+| `src/main/java/com/presnap/engine/receiving/ReceivingLogController.java` | `GET /api/players/{playerId}/receiving?season=2025&beforeWeek=10` with optional week cutoff, 404 for missing player or season |
+| `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Filters games before calculating totals, averages and caveats |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogRepository.java` | Reads the sample CSV once at startup and keeps it in memory |
 | `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players (empty list if none, every player if no name) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
 | `src/main/java/com/presnap/engine/receiving/WeeklyReceiving.java`, `ReceivingLog.java` | Records for one CSV row and for the JSON response |
-| `src/main/resources/static/index.html` | Research page served at `/`: search box, season totals, yards-by-week chart, game log with snap share. Plain HTML, CSS and JavaScript, no build step |
+| `src/main/resources/static/index.html` | Research page served at `/`: search box, week selector, filtered totals and caveats, yards-by-week chart, game log with snap share. Plain HTML, CSS and JavaScript, no build step |
 | `src/main/resources/static/css/tokens.css` | Design tokens: the rose/carbon/paper palette plus semantic names (`--bg`, `--ink`, `--accent`, `--data`); a dark theme is defined but off. Load before `style.css` |
 | `src/main/resources/static/css/style.css` | Shared page styles, served at `/css/style.css`; uses only semantic tokens from `tokens.css` |
 | `src/main/resources/static/fonts/` | Font files, served at `/fonts/...`; README shows the `@font-face` rule |
 | `src/main/resources/sample/receiving_2025_sample.csv` | 165 regular-season games for the ten 2025 receiving-yard leaders (nflverse `stats_player_week_2025`, plus snaps from `snap_counts_2025`) |
 | `src/main/resources/application.properties` | Settings (only the app name so far) |
 | `src/test/java/com/presnap/engine/EngineApplicationTests.java` | Checks that the app starts |
-| `src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java` | Calls the receiving endpoint through MockMvc: success, 404s, bad season |
+| `src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java` | Calls the receiving endpoint through MockMvc: cutoffs, averages, caveats, 404s and invalid inputs |
 | `src/test/java/com/presnap/engine/ResearchPageTests.java` | Checks the research page is served |
 | `src/test/java/com/presnap/engine/player/PlayerSearchControllerTests.java` | Calls player search: partial name, case and punctuation, no match, no name |
 
 Sample player IDs: `00-0038543` Jaxon Smith-Njigba, `00-0039075` Puka Nacua, `00-0037247` George Pickens, `00-0036900` Ja'Marr Chase, `00-0036963` Amon-Ra St. Brown, `00-0037744` Trey McBride, `00-0039064` Zay Flowers, `00-0037239` Chris Olave, `00-0036554` Nico Collins, `00-0037240` Jameson Williams.
+
+### Receiving window walkthrough
+
+The research page can replay what was available before a week. Filtering in Java keeps future performances out of the cards, chart and warnings, so you can compare the raw average with a higher-workload sample.
+
+1. Select **Before Week 10** and Amon-Ra St. Brown, or run `curl 'localhost:8080/api/players/00-0036963/receiving?beforeWeek=10'`. The controller accepts weeks 1–18. Omitting the parameter gives the full season with `cutoffWeek: null` and `excludedFutureWeeks: []`.
+2. The service checks for a known season first, then keeps games with week < 10. The response has `cutoffWeek: 10`, `excludedFutureWeeks: [10,11,12,13,14,15,16,17,18]` (calendar weeks regardless of participation) and `sampleSize: 8` because Week 8 was a bye.
+3. The eight games total 635 yards. Both `totals.yardsPerGame` and `totals.healthySnapAvg` are 79.4. The latter includes only games with at least 50% offensive snaps. Snap share measures playing time and cannot establish health.
+4. Switch to **Full season**. The page displays each message from `caveats`. Week 13 (6% snaps, zero yards) counts toward 82.4 raw yards per game but drops out of the 87.6 high-snap average.
+5. Choose **Before Week 1**. Fewer than four played games trigger a small-sample message. With no games, totals are zero, the game list is empty and the page shows a dash for each null average. Each average is null whenever its own sample is empty.
 
 The sample was checked against 2025 PFR snap counts: every regular-season game where one of these players took an offensive snap has a row, so per-game averages count every game played. A game with snaps but no target would appear as a row of zeros (none of these ten had one in 2025). Each row also carries `offense_snaps` and `offense_pct` from snap counts.
 
@@ -114,6 +124,29 @@ uv run view
 ```
 
 Existing files are not downloaded again unless you pass `--force`.
+
+### Engine with Docker
+
+Run this from the repository root with Docker and Compose available.
+
+```sh
+docker compose up --build -d
+docker compose logs -f engine
+```
+
+The Dockerfile builds the Spring Boot JAR with the Maven wrapper and runs the Java tests during packaging. The final image runs the JAR on Java 21 and includes the web page and sample CSV. Compose makes the engine available on port 8080 on your machine. The Python pipeline still runs separately.
+
+Once Spring Boot starts, press Ctrl+C to exit the log viewer, then open [the research page](http://localhost:8080/) or check the API.
+
+```sh
+curl --fail http://localhost:8080/actuator/health
+curl --fail 'http://localhost:8080/api/players?name=amon'
+docker compose down
+```
+
+If port 8080 is busy, run `PRESNAP_PORT=8081 docker compose up --build -d` and use port 8081 in the browser and curl commands. Rerun the build command after changing engine files.
+
+### Engine with a local JDK
 
 Run the engine and web page together from the repository root with npm and JDK 21. No `npm install` is needed.
 
