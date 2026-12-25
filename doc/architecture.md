@@ -2,12 +2,14 @@
 
 As of December 17, 2026. This shows what exists today, not what is planned.
 
-PRESNAP has two separate parts:
+PRESNAP has three parts:
 
 - `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
 - `engine/` (Java, Spring Boot) is a web server. It serves a player's weekly receiving log from a small 2025 sample CSV bundled inside the app, plus a research page at `http://localhost:8080/` that shows that data.
 
-There is no database, and the two parts are not connected. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
+- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. Its browser-side connection check calls the engine API.
+
+There is no database, and the pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
 ```mermaid
 flowchart TD
@@ -170,6 +172,15 @@ open http://localhost:8080/
 curl "localhost:8080/api/players?name=amon"
 curl localhost:8080/api/players/00-0036963/receiving
 ```
+
+### Landing page setup
+
+The Next.js landing page runs independently of Spring Boot. It checks the engine from the browser, using the same request path future landing-page features can use for player data.
+
+1. From the repository root, start the engine with `docker compose up --build -d`. It serves the API and existing research page on port 8080.
+2. From `web/`, run `cp .env.example .env.local`, `npm ci`, then `npm run dev`. Next.js uses Node.js 20.9 or newer. Open http://localhost:3000 and look for **Engine connected.** Run `npm run dev -- --port 5173` to use port 5173.
+3. The landing page's client component runs `fetch()` against `NEXT_PUBLIC_API_URL/api/ping`. Spring MVC adds a CORS header for GET requests to `/api/**` from `http://localhost:3000` and `http://localhost:5173`. The header tells the browser it can read the response across ports.
+4. To point the frontend at Lightsail, change `NEXT_PUBLIC_API_URL` and restart the dev server or rebuild the production frontend with `npm run build`. If you host the landing page on a new origin, add that origin to `ApiCorsConfiguration` on the engine. An HTTPS frontend needs an HTTPS API URL.
 
 ## Stack
 
