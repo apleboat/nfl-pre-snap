@@ -1,13 +1,12 @@
 # Current Architecture
 
-As of December 17, 2026. This shows what exists today, not what is planned.
+As of December 25, 2026.
 
 PRESNAP has three parts:
 
 - `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
 - `engine/` (Java, Spring Boot) is a web server. It serves a player's weekly receiving log from a small 2025 sample CSV bundled inside the app, plus a research page at `http://localhost:8080/` that shows that data.
-
-- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. Its browser-side connection check calls the engine API.
+- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. Its browser-side API playground calls the engine for player search and receiving logs.
 
 There is no database, and the pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
@@ -49,6 +48,8 @@ flowchart TD
     C[curl or browser] -->|HTTP| P & A & RC & PC
     C -->|opens /| UI
     UI -->|fetch JSON| PC & RC
+    C -->|opens / or /playground| Web["web/ (Next.js), port 3000"]
+    Web -->|browser fetch| PC & RC
 ```
 
 ## Pipeline components
@@ -173,14 +174,22 @@ curl "localhost:8080/api/players?name=amon"
 curl localhost:8080/api/players/00-0036963/receiving
 ```
 
-### Landing page setup
+### Friday Night landing page walkthrough
 
-The Next.js landing page runs independently of Spring Boot. It checks the engine from the browser, using the same request path future landing-page features can use for player data.
+The Friday Night page lets visitors try the receiving API. The stadium uses separate Paper components, so you can move a player or change a jersey color without redrawing the field.
 
 1. From the repository root, start the engine with `docker compose up --build -d`. It serves the API and existing research page on port 8080.
-2. From `web/`, run `cp .env.example .env.local`, `npm ci`, then `npm run dev`. Next.js uses Node.js 20.9 or newer. Open http://localhost:3000 and look for **Engine connected.** Run `npm run dev -- --port 5173` to use port 5173.
-3. The landing page's client component runs `fetch()` against `NEXT_PUBLIC_API_URL/api/ping`. Spring MVC adds a CORS header for GET requests to `/api/**` from `http://localhost:3000` and `http://localhost:5173`. The header tells the browser it can read the response across ports.
-4. To point the frontend at Lightsail, change `NEXT_PUBLIC_API_URL` and restart the dev server or rebuild the production frontend with `npm run build`. If you host the landing page on a new origin, add that origin to `ApiCorsConfiguration` on the engine. An HTTPS frontend needs an HTTPS API URL.
+2. From `web/`, run `cp -n .env.example .env.local`, `npm ci`, then `npm run dev`. Open http://localhost:3000. Run `npm run dev -- --port 5173` if using port 5173.
+3. In **Player search**, the console shows a labeled example before making a request. Click **Run request** to send `GET /api/players?name=amon` from the browser. The frontend uses `NEXT_PUBLIC_API_URL`, and Spring MVC allows GET requests to `/api/**` from both local frontend origins.
+4. Switch to **Receiving log** and run the second request. It uses Amon-Ra St. Brown’s sample player ID. Use **Copy** to copy the JSON, or open **Read the docs** to see the endpoints and how to set a week cutoff.
+5. To use Lightsail, change `NEXT_PUBLIC_API_URL` and restart the dev server or rebuild the production frontend. If you host the landing page on a new origin, add that origin to `ApiCorsConfiguration` on the engine. An HTTPS frontend needs an HTTPS API URL.
+
+#### Editing the page
+
+1. Start with `web/app/page.tsx`. It assembles the navigation, hero, Quickstart, API reference and footer. The desktop layout follows the [final Paper artboard](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/Pa9) and [UI library](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/PaA).
+2. Open `web/app/stadium.tsx` to position the artwork. The sky follows the heading and the field follows the console. An SVG `viewBox` gives the pieces a shared coordinate system so they scale together. At 960px and below, the console sits below the players.
+3. Each illustration in `web/app/illustrations.tsx` comes from the [Paper illustration library](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/Pa6). A prop is a value passed to one component. Try adding `jersey="#ff8844"` to the `Quarterback` in `stadium.tsx`, then remove the prop to restore the original green.
+4. Edit the examples in `web/app/requests.ts`. The Quickstart commands, reference rows and playground share those definitions. Open **Playground ↗** to see the same console with more room for the weekly log. Copy a Quickstart command into a terminal to compare the JSON with the browser response.
 
 ## Stack
 

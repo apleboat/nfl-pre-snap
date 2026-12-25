@@ -1,15 +1,146 @@
-import EngineStatus from "./engine-status";
+import Image from "next/image";
+import Link from "next/link";
+import ApiPlayground from "./api-playground";
+import CopyButton from "./copy-button";
+import { apiUrl, requests } from "./requests";
+import { Sky, Stadium } from "./stadium";
+
+function PresnapLogo() {
+  return (
+    <a className="wordmark" href="#top" aria-label="PRESNAP home">
+      <Image src="/presnap.svg" width={36} height={32} alt="" unoptimized />
+      PRESNAP
+    </a>
+  );
+}
+
+function PresnapNav() {
+  return (
+    <header className="site-header" id="top">
+      <div className="page-width header-inner">
+        <PresnapLogo />
+        <nav aria-label="Main navigation">
+          <a href="#quickstart">Quickstart</a>
+          <a href="#api-reference">API reference</a>
+          <a href="#playground">Playground</a>
+        </nav>
+        <Link className="action header-action" href="/docs">
+          Read docs ↗
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+function PresnapHero() {
+  return (
+    <section className="hero" aria-labelledby="hero-title">
+      <Sky />
+      <div className="hero-copy">
+        <p className="eyebrow">2025 / NFL receiving sample</p>
+        <h1 id="hero-title">
+          NFL receiving data,
+          <br />
+          <span>one request away.</span>
+        </h1>
+        <p className="hero-description">
+          Find a player by name. Get weekly stats and season totals in JSON.
+        </p>
+        <div className="hero-actions">
+          <Link className="action primary" href="/docs">
+            Read the docs →
+          </Link>
+          <a className="action secondary" href="#api-reference">
+            View endpoints
+          </a>
+        </div>
+      </div>
+      <div className="field">
+        <Stadium />
+        <ApiPlayground />
+      </div>
+    </section>
+  );
+}
+
+function Quickstart() {
+  return (
+    <section className="page-width quickstart" id="quickstart">
+      <div className="section-heading">
+        <h2>Quickstart</h2>
+        <span>
+          {apiUrl?.startsWith("http://localhost:") ? "Local API" : "API"} · 2025
+          sample
+        </span>
+      </div>
+      <ol>
+        {requests.map(({ title, detail, path }, index) => (
+          <li key={path}>
+            <span className="step-number" aria-hidden="true">
+              0{index + 1}
+            </span>
+            <div>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </div>
+            {apiUrl ? (
+              <div className="command">
+                <code>
+                  <span>curl </span>"{apiUrl}
+                  {path}"
+                </code>
+                <CopyButton
+                  text={`curl "${apiUrl}${path}"`}
+                  label={`Copy command to ${title.toLowerCase()}`}
+                />
+              </div>
+            ) : (
+              <p>Set NEXT_PUBLIC_API_URL to show the command.</p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function ApiReference() {
+  return (
+    <section className="page-width reference" id="api-reference">
+      <div className="section-heading">
+        <h2>API reference</h2>
+        <Link href="/docs">Explore the docs ↗</Link>
+      </div>
+      {requests.map(({ endpoint, description, docs }) => (
+        <Link className="endpoint" href={docs} key={endpoint}>
+          <span>GET</span>
+          <code>{endpoint}</code>
+          <span>{description}</span>
+          <span aria-hidden="true">↗</span>
+        </Link>
+      ))}
+    </section>
+  );
+}
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-stone-50 px-6 py-24 text-stone-950">
-      <div className="mx-auto max-w-2xl">
-        <h1 className="text-5xl font-bold tracking-tight sm:text-7xl">PRESNAP</h1>
-        <p className="mt-5 text-lg text-stone-700">
-          NFL receiving research and weekly player logs.
-        </p>
-        <EngineStatus />
-      </div>
-    </main>
+    <>
+      <PresnapNav />
+      <main>
+        <PresnapHero />
+        <Quickstart />
+        <ApiReference />
+      </main>
+      <footer className="page-width site-footer">
+        <PresnapLogo />
+        <p>2025 sample data from nflverse</p>
+        <nav aria-label="Footer">
+          <a href="#quickstart">Quickstart</a>
+          <a href="#api-reference">API reference</a>
+          <a href="#top">Back to top ↑</a>
+        </nav>
+      </footer>
+    </>
   );
 }
