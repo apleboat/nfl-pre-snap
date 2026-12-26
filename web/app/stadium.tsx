@@ -1,7 +1,7 @@
 import {
+  Defender,
   EastStand,
   Floodlight,
-  Football,
   Moon,
   NightSky,
   PassTrail,
@@ -33,16 +33,23 @@ export function Stadium() {
       <WestStand y={151} />
       <EastStand x={984} y={151} />
       <Turf y={368} />
-      <g className="quarterback">
-        <PlayerShadow x={80} y={466} />
-        <Quarterback x={88} y={300} />
+      <g className="players">
+        <g className="quarterback">
+          <PlayerShadow x={94} y={467} scale={0.85} />
+          <Quarterback x={104} y={322} />
+        </g>
+        <g className="defender">
+          <PlayerShadow x={1146} y={467} scale={0.85} />
+          <Defender x={1146} y={337} />
+        </g>
+        <g className="receiver">
+          <PlayerShadow x={1288} y={467} scale={0.85} />
+          <Receiver x={1279} y={343} />
+        </g>
+        <g className="pass">
+          <PassTrail x={230} y={231} />
+        </g>
       </g>
-      <g className="receiver">
-        <PlayerShadow x={1162} y={466} />
-        <Receiver x={1166} y={286} />
-      </g>
-      <PassTrail x={226} y={229} />
-      <Football x={971} y={238} />
     </svg>
   );
 }

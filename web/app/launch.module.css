@@ -44,6 +44,9 @@
   left: 0;
   transform: translateY(-33.58%);
 }
+/* The launch artboard sets the players 32px further left than the homepage. */
+.field :global(.players) { translate: -32px; }
+.field :global(.defender) { translate: -20px; }
 .card {
   --pad: 28px;
   width: min(760px, 61%);

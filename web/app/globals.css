@@ -686,15 +686,24 @@ section[id] {
     padding-inline: 8px;
     font-size: 14px;
   }
+  /* Enlarge the players on phones and keep the pass between their hands. */
   .quarterback,
+  .defender,
   .receiver {
-    scale: 1.35;
+    scale: 1.846;
   }
   .quarterback {
-    transform-origin: 226px 362px;
+    transform-origin: 159px 428px;
+  }
+  .defender {
+    transform-origin: 1426px 428px;
   }
   .receiver {
-    transform-origin: 1166px 292px;
+    transform-origin: 1440px 428px;
+  }
+  .pass {
+    scale: 0.923 1.237;
+    transform-origin: 1061px 661px;
   }
   .field {
     padding-top: 41vw;
