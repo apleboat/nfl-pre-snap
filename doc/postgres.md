@@ -47,7 +47,9 @@ Stop with `docker compose stop postgres`. Restart with the startup command above
 
 The local catalog keeps player biographies, roster membership, box scores and play-level records separate. A roster spot does not guarantee a recorded stat. A missing row alone cannot tell you whether the player took a snap.
 
-1. Start the full Compose stack and wait for the engine to finish migrations. Allow several GB of free disk space for the tables and additional space during a refresh.
+Compose runs the [first import](bootstrap.md) automatically. The commands below are for a deliberate refresh after ingestion exits.
+
+1. Start the full Compose stack and wait for `Catalog ready` in the ingest logs. Allow several GB of free disk space for the tables and additional space during a refresh.
 2. In `pipeline/`, run `uv run --locked python -m nfl_pre_snap.catalog`. The downloader uses [nflreadpy](https://github.com/nflverse/nflreadpy) and saves source fields under `data/catalog/<table>/`. Each file is read back before replacement. Retry to resume interrupted downloads. Use `--force` to refresh existing files. Resolve download failures before publishing.
 3. From the same directory run `uv run --locked python -m nfl_pre_snap.load_catalog`. The loader connects to local PostgreSQL using the Compose password. It verifies required files, aligns fields by name and copies batches in a single transaction. A failed import rolls back. Keyed tables update matching records. Other feeds append unmatched row occurrences. Missing source rows never trigger deletion. See [refresh behavior](flyway.md) before importing corrections.
 4. From the repository root run `docker compose exec -T postgres psql -U postgres -d presnap < database/explore.sql` to check source coverage and compare players across positions.

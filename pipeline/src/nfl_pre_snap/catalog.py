@@ -12,9 +12,9 @@ from nflreadpy.utils_date import get_current_season
 ROOT = Path("data/catalog")
 GLOBAL = {
     "players": nfl.load_players,
-    "officials": nfl.load_officials,
     "teams": nfl.load_teams,
     "schedules": nfl.load_schedules,
+    "officials": nfl.load_officials,
     "draft": nfl.load_draft_picks,
     "combine": nfl.load_combine,
     "contracts": nfl.load_contracts,

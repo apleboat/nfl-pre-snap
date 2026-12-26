@@ -1,6 +1,11 @@
 services:
   engine:
     build: ./engine
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 60
     depends_on:
       postgres:
         condition: service_healthy
@@ -11,6 +16,17 @@ services:
       - ./database:/database:ro
     ports:
       - "127.0.0.1:${PRESNAP_PORT:-8080}:8080"
+
+  ingest:
+    build: ./pipeline
+    depends_on:
+      engine:
+        condition: service_healthy
+    environment:
+      PRESNAP_DB_HOST: postgres
+    volumes:
+      - ./database:/database:ro
+      - ./pipeline/data/catalog:/pipeline/data/catalog
 
   # Generate a local password once, including on a fresh checkout.
   db-init:

@@ -12,7 +12,7 @@ From the repository root run one command.
 docker compose up
 ```
 
-Open [the research page](http://localhost:8080/). PostgreSQL listens on localhost port 5432. The setup container exits after preparing the password. The first database startup loads the sample. The [historical import](doc/postgres.md#historical-nfl-catalog) is separate. Press Ctrl+C to stop both services and keep the data.
+Open [the research page](http://localhost:8080/). PostgreSQL listens on localhost port 5432. The setup container exits after preparing the password. The first database startup loads the sample. After Spring runs Flyway, the [historical import](doc/bootstrap.md) automatically loads all 26 NFL tables. Watch for `Catalog ready` before querying the complete history. Completed imports are skipped on restart. Press Ctrl+C to stop the stack and keep the data.
 
 ## Try a Week 10 research question
 

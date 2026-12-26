@@ -58,7 +58,7 @@ The tests use small hand-made fixtures (`tests/conftest.py`) shaped like the nfl
 
 ## Full historical catalog
 
-The [PostgreSQL walkthrough](../doc/postgres.md#historical-nfl-catalog) covers the independent, all-position catalog. Run the following from this directory after the Spring engine finishes [Flyway migrations](../doc/flyway.md).
+The [PostgreSQL walkthrough](../doc/postgres.md#historical-nfl-catalog) covers the independent, all-position catalog. Compose runs the [initial load](../doc/bootstrap.md) automatically. Run the following from this directory for an explicit refresh once the ingest service exits.
 
 ```sh
 uv run --locked python -m nfl_pre_snap.catalog

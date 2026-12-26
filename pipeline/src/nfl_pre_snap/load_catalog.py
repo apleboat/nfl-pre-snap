@@ -13,6 +13,7 @@ from nflreadpy.utils_date import get_current_season
 
 from .catalog import jobs
 
+
 def snapshot(path):
     frame = pl.scan_parquet(path)
     # Some feeds change time zones or omit fields across releases.
@@ -127,6 +128,28 @@ def publish(cur, name, frames, schema, keys):
     print(f"Processed {name}", flush=True)
 
 
+def connect():
+    return psycopg.connect(
+        host=os.getenv("PRESNAP_DB_HOST", "127.0.0.1"),
+        port=os.getenv("PRESNAP_DB_PORT", "5432"),
+        dbname="presnap", user="postgres",
+        password=Path("../database/postgres-password").read_text().strip(),
+    )
+
+
+def record_import(cur, name, method):
+    cur.execute(sql.SQL("SELECT count(*) FROM {}").format(sql.Identifier("nfl", name)))
+    count = cur.fetchone()[0]
+    cur.execute("""
+        INSERT INTO public.catalog_imports (dataset, row_count, method)
+        VALUES (%s, %s, %s)
+        ON CONFLICT (dataset) DO UPDATE
+        SET row_count = excluded.row_count, method = excluded.method,
+            completed_at = clock_timestamp()
+    """, (name, count, method))
+    return count
+
+
 def main():
     datasets = {}
     for path, _ in jobs(get_current_season()):
@@ -134,15 +157,14 @@ def main():
             raise FileNotFoundError(f"Run nfl_pre_snap.catalog first: {path}")
         datasets.setdefault(path.parent.name, []).append(path)
 
-    with psycopg.connect(host="127.0.0.1", port=os.getenv("PRESNAP_DB_PORT", "5432"),
-                         dbname="presnap", user="postgres",
-                         password=Path("../database/postgres-password").read_text().strip()) as db:
+    with connect() as db:
         with db.cursor() as cur:
             # Serialize catalog writers and check every source before the first write.
             cur.execute("SELECT pg_advisory_xact_lock(7241026)")
             plans = [prepare(cur, name, paths) for name, paths in datasets.items()]
             for plan in plans:
                 publish(cur, *plan)
+                record_import(cur, plan[0], "refresh")
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ In [the migration directory](../engine/src/main/resources/db/migration/):
 2. V2 adds keys and lookup indexes. The original unique indexes on players and player games become primary keys. A primary key identifies a row. A foreign key requires a matching parent when the reference is present. Deferred checks allow multiple related feeds to arrive in one transaction.
 3. V3 creates a view, a saved query named `nfl.player_games`. A full outer join keeps both sides even when the other side is missing. Leave unavailable stats null until a calculation explicitly defines how to treat them.
 4. V4 checks additional team references including play defenses and advanced statistics.
+5. V5 adds `public.catalog_imports` to record the latest successful load of each dataset separately from the source tables.
 
 ```mermaid
 flowchart LR
@@ -62,9 +63,9 @@ The December 26, 2026 audit checked duplicates, nulls and unmatched references b
 
 ## 4. Load or refresh data
 
-Follow the [catalog commands](postgres.md#historical-nfl-catalog). A new volume starts with sample data and empty NFL tables. A full one-command bootstrap would still need a Python service with uv dependencies, persistent snapshot storage, a successful migration readiness check, and a first-load marker with retry and explicit refresh behavior. Avoid downloading the entire catalog on every restart.
+[Compose ingestion](bootstrap.md) loads fresh tables in dependency order and commits each table with its completion record. See the [manual refresh commands](postgres.md#historical-nfl-catalog) for updating downloaded data.
 
-Python checks the combined column names for every dataset before writing. Historical gaps within one season are filled with nulls. COPY inserts into empty tables. Subsequent runs update changed keyed rows or insert new ones. For the nine tables without stable keys, the loader compares whole rows and their occurrence counts per source partition. A correction can appear alongside an earlier value. Missing rows never cause deletion. Large partitions can require substantial memory. The entire load commits together.
+Python checks the combined column names for every dataset before writing. Historical gaps within one season are filled with nulls. COPY inserts into empty tables. Subsequent runs update changed keyed rows or insert new ones. For the nine tables without stable keys, the loader compares whole rows and their occurrence counts per source partition. A correction can appear alongside an earlier value. Missing rows never cause deletion. Large partitions can require substantial memory. The explicit manual refresh commits all tables together.
 
 ## 5. Verify the result
 

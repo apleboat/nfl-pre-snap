@@ -1,7 +1,7 @@
 #!/bin/sh
 # Run from the repository root after packaging the engine.
 set -eu
-container=$(docker run -d --rm -p 127.0.0.1::5432 -e POSTGRES_DB=presnap \
+container=$(docker run -d --rm --tmpfs /var/lib/postgresql/data -p 127.0.0.1::5432 -e POSTGRES_DB=presnap \
     -e POSTGRES_PASSWORD="$(openssl rand -hex 24)" postgres:16)
 trap 'docker stop "$container" >/dev/null' EXIT
 port=$(docker port "$container" 5432/tcp | cut -d: -f2)
@@ -27,7 +27,7 @@ INSERT INTO nfl.snaps(game_id,pfr_player_id,offense_snaps) VALUES ('game','pfr',
 INSERT INTO nfl.player_week(game_id,player_id) VALUES ('game','historical');
 SQL
 migrate
-test "$(query -c 'select count(*) from public.flyway_schema_history where success')" = 4
+test "$(query -c 'select count(*) from public.flyway_schema_history where success')" = 5
 test "$(query -c 'select count(*) from nfl.player_games')" = 2
 test "$(query -c 'select player_id from nfl.player_games where not has_stats and offense_snaps=10')" = player
 query -c "insert into nfl.player_week(game_id,player_id) values ('game','player')"

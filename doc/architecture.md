@@ -48,6 +48,9 @@ flowchart TD
     end
 
     Boot[Spring Boot startup] --> Flyway --> NFL
+    Flyway --> Health[Engine healthy] --> Bootstrap[ingest service]
+    Bootstrap --> Catalog
+    Bootstrap --> Ledger[public.catalog_imports]
     CSV -->|sample COPY on first startup| DB[("PostgreSQL 16<br/>sample.weekly_receiving")]
     C[curl or browser] -->|HTTP| P & A & RC & PC
     C -->|opens /| UI
@@ -137,7 +140,7 @@ Existing files are not downloaded again unless you pass `--force`.
 
 ### Local PostgreSQL
 
-The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service to create a missing local password before starting PostgreSQL. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Python loader validates source columns, then inserts and updates rows in one transaction. The Spring API still reads the bundled CSV. The HTML viewer keeps its own regular-season snapshots.
+The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service to create a missing local password before starting PostgreSQL. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Compose importer validates and commits each table independently. The manual Python refresh validates all sources and writes in one transaction. The Spring API still reads the bundled CSV. The HTML viewer keeps its own regular-season snapshots.
 
 ### Engine with Docker
 
@@ -148,7 +151,7 @@ docker compose up --build -d
 docker compose logs -f engine
 ```
 
-The Dockerfile builds the Spring Boot JAR with the Maven wrapper and runs the Java tests during packaging. The final image runs the JAR on Java 21 and includes the web page and sample CSV. Compose makes the engine available on port 8080 on your machine. The Python pipeline still runs separately.
+The Dockerfile builds the Spring Boot JAR with the Maven wrapper and runs the Java tests during packaging. The final image runs the JAR on Java 21 and includes the web page and sample CSV. Compose makes the engine available on port 8080 on your machine. After the engine health check succeeds, the [ingest service](bootstrap.md) loads unrecorded datasets, then exits.
 
 Once Spring Boot starts, press Ctrl+C to exit the log viewer, then open [the research page](http://localhost:8080/) or check the API.
 
