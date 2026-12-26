@@ -4,17 +4,32 @@ services:
     ports:
       - "127.0.0.1:${PRESNAP_PORT:-8080}:8080"
 
+  # Generate a local password once, including on a fresh checkout.
+  db-init:
+    image: postgres:16
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    volumes:
+      - ./database:/config
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -s /config/postgres-password ]; then
+          umask 077
+          openssl rand -hex 32 > /config/postgres-password
+        fi
+
   postgres:
     image: postgres:16
-    profiles: [database]
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
     environment:
       POSTGRES_DB: presnap
-      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
-    secrets:
-      - postgres_password
+      POSTGRES_PASSWORD_FILE: /config/postgres-password
     ports:
       - "127.0.0.1:${PRESNAP_DB_PORT:-5432}:5432"
     volumes:
+      - ./database:/config:ro
       - postgres_data:/var/lib/postgresql/data
       - ./database/load-sample.sql:/docker-entrypoint-initdb.d/load-sample.sql:ro
       - ./engine/src/main/resources/sample:/sample:ro
@@ -26,7 +41,3 @@ services:
 
 volumes:
   postgres_data:
-
-secrets:
-  postgres_password:
-    file: ./database/postgres-password

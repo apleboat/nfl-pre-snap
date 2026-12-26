@@ -136,11 +136,11 @@ Existing files are not downloaded again unless you pass `--force`.
 
 ### Local PostgreSQL
 
-The [database walkthrough](postgres.md) covers the optional Compose service, password file and reload command. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. The independent Python catalog loader replaces 26 tables in the `nfl` schema in one transaction. The Spring API still reads the bundled CSV. The HTML viewer keeps its own regular-season snapshots.
+The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service to create a missing local password before starting PostgreSQL. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. The independent Python catalog loader replaces 26 tables in the `nfl` schema in one transaction. The Spring API still reads the bundled CSV. The HTML viewer keeps its own regular-season snapshots.
 
 ### Engine with Docker
 
-Run this from the repository root with Docker and Compose available.
+Run `docker compose up` from the repository root for the engine and PostgreSQL. To rebuild and run in the background instead, use the following commands.
 
 ```sh
 docker compose up --build -d
@@ -219,7 +219,7 @@ Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and v
 | --- | --- | --- |
 | Java engine in its own `engine/` folder | Separate language and build from the pipeline | One mixed project |
 | Maven | Common and easy to read | Gradle |
-| Optional PostgreSQL Compose profile | Keep the API runnable without database configuration | Requiring PostgreSQL for every startup |
+| PostgreSQL starts alongside the engine by default | One-command local setup while the API can still run independently | Requiring PostgreSQL for every startup |
 | Sample data as a CSV on the classpath, read into memory | No database or extra library; the file ships inside the jar | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
 | Research page as one static HTML file in Spring Boot | Nothing extra to install or run; same server and port as the API | A separate React app (more setup; worth it once the UI grows) |
 | Controller, service, repository layers | Each layer has one job, so the CSV can be swapped for another source later without touching the HTTP code | Everything in the controller |

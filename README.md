@@ -4,9 +4,19 @@
 
 What could you have known about an NFL receiver before kickoff? PRESNAP lets you choose a week and inspect the games behind a player's averages. The Spring Boot API and research page run from a bundled 2025 [nflverse](https://github.com/nflverse/nflverse-data) sample.
 
+## Start locally with Docker
+
+From the repository root run one command.
+
+```sh
+docker compose up
+```
+
+Open [the research page](http://localhost:8080/). PostgreSQL listens on localhost port 5432. The setup container exits after preparing the password. The first database startup loads the sample. The [historical import](doc/postgres.md#historical-nfl-catalog) is separate. Press Ctrl+C to stop both services and keep the data.
+
 ## Try a Week 10 research question
 
-With JDK 21 installed, run the Maven wrapper from the repository root. The first run downloads dependencies.
+If you already started Compose, skip this step. To run just the engine with JDK 21, run the Maven wrapper from the repository root. The first run downloads dependencies.
 
 ```sh
 cd engine

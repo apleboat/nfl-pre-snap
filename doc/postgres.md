@@ -4,14 +4,13 @@ Optional local PostgreSQL 16 lets you query the bundled receiving sample without
 
 ## 1. Start the database
 
-From the repository root with Docker Desktop running, create a password once per fresh checkout. Skip the first command if the file exists. The file is ignored by Git. Keep it private.
+From the repository root with Docker Desktop running, start both PostgreSQL and the engine.
 
 ```sh
-(umask 077; set -C; openssl rand -hex 32 > database/postgres-password)
-docker compose up -d --wait postgres
+docker compose up
 ```
 
-The database profile keeps the service optional. On first startup PostgreSQL runs [load-sample.sql](../database/load-sample.sql) against the read-only CSV. A named volume stores the data between restarts. Changing the password file alone does not rotate the password in an existing volume.
+Use a second terminal for queries. For PostgreSQL alone, run `docker compose up -d --wait postgres`. The one-time setup service `db-init` creates `database/postgres-password` if missing and exits successfully. Keep this Git-ignored file private. On first startup PostgreSQL runs [load-sample.sql](../database/load-sample.sql) against the read-only CSV. A named volume stores the data between restarts. Changing the password file alone does not rotate the password in an existing volume.
 
 ## 2. Connect
 
