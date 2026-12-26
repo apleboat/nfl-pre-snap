@@ -1,6 +1,6 @@
 # Query the receiving sample with PostgreSQL
 
-Spring Boot uses PostgreSQL 16 for [Flyway migrations](flyway.md) while the API still serves its bundled CSV. Use the same Week 10 question to compare SQL with Java before designing the full data model.
+Spring Boot uses PostgreSQL 16 for [Flyway migrations](flyway.md) and reads player data directly from the NFL catalog. Use the same Week 10 question to compare SQL with Java before designing the full data model.
 
 ## 1. Start the database
 

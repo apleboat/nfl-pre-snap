@@ -21,17 +21,23 @@ class ReceivingLogController {
         this.service = service;
     }
 
-    @GetMapping("/api/players/{playerId}/receiving")
+    @GetMapping({"/api/players/{playerId}/receiving", "/api/players/{playerId}/stats",
+            "/api/players/{playerId}/trends"})
     ReceivingLog receivingLog(
             @PathVariable String playerId,
             @RequestParam(defaultValue = "2025") int season,
-            @RequestParam(required = false) Integer beforeWeek) {
+            @RequestParam(required = false) Integer beforeWeek,
+            @RequestParam(required = false) Integer week) {
+        if (week != null && beforeWeek != null && !week.equals(beforeWeek)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "week and beforeWeek disagree");
+        }
+        if (week != null) beforeWeek = week;
         if (beforeWeek != null && (beforeWeek < 1 || beforeWeek > 18)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "beforeWeek must be 1–18");
         }
         return service.getLog(playerId, season, beforeWeek)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "No receiving games for player " + playerId + " in " + season));
+                        "Unknown player " + playerId));
     }
 }

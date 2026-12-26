@@ -66,3 +66,10 @@
   --data:        var(--signal-500);
   --low:         var(--slate-600);
 }
+
+:root {
+  --secondary: #456367;
+  --positive: #137448;
+  --negative: #b44524;
+  --paper: #ffffff;
+}

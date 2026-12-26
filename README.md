@@ -2,7 +2,7 @@
 
 # PRESNAP
 
-What could you have known about an NFL receiver before kickoff? PRESNAP lets you choose a week and inspect the games behind a player's averages. The Spring Boot API and research page run from a bundled 2025 [nflverse](https://github.com/nflverse/nflverse-data) sample.
+What could you have known about an NFL receiver before kickoff? PRESNAP lets you choose a week and inspect the games behind a player's averages. The Spring Boot API and research page query PostgreSQL for [nflverse](https://github.com/nflverse/nflverse-data) receiving, rushing and passing stats across seasons.
 
 ## Start locally with Docker
 
@@ -16,7 +16,7 @@ Open [the research page](http://localhost:8080/). PostgreSQL listens on localhos
 
 ## Try a Week 10 research question
 
-If you already started Compose, skip this step. To run just the engine with JDK 21, run the Maven wrapper from the repository root. The first run downloads dependencies.
+If you already started Compose, skip this step. With an already populated database, to run just the engine with JDK 21, run the Maven wrapper from the repository root. The first run downloads dependencies.
 
 ```sh
 docker compose up -d --wait postgres
@@ -27,7 +27,7 @@ cd engine
 Open [the research page](http://localhost:8080/) or run these commands in another terminal.
 
 ```sh
-curl 'http://localhost:8080/api/players?name=amon'
+curl 'http://localhost:8080/api/players?name=amon%20ra'
 curl 'http://localhost:8080/api/players/00-0036963/receiving?beforeWeek=10'
 ```
 
@@ -46,7 +46,7 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | [Request walkthrough](doc/walkthrough.md) | Trace the example above and try the edge cases |
 | [Architecture](doc/architecture.md) · [Product notes](doc/README.md) | Current implementation and longer-term research plans |
 
-The engine requires PostgreSQL at startup for [Flyway migrations](doc/flyway.md). The Python import is optional. The API covers the bundled sample. The independent SQL catalog includes all positions and historical play-by-play. The averages describe past games. Predictive projections are still a design goal.
+The engine requires PostgreSQL at startup for [Flyway migrations](doc/flyway.md). Wait for the initial catalog import before requesting player data. The [stats and trends walkthrough](doc/walkthrough.md) explains how to query any season. The averages describe past games. Predictive projections are still a design goal.
 
 ## Run the optional web app
 

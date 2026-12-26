@@ -5,6 +5,7 @@ container=$(docker run -d --rm --tmpfs /var/lib/postgresql/data -p 127.0.0.1::54
     -e POSTGRES_PASSWORD="$(openssl rand -hex 24)" postgres:16)
 trap 'docker stop "$container" >/dev/null' EXIT
 port=$(docker port "$container" 5432/tcp | cut -d: -f2)
+export SPRING_DATASOURCE_USERNAME=postgres
 export SPRING_DATASOURCE_URL="jdbc:postgresql://127.0.0.1:$port/presnap"
 export SPRING_DATASOURCE_PASSWORD=$(docker exec "$container" printenv POSTGRES_PASSWORD)
 query() {
@@ -45,3 +46,4 @@ if query -c "insert into nfl.snaps(game_id,pfr_player_id) values ('missing','pfr
     echo 'Expected invalid game reference to fail' >&2
     exit 1
 fi
+(cd engine && ./mvnw -B -Dtest=PlayerStatsIT test)

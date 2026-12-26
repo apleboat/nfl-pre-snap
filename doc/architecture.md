@@ -5,7 +5,7 @@ As of December 26, 2026.
 PRESNAP has three parts:
 
 - `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
-- `engine/` (Java, Spring Boot) is a web server. It serves a player's weekly receiving log from a small 2025 sample CSV bundled inside the app, plus a research page at `http://localhost:8080/` that shows that data.
+- `engine/` (Java, Spring Boot) is a web server. It serves [pregame statistics and trends](walkthrough.md) from PostgreSQL, plus a research page at `http://localhost:8080/` that shows that data.
 - `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. The development playground calls the engine for player search and receiving logs.
 
 Spring connects to PostgreSQL 16 on startup for [Flyway migrations](flyway.md). The pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
@@ -36,14 +36,14 @@ flowchart TD
     subgraph engine["engine/ (Java, Spring Boot), port 8080"]
         P["PingController<br/>GET /api/ping"]
         A["Actuator<br/>GET /actuator/health"]
-        RC["ReceivingLogController<br/>GET /api/players/{id}/receiving"]
+        RC["ReceivingLogController<br/>GET /api/players/{id}/stats, trends, receiving"]
         PC["PlayerSearchController<br/>GET /api/players?name="]
         PS[PlayerSearchService]
         UI["static/index.html<br/>research page at /"]
         RS[ReceivingLogService]
-        RR[ReceivingLogRepository]
+        RR[PostgresPlayerRepository]
         CSV[("receiving_2025_sample.csv<br/>bundled resource")]
-        RC --> RS --> RR --> Reader[ReceivingSampleReader] --> CSV
+        RC --> RS --> RR --> NFL
         PC --> PS --> RR
     end
 
@@ -81,14 +81,14 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `pom.xml` | Dependencies and build (Maven) |
 | `src/main/java/com/presnap/engine/EngineApplication.java` | Starts the server |
 | `src/main/java/com/presnap/engine/PingController.java` | `GET /api/ping` returns `{"app":"presnap-engine"}` |
-| `src/main/java/com/presnap/engine/receiving/ReceivingLogController.java` | `GET /api/players/{playerId}/receiving?season=2025&beforeWeek=10` with optional week cutoff, 404 for missing player or season |
-| `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Filters games before calculating totals, averages and caveats |
-| `src/main/java/com/presnap/engine/receiving/ReceivingLogRepository.java` | Indexes games by player in season and week order |
-| `src/main/java/com/presnap/engine/receiving/ReceivingSampleReader.java` | Reads the bundled CSV at startup and parses rows into records |
+| `src/main/java/com/presnap/engine/receiving/ReceivingLogController.java` | `GET /api/players/{playerId}/receiving?season=2025&beforeWeek=10` with optional week cutoff, also serves /stats and /trends |
+| `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Uses filtered games to calculate totals, averages and caveats |
+| `src/main/java/com/presnap/engine/player/PostgresPlayerRepository.java` | Queries the player directory and joins earlier box scores with appearances |
+| `src/main/java/com/presnap/engine/receiving/Trends.java` | Calculates season, last-three and last-five windows |
 | `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players (empty list if none, every player if no name) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
-| `src/main/java/com/presnap/engine/receiving/WeeklyReceiving.java`, `ReceivingLog.java` | Records for one CSV row and for the JSON response |
+| `src/main/java/com/presnap/engine/receiving/ReceivingLog.java` | Records for the JSON response |
 | `src/main/resources/static/index.html` | Research page served at `/`: search box, week selector, filtered totals and caveats, yards-by-week chart, game log with snap share. Plain HTML, CSS and JavaScript, no build step |
 | `src/main/resources/static/css/tokens.css` | Design tokens: the rose/carbon/paper palette plus semantic names (`--bg`, `--ink`, `--accent`, `--data`); a dark theme is defined but off. Load before `style.css` |
 | `src/main/resources/static/css/style.css` | Shared page styles, served at `/css/style.css`; uses only semantic tokens from `tokens.css` |
@@ -104,10 +104,10 @@ Sample player IDs: `00-0038543` Jaxon Smith-Njigba, `00-0039075` Puka Nacua, `00
 
 ### Receiving window walkthrough
 
-The research page can replay what was available before a week. Filtering in Java keeps future performances out of the cards, chart and warnings, so you can compare the raw average with a higher-workload sample.
+The research page can replay what was available before a week. Filtering both sources in PostgreSQL keeps future performances out of the cards, chart and warnings, so you can compare the raw average with a higher-workload sample.
 
 1. Select **Before Week 10** and Amon-Ra St. Brown, or run `curl 'localhost:8080/api/players/00-0036963/receiving?beforeWeek=10'`. The controller accepts weeks 1–18. Omitting the parameter gives the full season with `cutoffWeek: null` and `excludedFutureWeeks: []`.
-2. The service checks for a known season first, then keeps games with week < 10. The response has `cutoffWeek: 10`, `excludedFutureWeeks: [10,11,12,13,14,15,16,17,18]` (calendar weeks regardless of participation) and `sampleSize: 8` because Week 8 was a bye.
+2. The repository selects games from the requested season with week < 10. The response has `cutoffWeek: 10`, `excludedFutureWeeks: [10,11,12,13,14,15,16,17,18]` (calendar weeks regardless of participation) and `sampleSize: 8` because Week 8 was a bye.
 3. The eight games total 635 yards. Both `totals.yardsPerGame` and `totals.healthySnapAvg` are 79.4. The latter includes only games with at least 50% offensive snaps. Snap share measures playing time and cannot establish health.
 4. Switch to **Full season**. The page displays each message from `caveats`. Week 13 (6% snaps, zero yards) counts toward 82.4 raw yards per game but drops out of the 87.6 high-snap average.
 5. Choose **Before Week 1**. Fewer than four played games trigger a small-sample message. With no games, totals are zero, the game list is empty and the page shows a dash for each null average. Each average is null whenever its own sample is empty.
@@ -140,7 +140,7 @@ Existing files are not downloaded again unless you pass `--force`.
 
 ### Local PostgreSQL
 
-The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service to create a missing local password before starting PostgreSQL. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Compose importer validates and commits each table independently. The manual Python refresh validates all sources and writes in one transaction. The Spring API still reads the bundled CSV. The HTML viewer keeps its own regular-season snapshots.
+The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service to create a missing local password before starting PostgreSQL. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Compose importer validates and commits each table independently. The manual Python refresh validates all sources and writes in one transaction. The Spring API queries the catalog through JDBC. The HTML viewer keeps its own regular-season snapshots.
 
 ### Engine with Docker
 
@@ -225,16 +225,16 @@ Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and v
 | Java engine in its own `engine/` folder | Separate language and build from the pipeline | One mixed project |
 | Maven | Common and easy to read | Gradle |
 | PostgreSQL starts alongside the engine by default | Migrations finish before serving requests | Separate manual schema setup |
-| Sample data as a CSV on the classpath, read into memory | API results remain independent of the historical load | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
+| PostgreSQL queries with bound parameters | One pregame window across participation and recorded statistics | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
 | Research page as one static HTML file in Spring Boot | Nothing extra to install or run; same server and port as the API | A separate React app (more setup; worth it once the UI grows) |
-| Controller, service, repository layers | Each layer has one job, so the CSV can be swapped for another source later without touching the HTTP code | Everything in the controller |
+| Controller, service, repository layers | SQL, football calculations and HTTP handling are isolated | Everything in the controller |
 
 ## Glossary
 
 - **Controller:** a class that maps URLs to Java methods.
 - **Record:** a short Java class for plain data. Spring returns it as JSON.
 - **Service:** a class (`@Service`) that holds the logic between the controller and the data.
-- **Repository:** a class (`@Repository`) that fetches data. Here it reads a CSV; later it could read anything else.
+- **Repository:** a class (`@Repository`) that fetches data. Here it reads PostgreSQL.
 - **Constructor injection:** Spring creates each bean once and passes it into the constructor of the class that needs it.
 - **MockMvc:** sends fake HTTP requests to the controllers in a test, without starting a real server.
 - **Actuator:** Spring Boot's built-in health and status endpoints.

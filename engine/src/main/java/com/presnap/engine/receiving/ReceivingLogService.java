@@ -1,56 +1,41 @@
 package com.presnap.engine.receiving;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
 
-/**
- * Business logic: turns raw weekly rows into a receiving log with season totals.
- * It knows nothing about HTTP (that is the controller's job) or about where
- * the rows come from (that is the repository's job).
- */
+import com.presnap.engine.player.PlayerRepository;
+
 @Service
 public class ReceivingLogService {
+    private final PlayerRepository repository;
 
-    private final ReceivingLogRepository repository;
-
-    // Spring sees this constructor and passes in the ReceivingLogRepository bean
-    // ("constructor injection"). No @Autowired is needed with a single constructor.
-    public ReceivingLogService(ReceivingLogRepository repository) {
+    public ReceivingLogService(PlayerRepository repository) {
         this.repository = repository;
     }
 
-    /** The player's log for a season, or empty if the sample has no games for them. */
     public Optional<ReceivingLog> getLog(String playerId, int season, Integer beforeWeek) {
-        List<WeeklyReceiving> seasonRows = repository.findByPlayerAndSeason(playerId, season);
-        if (seasonRows.isEmpty()) {
-            return Optional.empty();
-        }
-
-        // Filter once so the cards, caveats and game log all use the same sample.
         int cutoff = beforeWeek == null ? 19 : beforeWeek;
-        var rows = seasonRows.stream().filter(row -> row.week() < cutoff).toList();
-        var excludedWeeks = IntStream.rangeClosed(cutoff, 18).boxed().toList();
+        var games = repository.gamesBefore(playerId, season, cutoff);
+        var profile = repository.profile(playerId);
+        if (games.isEmpty() && profile.isEmpty()) return Optional.empty();
 
-        List<ReceivingLog.Game> games = rows.stream()
-                .map(r -> new ReceivingLog.Game(
-                        r.week(), r.gameId(), r.team(), r.opponent(),
-                        r.targets(), r.receptions(), r.receivingYards(), r.receivingTds(),
-                        r.airYards(), r.yardsAfterCatch(), r.targetShare(),
-                        r.offenseSnaps(), r.offenseSnapShare()))
-                .toList();
+        // Never consult a later game for identity, even before the first appearance.
+        var latest = games.isEmpty() ? null : games.getLast();
+        String name = latest != null && latest.playerName() != null ? latest.playerName()
+                : profile.map(PlayerRepository.Player::playerName).orElse(playerId);
+        String position = latest != null && latest.position() != null ? latest.position()
+                : profile.map(PlayerRepository.Player::position).orElse(null);
 
-        int yards = rows.stream().mapToInt(WeeklyReceiving::receivingYards).sum();
-        var caveats = new ArrayList<String>();
-        if (games.size() < 4) {
-            caveats.add("Small sample: fewer than 4 games.");
-        }
+        var trends = Trends.from(games);
+        var receiving = trends.season().receiving();
+        var caveats = new ArrayList<>(trends.season().warnings());
         int healthyGames = 0;
         int healthyYards = 0;
         for (var game : games) {
+            if (game.offenseSnapShare() == null) continue;
             if (game.offenseSnapShare() < 0.5) {
                 caveats.add("Week " + game.week() + ": " + Math.round(game.offenseSnapShare() * 100)
                         + "% of offensive snaps. Excluded from the 50%+ average only.");
@@ -59,24 +44,11 @@ public class ReceivingLogService {
                 healthyYards += game.receivingYards();
             }
         }
-
-        var totals = new ReceivingLog.SeasonTotals(
-                rows.size(),
-                rows.stream().mapToInt(WeeklyReceiving::targets).sum(),
-                rows.stream().mapToInt(WeeklyReceiving::receptions).sum(),
-                yards,
-                rows.stream().mapToInt(WeeklyReceiving::receivingTds).sum(),
-                average(yards, games.size()),
-                average(healthyYards, healthyGames));
-
-        // Before the first game, use the first season row for identity only.
-        WeeklyReceiving identity = rows.isEmpty() ? seasonRows.getFirst() : rows.getLast();
-        return Optional.of(new ReceivingLog(
-                playerId, identity.playerName(), identity.position(), season,
-                beforeWeek, games.size(), excludedWeeks, caveats, totals, games));
-    }
-
-    private static Double average(int yards, int games) {
-        return games == 0 ? null : Math.round(yards * 10.0 / games) / 10.0;
+        var totals = new ReceivingLog.SeasonTotals(games.size(), receiving.targets(),
+                receiving.receptions(), receiving.yards(), receiving.touchdowns(),
+                receiving.yardsPerGame(), Trends.average(healthyYards, healthyGames));
+        return Optional.of(new ReceivingLog(playerId, name, position, season, beforeWeek, games.size(),
+                IntStream.rangeClosed(cutoff, 18).boxed().toList(), caveats, totals, games,
+                trends, trends.season().warnings()));
     }
 }

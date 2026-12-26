@@ -4,24 +4,17 @@ import java.text.Normalizer;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 
-import com.presnap.engine.receiving.ReceivingLogRepository;
-
-/**
- * Finds players by name.
- *
- * Players come from the receiving sample for now, because that is the only
- * player data the engine has. When a real player list exists, only the
- * repository used here needs to change.
- */
 @Service
 public class PlayerSearchService {
 
-    private final ReceivingLogRepository repository;
+    private static final Pattern NON_ALPHANUMERIC = Pattern.compile("[^a-z0-9]");
+    private final PlayerRepository repository;
 
-    public PlayerSearchService(ReceivingLogRepository repository) {
+    public PlayerSearchService(PlayerRepository repository) {
         this.repository = repository;
     }
 
@@ -31,8 +24,8 @@ public class PlayerSearchService {
      */
     public List<PlayerSummary> search(String query) {
         String needle = normalize(query == null ? "" : query);
-        return repository.findLatestRowPerPlayer().stream()
-                .filter(row -> normalize(row.playerName()).contains(needle))
+        return repository.players().stream()
+                .filter(row -> needle.isEmpty() || normalize(row.playerName()).contains(needle))
                 .sorted(Comparator.comparing(row -> row.playerName()))
                 .map(row -> new PlayerSummary(
                         row.playerId(),
@@ -49,8 +42,7 @@ public class PlayerSearchService {
      * "Amon-Ra" and "AMONRA" all become "amonra", and "jamarr" finds "Ja'Marr".
      */
     static String normalize(String text) {
-        String noAccents = Normalizer.normalize(text, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "");
-        return noAccents.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        String decomposed = Normalizer.normalize(text, Normalizer.Form.NFD);
+        return NON_ALPHANUMERIC.matcher(decomposed.toLowerCase(Locale.ROOT)).replaceAll("");
     }
 }

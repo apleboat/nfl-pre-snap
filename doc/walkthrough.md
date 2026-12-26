@@ -1,29 +1,50 @@
-# Trace a receiving log
+# Trace a pregame player request
 
-PRESNAP separates data loading, football calculations and presentation so you can trace a pregame answer back to its source and change one part independently.
+PRESNAP reads player profiles, statistics and participation from PostgreSQL. A single list of earlier games drives every total, trend and warning. That lets you audit a pregame answer by checking the games behind it.
 
-## 1. Load the sample once
+## 1. Start the stack
 
-Start the engine using the [quickstart](../README.md). Spring creates a repository at startup. Its constructor calls [ReceivingSampleReader](../engine/src/main/java/com/presnap/engine/receiving/ReceivingSampleReader.java), which converts each CSV row into a WeeklyReceiving record. A record holds named values that stay fixed after creation. The reader assumes the bundled column order and unquoted fields.
-
-[ReceivingLogRepository](../engine/src/main/java/com/presnap/engine/receiving/ReceivingLogRepository.java) sorts games and groups them by player ID. This lets search take the latest row for each player and lets the log look up one season without reopening the file.
+Run `docker compose up --build` at the repository root and wait for `Catalog ready`. Open [the research page](http://localhost:8080/), type a name, choose a season and select a cutoff. The engine can start before the first import finishes. During ingestion, missing tables of data can mean incomplete results.
 
 ## 2. Find a player
 
-Request [players matching amon](http://localhost:8080/api/players?name=amon). The search controller passes the name to the search service. The result includes a stable ID and a path to the receiving log, so a client can follow the path even if the display name changes.
+```sh
+curl 'http://localhost:8080/api/players?name=amon%20ra'
+```
 
-## 3. Apply the cutoff
+Search uses the PostgreSQL player directory. Take the GSIS player ID from the result. Names can repeat. The directory shows the latest listed team. Game history uses the team recorded for each game.
 
-Open [the Week 10 log](http://localhost:8080/api/players/00-0036963/receiving?beforeWeek=10). The controller validates the range from 1 through 18. Spring supplies the service through the controller constructor. This is dependency injection, which lets the controller use the service without creating it.
+## 3. Request the games and trends
 
-[ReceivingLogService](../engine/src/main/java/com/presnap/engine/receiving/ReceivingLogService.java) keeps games with week numbers below 10 before calculating totals and caveats. Look for weeks 1 through 7 and 9. A game with zero targets still counts if the player took an offensive snap. A bye has no row.
+```sh
+curl 'http://localhost:8080/api/players/00-0036963/stats?season=2025&week=10'
+curl 'http://localhost:8080/api/players/00-0033873/trends?season=2024&beforeWeek=10'
+```
 
-## 4. Check the edges
+The routes `/stats`, `/trends` and the existing `/receiving` share a response. The first two names make the broader data discoverable. The existing receiving cards use `totals` and `caveats`. Use `games` for individual appearances and `trends.season`, `trends.last3` and `trends.last5` for receiving, rushing and passing totals and yards per game.
 
-Change the cutoff to 1 to see an empty history for a known player. Try 19 for HTTP 400 or replace the ID with unknown for HTTP 404. Run `./mvnw test` inside engine. The controller tests use MockMvc to exercise HTTP handling inside Spring without opening a network port.
+The season defaults to 2025. Omit both week parameters for the entire regular season. Week numbers 1–18 are exclusive cutoffs. Conflicting parameters and invalid weeks return HTTP 400. Unknown IDs without matching earlier stats return 404. A known player with no eligible games returns 200, zero games, null averages and a warning.
 
-## 5. Follow the two presentation paths
+## 4. Follow the data
 
-In the [development playground](http://localhost:3000/playground), click **Run request**. The client fetches the response and formats JSON. The component controls the selected tab, loading indicator and errors.
+[PostgresPlayerRepository](../engine/src/main/java/com/presnap/engine/player/PostgresPlayerRepository.java) binds the ID, season and cutoff as JDBC query parameters. PostgreSQL filters each source to the requested player and regular season with `week < cutoff` before combining the results. This lets the query use the existing player indexes and the full stat columns without changing the general-purpose view.
 
-For the independent [Python workflow](../pipeline/README.md), run `uv run --locked pytest -q tests/test_build_viewer.py` inside pipeline. The tests build a viewer from small local datasets. Python fills placeholders in [viewer.html](../pipeline/src/nfl_pre_snap/viewer.html) so the generated file can be opened without Spring.
+- Box scores come from `nfl.player_week`. The snap feed uses a different player identifier. The repository maps it through `nfl.players.pfr_id`.
+- A full outer join on game ID keeps games found on either side. An appearance requires a box score or a positive offensive, defensive or special-teams snap count. Byes and zero-snap rows without stats are absent.
+- A snap-only appearance has `hasStats=false`. Its recorded production counts as zero. A missing snap report stays null and is excluded from the 50%+ workload average. Missing snap coverage can hide appearances, especially before 2013. A snap without a mapped GSIS identity cannot safely be assigned to a profile.
+- The cutoff applies to games, not historical versions of the source files. Player directory metadata and later statistical corrections are not reconstructed as of a particular date.
+
+## 5. Check the arithmetic
+
+[Trends](../engine/src/main/java/com/presnap/engine/receiving/Trends.java) takes the final three or five rows of the sorted games. Each window reports its own weeks, sample size and warnings. Yards per game uses the actual number of appearances, rounded to one decimal. Fewer than four games triggers a small-sample caution. The last-three window therefore always carries a caution when populated.
+
+For Amon-Ra St. Brown before Week 10 of 2025, the eight games total 635 receiving yards. Week 8 was a bye. The last three games are Weeks 6, 7 and 9 with 228 yards, or 76.0 per game. The last five total 398 yards, or 79.6 per game.
+
+## 6. Prove later results stay out
+
+```sh
+(cd engine && ./mvnw package)
+database/test-migrations.sh
+```
+
+The first command runs offline tests with a test-only CSV fixture. The script starts disposable PostgreSQL, migrates it and runs [PlayerStatsIT](../engine/src/test/java/com/presnap/engine/player/PlayerStatsIT.java) through Spring MVC. Tests insert and change excluded games and compare the complete JSON before and after. They also check a bye, a snap-only appearance, missing snap data, early weeks, another season and a postseason row.

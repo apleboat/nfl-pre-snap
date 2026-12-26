@@ -113,9 +113,9 @@ class ReceivingLogControllerTests {
     }
 
     @Test
-    void seasonWithoutSampleDataReturns404() {
+    void knownPlayerWithoutGamesHasAnEmptyWindow() {
         assertThat(mvc.get().uri("/api/players/{id}/receiving?season=2024", ST_BROWN))
-                .hasStatus(HttpStatus.NOT_FOUND);
+                .hasStatusOk().bodyJson().extractingPath("$.sampleSize").isEqualTo(0);
     }
 
     @Test

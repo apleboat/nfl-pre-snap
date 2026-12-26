@@ -1,189 +1,77 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PRESNAP · Receiving research</title>
-<!--
-  A single static page. Spring Boot serves anything in src/main/resources/static
-  at the site root, so this file is http://localhost:8080/.
-  It has no build step and no libraries: plain HTML, CSS and JavaScript that call
-  the engine's two JSON endpoints with fetch().
--->
-<link rel="stylesheet" href="/css/tokens.css">
-<link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-<header>
-  <h1>PRESNAP</h1>
-  <p>2025 regular-season receiving sample · top 10 receivers · source: nflverse</p>
-</header>
-<main>
-  <section class="card" aria-label="Player search">
-    <label for="beforeWeek">Game window</label>
-    <select id="beforeWeek">
-      <option value="">Full season</option>
-    </select>
-    <label for="q">Search players</label>
-    <input id="q" type="search" placeholder="e.g. amon, puka, mcbride" autocomplete="off">
-    <ul id="results"></ul>
-  </section>
-
-  <section class="card" id="detail" aria-live="polite">
-    <p class="empty">Pick a player to see their game log.</p>
-  </section>
-</main>
-
-<script>
-// ---- Small helpers -------------------------------------------------------
-const $ = (sel) => document.querySelector(sel);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const pct = (x) => Math.round(x * 100) + "%";
-
-async function getJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(res.status + " " + res.statusText);
-  return res.json();
-}
-
-// ---- Search: calls GET /api/players?name=... ---------------------------
-let selectedId = null;
-let searchTimer;
-
-async function runSearch() {
-  const q = $("#q").value.trim();
-  const players = await getJson("/api/players?name=" + encodeURIComponent(q));
-  $("#results").innerHTML = players.length
-    ? players.map((p) => `
-        <li><button type="button" data-id="${esc(p.playerId)}" data-url="${esc(p.receivingLogUrl)}"
-              aria-current="${p.playerId === selectedId}">
-          <span>${esc(p.name)}</span><span class="meta">${esc(p.position)} · ${esc(p.team)}</span>
-        </button></li>`).join("")
-    : `<li class="empty">No players match “${esc(q)}”.</li>`;
-}
-
-// Wait until typing pauses for 150 ms before calling the API.
-$("#q").addEventListener("input", () => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(runSearch, 150);
-});
-
-$("#results").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-url]");
-  if (!btn) return;
-  selectedId = btn.dataset.id;
-  document.querySelectorAll("#results button").forEach((b) =>
-    b.setAttribute("aria-current", b === btn));
-  selectedUrl = btn.dataset.url;
-  showLog();
-});
-
-// ---- Game log: calls GET /api/players/{id}/receiving -------------------
-let selectedUrl;
-let requestNumber = 0;
-const windowSelect = $("#beforeWeek");
-for (let week = 1; week <= 18; week++) {
-  windowSelect.add(new Option("Before Week " + week, week));
-}
-windowSelect.addEventListener("change", () => {
-  if (selectedUrl) showLog();
-});
-
-async function showLog() {
-  const request = ++requestNumber;
-  const url = new URL(selectedUrl, location.origin);
-  if (windowSelect.value) url.searchParams.set("beforeWeek", windowSelect.value);
-  $("#detail").textContent = "Loading games…";
-  let log;
-  try {
-    log = await getJson(url);
-  } catch {
-    if (request === requestNumber) $("#detail").textContent = "Could not load games. Please try again.";
-    return;
-  }
-  // A slower response for a previous selection must never restore hidden games.
-  if (request !== requestNumber) return;
-  const t = log.totals;
-  $("#detail").innerHTML = `
-    <h2>${esc(log.playerName)}</h2>
-    <div class="meta">${esc(log.position)} · ${log.season} · ${log.cutoffWeek ? "Before Week " + log.cutoffWeek : "Full season"}</div>
-    <div class="tiles">
-      ${tile(t.games, "Games")}${tile(t.targets, "Targets")}${tile(t.receptions, "Receptions")}
-      ${tile(t.receivingYards.toLocaleString(), "Rec yards")}${tile(t.receivingTds, "TDs")}${tile(t.yardsPerGame ?? "—", "Yards / game")}
-    </div>
-    <div><strong>${t.healthySnapAvg ?? "—"}</strong> yards / game with 50%+ of offensive snaps</div>
-    ${log.caveats.map((message) => `<p class="caveat">${esc(message)}</p>`).join("")}
-    <div id="weekly"></div>`;
-  if (!log.sampleSize) {
-    $("#weekly").textContent = "No games played in this window.";
-    return;
-  }
-  $("#weekly").innerHTML = `
-    <h3>Receiving yards by week</h3>
-    <p class="legend">
-      <i style="background:var(--data)"></i>Played 50%+ of snaps
-      <i style="background:var(--low)"></i>Under 50% of snaps
-      <i style="background:none;border-top:2px dashed var(--ink);height:0;border-radius:0"></i>Raw average (${t.yardsPerGame})
-      · – = bye or missed game
-    </p>
-    ${chart(log.games, t.yardsPerGame, (log.cutoffWeek ?? 19) - 1)}
-    <h3>Game log</h3>
-    <div class="table-wrap">${table(log.games)}</div>`;
-}
-
-const tile = (value, label) => `<div class="tile"><b>${esc(value)}</b><span>${label}</span></div>`;
-
-// Bar chart drawn as inline SVG: one slot per visible week, so bye weeks and
-// missed games show as gaps instead of silently disappearing.
-function chart(games, avg, weeks) {
-  const W = 720, H = 220, padL = 34, padB = 22, padT = 10;
-  const byWeek = new Map(games.map((g) => [g.week, g]));
-  const max = Math.max(50, ...games.map((g) => g.receivingYards));
-  const top = Math.ceil(max / 50) * 50;
-  const slot = (W - padL) / weeks, barW = Math.min(60, slot * 0.62);
-  const y = (v) => padT + (H - padT - padB) * (1 - Math.max(v, 0) / top);
-
-  let out = "";
-  for (let v = 0; v <= top; v += 50) {   // grid lines every 50 yards
-    out += `<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>
-            <text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end" font-family="var(--font-numeral)" font-size="12">${v}</text>`;
-  }
-  for (let wk = 1; wk <= weeks; wk++) {
-    const x = padL + (wk - 1) * slot + (slot - barW) / 2;
-    const g = byWeek.get(wk);
-    out += `<text x="${x + barW / 2}" y="${H - 6}" text-anchor="middle">${wk}</text>`;
-    if (!g) {   // bye week or a game the player missed
-      out += `<text x="${x + barW / 2}" y="${y(0) - 4}" text-anchor="middle">–</text>`;
-      continue;
-    }
-    const color = g.offenseSnapShare >= 0.5 ? "var(--data)" : "var(--low)";
-    const h = Math.max(1, y(0) - y(g.receivingYards));
-    out += `<rect x="${x}" y="${y(0) - h}" width="${barW}" height="${h}" rx="2" fill="${color}">
-              <title>Week ${wk} vs ${g.opponent}: ${g.receivingYards} yds, ${g.receptions}/${g.targets}, ${pct(g.offenseSnapShare)} snaps</title>
-            </rect>`;
-    if (g.receivingYards === 0) out += `<text x="${x + barW / 2}" y="${y(0) - 4}" text-anchor="middle">0</text>`;
-  }
-  out += `<line x1="${padL}" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"
-            aria-label="Receiving yards by week, raw average ${avg}">${out}</svg>`;
-}
-
-function table(games) {
-  const rows = games.map((g) => `
-    <tr class="${g.offenseSnapShare < 0.5 ? "low" : ""}">
-      <td>${g.week}</td><td>${esc(g.opponent)}</td>
-      <td>${g.targets}</td><td>${g.receptions}</td><td>${g.receivingYards}</td><td>${g.receivingTds}</td>
-      <td>${g.airYards}</td><td>${g.yardsAfterCatch}</td><td>${pct(g.targetShare)}</td>
-      <td><span class="snap"><span style="width:${Math.round(g.offenseSnapShare * 40)}px"></span>${pct(g.offenseSnapShare)}</span></td>
-    </tr>`).join("");
-  return `<table>
-    <thead><tr><th>Wk</th><th>Opp</th><th>Tgt</th><th>Rec</th><th>Yds</th><th>TD</th>
-      <th>Air yds</th><th>YAC</th><th>Tgt share</th><th>Snaps</th></tr></thead>
-    <tbody>${rows}</tbody></table>`;
-}
-
-runSearch();  // show every player on first load
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PRESNAP · Player research</title>
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script type="module" src="/research.js"></script>
+  </head>
+  <body>
+    <header>
+      <div>
+        <img src="/presnap.svg" alt="PRESNAP" width="140" />
+        <h1>Player research</h1>
+        <span>Regular season · nflverse</span>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <div class="pair">
+          <label>Season<select id="season"></select></label>
+          <label
+            >Game window<select id="beforeWeek">
+              <option value="">Full season</option>
+            </select></label
+          >
+        </div>
+        <div class="row">
+          <h2>Players</h2>
+          <span id="count"></span>
+        </div>
+        <input
+          id="q"
+          type="search"
+          aria-label="Search players"
+          placeholder="Search players…"
+          autocomplete="off"
+        />
+        <div class="pair">
+          <select id="position" aria-label="Position"></select>
+          <select id="team" aria-label="Team"></select>
+        </div>
+        <div id="results" aria-label="Players">Loading players…</div>
+      </aside>
+      <section id="detail" aria-live="polite">
+        <p id="status">Loading season…</p>
+        <div id="report" hidden>
+          <div class="row">
+            <div>
+              <div id="identity"></div>
+              <h2 id="name"></h2>
+            </div>
+            <label>Stat group<select id="group"></select></label>
+          </div>
+          <div id="summary"></div>
+          <div class="row controls">
+            <select aria-label="Chart metric" id="metric"></select>
+            <div id="windows" role="group" aria-label="Games used">
+              <button data-size="0" aria-pressed="true">Season</button>
+              <button data-size="3">Last 3</button>
+              <button data-size="5">Last 5</button>
+            </div>
+          </div>
+          <div id="caption"></div>
+          <div class="scroll"><div id="chart"></div></div>
+          <p id="notes"></p>
+          <div class="row">
+            <h3>Game log</h3>
+            <button id="expand" aria-pressed="false">All columns</button>
+          </div>
+          <div class="scroll" id="log" tabindex="0" aria-label="Game log"></div>
+        </div>
+      </section>
+    </main>
+  </body>
 </html>

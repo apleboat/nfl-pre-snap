@@ -2,6 +2,8 @@ package com.presnap.engine.receiving;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonRawValue;
+
 /**
  * The response body for GET /api/players/{playerId}/receiving.
  * Player details once at the top, season totals, then one entry per game.
@@ -16,7 +18,9 @@ public record ReceivingLog(
         List<Integer> excludedFutureWeeks,
         List<String> caveats,
         SeasonTotals totals,
-        List<Game> games) {
+        List<Game> games,
+        Trends trends,
+        List<String> warnings) {
 
     /** Season totals, added up from the games below. */
     public record SeasonTotals(
@@ -29,7 +33,7 @@ public record ReceivingLog(
             Double healthySnapAvg) {
     }
 
-    /** One game. Player name and position are left out because they sit at the top. */
+    /** One appearance. Missing snap information and shares stay null. */
     public record Game(
             int week,
             String gameId,
@@ -41,8 +45,14 @@ public record ReceivingLog(
             int receivingTds,
             int airYards,
             int yardsAfterCatch,
-            double targetShare,
-            int offenseSnaps,
-            double offenseSnapShare) {
+            Double targetShare,
+            Integer offenseSnaps,
+            Double offenseSnapShare,
+            int carries, int rushingYards, int rushingTds,
+            int attempts, int completions, int passingYards, int passingTds, int interceptions,
+            boolean hasStats, String playerName, String position,
+            Integer defenseSnaps, Integer specialTeamsSnaps,
+            // PostgreSQL serializes this weekly row as JSON, including position-specific fields.
+            @JsonRawValue String boxScore) {
     }
 }

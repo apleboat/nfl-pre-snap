@@ -29,7 +29,7 @@ function PresnapHero() {
     <section className="hero" aria-labelledby="hero-title">
       <Sky />
       <div className="hero-copy">
-        <p className="eyebrow">2025 / NFL receiving sample</p>
+        <p className="eyebrow">NFL / Player statistics</p>
         <h1 id="hero-title">
           NFL receiving data,
           <br />
@@ -61,8 +61,7 @@ function Quickstart() {
       <div className="section-heading">
         <h2>Quickstart</h2>
         <span>
-          {apiUrl?.startsWith("http://localhost:") ? "Local API" : "API"} · 2025
-          sample
+          {apiUrl?.startsWith("http://localhost:") ? "Local API" : "API"} · PostgreSQL
         </span>
       </div>
       <ol>
@@ -129,7 +128,7 @@ export default function Home() {
       </main>
       <footer className="page-width site-footer">
         <PresnapLogo />
-        <p>2025 sample data from nflverse</p>
+        <p>Historical data from nflverse</p>
         <nav aria-label="Footer">
           <a href="#quickstart">Quickstart</a>
           <a href="#api-reference">API reference</a>

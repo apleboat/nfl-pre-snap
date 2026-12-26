@@ -1,6 +1,6 @@
 # How PRESNAP versions its database
 
-Flyway manages the structure of all 26 historical NFL tables. Python loads data into that structure. The Spring API still reads the bundled CSV, so an import cannot change the API response.
+Flyway manages the structure of all 26 historical NFL tables. Python loads data into that structure. The Spring API reads the imported tables on each request.
 
 ## 1. Start the stack
 

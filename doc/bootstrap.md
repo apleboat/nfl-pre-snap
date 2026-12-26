@@ -10,7 +10,7 @@ From the repository root with Docker running and several GB of free space, run:
 docker compose up
 ```
 
-On an older checkout with previously built images, use `docker compose up --build` once to pick up changes. For background operation use `docker compose up -d`, then `docker compose wait ingest` to wait for the importer to exit. The API may be available before the catalog is ready. It still reads the bundled CSV.
+On an older checkout with previously built images, use `docker compose up --build` once to pick up changes. For background operation use `docker compose up -d`, then `docker compose wait ingest` to wait for the importer to exit. The API may be available before the catalog is ready. Wait for completion to avoid incomplete player results.
 
 1. The password setup runs and PostgreSQL starts. The sample is seeded on first database initialization.
 2. Spring Boot runs Flyway, including V5 which creates `public.catalog_imports`. Compose checks the engine's Actuator health endpoint before starting Python.
