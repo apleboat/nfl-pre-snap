@@ -29,12 +29,13 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | Start here | What to look for |
 | --- | --- |
 | [Java engine](engine/src/main/java/com/presnap/engine/receiving) | How one cutoff controls the weekly rows, totals and warnings |
+| [Local PostgreSQL](doc/postgres.md) | Reproduce Week 10 or explore the [26-table NFL catalog](doc/postgres.md#historical-nfl-catalog) |
 | [Python pipeline](pipeline/README.md) | How Polars joins schedules, snaps and plays into a standalone HTML viewer |
 | [Next.js app](web/app) | How the public sample preview and development API playground work |
 | [Request walkthrough](doc/walkthrough.md) | Trace the example above and try the edge cases |
 | [Architecture](doc/architecture.md) · [Product notes](doc/README.md) | Current implementation and longer-term research plans |
 
-The engine needs neither a database nor the Python pipeline. Coverage is limited to the bundled sample. The averages describe past games. Predictive projections are still a design goal.
+The engine needs neither a database nor the Python pipeline. The API covers the bundled sample. The independent SQL catalog includes all positions and historical play-by-play. The averages describe past games. Predictive projections are still a design goal.
 
 ## Run the optional web app
 

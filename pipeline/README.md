@@ -55,3 +55,14 @@ uv run pytest
 ```
 
 The tests use small hand-made fixtures (`tests/conftest.py`) shaped like the nflverse files and never touch the network.
+
+## Full historical catalog
+
+The [PostgreSQL walkthrough](../doc/postgres.md#historical-nfl-catalog) covers the independent, all-position catalog. Run the following from this directory after starting PostgreSQL.
+
+```sh
+uv run --locked python -m nfl_pre_snap.catalog
+uv run --locked python -m nfl_pre_snap.load_catalog
+```
+
+The first command downloads local Parquet files. The second replaces the local `nfl` tables. The original viewer still uses `data/raw`. Use `--force` on the first command for fresh results, including the current season. Check the source terms before redistributing data.

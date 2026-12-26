@@ -31,3 +31,6 @@ data/
 
 # Stray installer
 get-pip.py
+
+# Local PostgreSQL password
+/database/postgres-password

@@ -1,0 +1,73 @@
+# Query the receiving sample with PostgreSQL
+
+Optional local PostgreSQL 16 lets you query the bundled receiving sample without changing how the Spring API runs. Use the same Week 10 question to compare SQL with Java before designing the full data model.
+
+## 1. Start the database
+
+From the repository root with Docker Desktop running, create a password once per fresh checkout. Skip the first command if the file exists. The file is ignored by Git. Keep it private.
+
+```sh
+(umask 077; set -C; openssl rand -hex 32 > database/postgres-password)
+docker compose up -d --wait postgres
+```
+
+The database profile keeps the service optional. On first startup PostgreSQL runs [load-sample.sql](../database/load-sample.sql) against the read-only CSV. A named volume stores the data between restarts. Changing the password file alone does not rotate the password in an existing volume.
+
+## 2. Connect
+
+```sh
+docker compose exec postgres psql -U postgres -d presnap
+```
+
+For a desktop SQL client, use host `127.0.0.1`, port `5432`, database `presnap`, user `postgres` and the password in `database/postgres-password`. This is a local administrator account. Create a restricted role before connecting an application. To use a different port, prefix the startup command with `PRESNAP_DB_PORT=5433`.
+
+## 3. Compare the result with the API
+
+Run this inside psql. Each row represents one player in one game. The primary key prevents a duplicate player and game pair.
+
+```sql
+SELECT count(*) AS games, sum(receiving_yards) AS yards,
+       round(avg(receiving_yards), 1) AS yards_per_game
+FROM sample.weekly_receiving
+WHERE player_id = '00-0036963' AND season = 2025 AND week < 10;
+```
+
+Expect 8 games, 635 yards and 79.4 yards per game. The cutoff excludes Week 10 and later games. Exit with `\q`.
+
+## 4. Refresh or stop
+
+The following refresh replaces all rows in the sample table, including manual edits. A transaction makes the refresh all-or-nothing. An import error preserves the previous rows.
+
+```sh
+docker compose exec -T postgres psql -U postgres -d presnap -f /docker-entrypoint-initdb.d/load-sample.sql
+```
+
+Stop with `docker compose stop postgres`. Restart with the startup command above. Avoid removing the volume if you want to keep your data.
+
+## Historical NFL catalog
+
+The local catalog keeps player biographies, roster membership, box scores and play-level records separate. A roster spot does not guarantee a recorded stat. A missing row alone cannot tell you whether the player took a snap.
+
+1. Start PostgreSQL as described above. Allow several GB of free disk space for the tables and additional space during a refresh.
+2. In `pipeline/`, run `uv run --locked python -m nfl_pre_snap.catalog`. The downloader uses [nflreadpy](https://github.com/nflverse/nflreadpy) and saves source fields under `data/catalog/<table>/`. Each file is read back before replacement. Retry to resume interrupted downloads. Use `--force` to refresh existing files. Resolve download failures before publishing.
+3. From the same directory run `uv run --locked python -m nfl_pre_snap.load_catalog`. The loader connects to local PostgreSQL using the Compose password. It verifies required files, aligns fields by name and copies batches in a single transaction. A failed import rolls back. A successful refresh replaces the contents of the managed `nfl` tables, including manual edits. Keep your own tables outside this schema. Close active queries before refreshing because readers can block replacement.
+4. From the repository root run `docker compose exec -T postgres psql -U postgres -d presnap < database/explore.sql` to check source coverage and compare players across positions.
+
+### Table guide
+
+All tables below live in the `nfl` schema. Year ranges describe downloaded partitions as of December 26, 2026. Coverage varies by field. The latest season is incomplete.
+
+| Tables | Contents |
+| --- | --- |
+| `players`, `teams`, `schedules`, `officials` | Player profiles and cross-source IDs, franchises, matchups, results and officials |
+| `rosters`, `weekly_rosters` | Annual rosters from 1920 and weekly rosters from 2002 |
+| `player_week`, `team_week`, `plays` | Box scores and play-by-play from 1999, including postseason |
+| `snaps`, `injuries`, `depth_charts` | Snap counts from 2013, reports from 2009, depth charts from 2001 |
+| `ngs_passing`, `ngs_rushing`, `ngs_receiving` | Next Gen Stats. Separate season summaries (week 0) from weekly results |
+| `pfr_pass`, `pfr_rush`, `pfr_rec`, `pfr_def` | Advanced weekly stats from 2018 |
+| `participation`, `charting`, `opportunity` | Play participation through 2025, FTN charting from 2022 and fantasy opportunity from 2006 |
+| `draft`, `combine`, `contracts`, `trades` | Draft history, testing, contracts and transactions |
+
+Use `player_week.player_id = players.gsis_id` with a left join. Six unmatched IDs account for 61 rows in 1999–2000, including a placeholder ID. For snaps use `snaps.pfr_player_id = players.pfr_id`. Check for multiple rows before joining another table to game stats. Filter on `season_type` and use a week cutoff for pregame research. The 2012 snap feed returned no rows. Coverage in 2026 varies by feed, including a partial Week 16 in player stats.
+
+Annual snapshots add `source_season` for provenance, including depth charts where the source omits season. Fields missing in a release become SQL NULL. Nested contract lists are JSON text. Timestamp fields with changing timezone conventions are stored as text. Changes to the upstream column types or names may require a schema migration before the next import.

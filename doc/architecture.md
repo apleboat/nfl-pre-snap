@@ -8,7 +8,7 @@ PRESNAP has three parts:
 - `engine/` (Java, Spring Boot) is a web server. It serves a player's weekly receiving log from a small 2025 sample CSV bundled inside the app, plus a research page at `http://localhost:8080/` that shows that data.
 - `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. The development playground calls the engine for player search and receiving logs.
 
-There is no database, and the pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
+Optional local PostgreSQL 16 lets you query the bundled receiving sample without changing how the Spring API runs. The pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
 ```mermaid
 flowchart TD
@@ -26,6 +26,8 @@ flowchart TD
     W["Browser<br/>totals, averages, filters, sorting (JavaScript)"]
 
     N -->|nflreadpy| I1 & I2 & I3
+    N --> Catalog["catalog.py"] --> Files["data/catalog (Parquet)"]
+    Files --> Import["load_catalog.py"] --> NFL[("PostgreSQL: nfl schema")]
     I1 & I2 & I3 --> R
     R --> B
     B --> H
@@ -45,6 +47,7 @@ flowchart TD
         PC --> PS --> RR
     end
 
+    CSV -->|optional COPY on first startup| DB[("PostgreSQL 16<br/>sample.weekly_receiving")]
     C[curl or browser] -->|HTTP| P & A & RC & PC
     C -->|opens /| UI
     UI -->|fetch JSON| PC & RC
@@ -131,6 +134,10 @@ uv run view
 
 Existing files are not downloaded again unless you pass `--force`.
 
+### Local PostgreSQL
+
+The [database walkthrough](postgres.md) covers the optional Compose service, password file and reload command. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. The independent Python catalog loader replaces 26 tables in the `nfl` schema in one transaction. The Spring API still reads the bundled CSV. The HTML viewer keeps its own regular-season snapshots.
+
 ### Engine with Docker
 
 Run this from the repository root with Docker and Compose available.
@@ -212,7 +219,7 @@ Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and v
 | --- | --- | --- |
 | Java engine in its own `engine/` folder | Separate language and build from the pipeline | One mixed project |
 | Maven | Common and easy to read | Gradle |
-| No database dependency yet | The app would not start without a configured database | Adding PostgreSQL now |
+| Optional PostgreSQL Compose profile | Keep the API runnable without database configuration | Requiring PostgreSQL for every startup |
 | Sample data as a CSV on the classpath, read into memory | No database or extra library; the file ships inside the jar | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
 | Research page as one static HTML file in Spring Boot | Nothing extra to install or run; same server and port as the API | A separate React app (more setup; worth it once the UI grows) |
 | Controller, service, repository layers | Each layer has one job, so the CSV can be swapped for another source later without touching the HTTP code | Everything in the controller |
