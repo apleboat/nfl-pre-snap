@@ -48,7 +48,7 @@ public record Trends(Window season, Window last3, Window last5) {
         return games.stream().mapToInt(metric).sum();
     }
 
-    static Double average(int yards, int games) {
+    public static Double average(int yards, int games) {
         return games == 0 ? null : Math.round(yards * 10.0 / games) / 10.0;
     }
 }

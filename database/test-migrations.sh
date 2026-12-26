@@ -46,4 +46,4 @@ if query -c "insert into nfl.snaps(game_id,pfr_player_id) values ('missing','pfr
     echo 'Expected invalid game reference to fail' >&2
     exit 1
 fi
-(cd engine && ./mvnw -B -Dtest=PlayerStatsIT test)
+(cd engine && ./mvnw -B '-Dtest=*IT' test)

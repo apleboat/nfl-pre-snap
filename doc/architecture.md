@@ -45,6 +45,9 @@ flowchart TD
         CSV[("receiving_2025_sample.csv<br/>bundled resource")]
         RC --> RS --> RR --> NFL
         PC --> PS --> RR
+        MC["MatchupController<br/>GET /api/players/{id}/matchup<br/>GET /api/teams/{team}/defense"]
+        MC --> MS[MatchupService] --> MR[MatchupRepository] --> NFL
+        MS --> RS
     end
 
     Boot[Spring Boot startup] --> Flyway --> NFL
@@ -52,7 +55,7 @@ flowchart TD
     Bootstrap --> Catalog
     Bootstrap --> Ledger[public.catalog_imports]
     CSV -->|sample COPY on first startup| DB[("PostgreSQL 16<br/>sample.weekly_receiving")]
-    C[curl or browser] -->|HTTP| P & A & RC & PC
+    C[curl or browser] -->|HTTP| P & A & RC & PC & MC
     C -->|opens /| UI
     UI -->|fetch JSON| PC & RC
     C -->|opens /dev or /playground| Web["web/ (Next.js), port 3000"]
@@ -85,6 +88,10 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Uses filtered games to calculate totals, averages and caveats |
 | `src/main/java/com/presnap/engine/player/PostgresPlayerRepository.java` | Queries the player directory and joins earlier box scores with appearances |
 | `src/main/java/com/presnap/engine/receiving/Trends.java` | Calculates season, last-three and last-five windows |
+| `src/main/java/com/presnap/engine/matchup/MatchupController.java` | `GET /api/players/{playerId}/matchup?season=2025&week=10` and `GET /api/teams/{team}/defense?season=2025&beforeWeek=10`. See the [matchup walkthrough](matchups.md) |
+| `src/main/java/com/presnap/engine/matchup/MatchupService.java` | Combines the opponent, its defense and the player's stats; handles byes and warnings |
+| `src/main/java/com/presnap/engine/matchup/MatchupRepository.java` | Finds the player's team, the scheduled opponent and the defense's earlier games |
+| `src/main/java/com/presnap/engine/matchup/TeamCodes.java` | Maps old and alternate team codes to the current one |
 | `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players (empty list if none, every player if no name) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
@@ -124,6 +131,7 @@ Actuator provides `GET /actuator/health`.
 | Joins between datasets | `build_viewer`, Python |
 | Season totals, averages, records | JavaScript inside the HTML page |
 | Receiving log season totals | `ReceivingLogService`, Java |
+| Opponent lookup and defense averages | `MatchupService`, Java |
 
 ## Running it
 

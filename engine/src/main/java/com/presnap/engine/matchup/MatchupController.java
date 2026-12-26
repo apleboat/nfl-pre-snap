@@ -1,0 +1,59 @@
+package com.presnap.engine.matchup;
+
+import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * GET /api/players/{playerId}/matchup?season=2025&week=10
+ * GET /api/teams/{team}/defense?season=2025&beforeWeek=10
+ */
+@RestController
+@Profile("!fixture")
+class MatchupController {
+    private final MatchupService service;
+
+    MatchupController(MatchupService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/api/players/{playerId}/matchup")
+    Matchup matchup(@PathVariable String playerId, @RequestParam int season, @RequestParam int week) {
+        requireWeek(season, week);
+        return service.matchup(playerId, season, week)
+                .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Unknown player " + playerId));
+    }
+
+    @GetMapping("/api/teams/{team}/defense")
+    DefenseLog defense(@PathVariable String team, @RequestParam int season, @RequestParam int beforeWeek) {
+        requireWeek(season, beforeWeek);
+        return service.defense(team, season, beforeWeek)
+                .orElseThrow(() -> error(HttpStatus.NOT_FOUND,
+                        "No " + season + " schedule for team " + team));
+    }
+
+    private void requireWeek(int season, int week) {
+        if (week < 1 || week > 18) throw error(HttpStatus.BAD_REQUEST, "Week must be 1–18");
+        // Seasons before 2021 end at week 17. That is not a bye.
+        if (!service.weekExists(season, week)) {
+            throw error(HttpStatus.NOT_FOUND, "No regular-season schedule for " + season + " week " + week);
+        }
+    }
+
+    private static ResponseStatusException error(HttpStatus status, String reason) {
+        return new ResponseStatusException(status, reason);
+    }
+
+    /** Spring hides the reason by default. Return it so callers can tell the cases apart. */
+    @ExceptionHandler
+    ResponseEntity<ProblemDetail> explain(ResponseStatusException e) {
+        return ResponseEntity.of(e.getBody()).build();
+    }
+}

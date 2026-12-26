@@ -44,6 +44,7 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | [Python pipeline](pipeline/README.md) | How Polars joins schedules, snaps and plays into a standalone HTML viewer |
 | [Next.js app](web/app) | How the public sample preview and development API playground work |
 | [Request walkthrough](doc/walkthrough.md) | Trace the example above and try the edge cases |
+| [Matchup walkthrough](doc/matchups.md) | Compare a player with the opposing defense, using earlier games only |
 | [Architecture](doc/architecture.md) · [Product notes](doc/README.md) | Current implementation and longer-term research plans |
 
 The engine requires PostgreSQL at startup for [Flyway migrations](doc/flyway.md). Wait for the initial catalog import before requesting player data. The [stats and trends walkthrough](doc/walkthrough.md) explains how to query any season. The averages describe past games. Predictive projections are still a design goal.
