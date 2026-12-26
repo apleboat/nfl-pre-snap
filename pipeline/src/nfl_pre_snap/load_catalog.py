@@ -132,7 +132,7 @@ def connect():
     return psycopg.connect(
         host=os.getenv("PRESNAP_DB_HOST", "127.0.0.1"),
         port=os.getenv("PRESNAP_DB_PORT", "5432"),
-        dbname="presnap", user="postgres",
+        dbname="presnap", user=os.getenv("PRESNAP_DB_USER", "postgres"),
         password=Path("../database/postgres-password").read_text().strip(),
     )
 

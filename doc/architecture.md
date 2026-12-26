@@ -148,7 +148,7 @@ Existing files are not downloaded again unless you pass `--force`.
 
 ### Local PostgreSQL
 
-The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service to create a missing local password before starting PostgreSQL. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Compose importer validates and commits each table independently. The manual Python refresh validates all sources and writes in one transaction. The Spring API queries the catalog through JDBC. The HTML viewer keeps its own regular-season snapshots.
+The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service before PostgreSQL. It creates a missing local password, copies it to the `credentials` volume and makes the download folder writable. The other containers read the password from that volume and never mount the `database/` folder. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Compose importer validates and commits each table independently. The manual Python refresh validates all sources and writes in one transaction. The Spring API queries the catalog through JDBC. The HTML viewer keeps its own regular-season snapshots.
 
 ### Engine with Docker
 
@@ -160,6 +160,8 @@ docker compose logs -f engine
 ```
 
 The Dockerfile builds the Spring Boot JAR with the Maven wrapper and runs the Java tests during packaging. The final image runs the JAR on Java 21 and includes the web page and sample CSV. Compose makes the engine available on port 8080 on your machine. After the engine health check succeeds, the [ingest service](bootstrap.md) loads unrecorded datasets, then exits.
+
+The engine and importer run without root, with a read-only filesystem. For hosting, [compose.deploy.yaml](../compose.deploy.yaml) adds separate accounts for migrations, imports and the read-only API. The [deployment walkthrough](deployment.md) explains both.
 
 Once Spring Boot starts, press Ctrl+C to exit the log viewer, then open [the research page](http://localhost:8080/) or check the API.
 
@@ -233,6 +235,7 @@ Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and v
 | Java engine in its own `engine/` folder | Separate language and build from the pipeline | One mixed project |
 | Maven | Common and easy to read | Gradle |
 | PostgreSQL starts alongside the engine by default | Migrations finish before serving requests | Separate manual schema setup |
+| One administrator account locally, three accounts through a second Compose file | Local setup stays one command; a hosted API can only read | Separate accounts everywhere (more setup for each contributor) |
 | PostgreSQL queries with bound parameters | One pregame window across participation and recorded statistics | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
 | Research page as one static HTML file in Spring Boot | Nothing extra to install or run; same server and port as the API | A separate React app (more setup; worth it once the UI grows) |
 | Controller, service, repository layers | SQL, football calculations and HTTP handling are isolated | Everything in the controller |

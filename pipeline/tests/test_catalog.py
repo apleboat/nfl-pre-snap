@@ -11,6 +11,12 @@ def test_snapshot_paths_do_not_overlap():
     assert any(path.as_posix().endswith("rosters/1920.parquet") for path in paths)
 
 
+def test_downloads_are_not_kept_in_memory():
+    from nflreadpy.config import get_config
+
+    assert get_config().cache_mode == "off"
+
+
 def test_snapshot_reuse_and_rejected_refresh(tmp_path):
     path = tmp_path / "2025.parquet"
     original = pl.DataFrame({"season": ["2025"], "week": [1]})

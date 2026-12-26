@@ -9,6 +9,9 @@ import nflreadpy as nfl
 import polars as pl
 from nflreadpy.utils_date import get_current_season
 
+# nflreadpy otherwise keeps every download in memory, about 7 GB over the full catalog.
+nfl.config.update_config(cache_mode="off")
+
 ROOT = Path("data/catalog")
 GLOBAL = {
     "players": nfl.load_players,

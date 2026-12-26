@@ -1,0 +1,103 @@
+# Container permissions and deployment accounts
+
+## Big picture
+
+PRESNAP runs as a few containers that share one PostgreSQL database. On your own computer they all sign in as the database administrator, which keeps `docker compose up` a single step. On a public server that would be risky: a bug in the public API could change or delete the NFL data.
+
+This setup limits what each part can do. Containers get only the files they need, and a deployment uses a separate database account for each job. If one part breaks or is attacked, the damage stays small. It also prepares PRESNAP for hosting, because the public API can then only read.
+
+| | Local (`compose.yaml`) | Deployment (add `compose.deploy.yaml`) |
+| --- | --- | --- |
+| Migrations | `postgres` administrator | `presnap_migrator` |
+| Import | `postgres` administrator | `presnap_importer` |
+| Public API | `postgres` administrator | `presnap_api` |
+| Database port on the host | `127.0.0.1:5432` | None |
+
+## Step 1: Share the password without sharing the folder
+
+`db-init` runs first and then exits. It runs [prepare.sh](../database/prepare.sh), which does three things:
+
+1. Creates `database/postgres-password` with a random value if the file is missing. The file is private to you and ignored by Git.
+2. Copies it into a Docker volume named `credentials`. Other containers mount that volume read-only instead of the `database/` folder.
+3. Makes `pipeline/data/catalog/` writable for the importer.
+
+**Why:** the host file is private to your user. On Linux the engine runs as another user and could not read it. Docker Desktop hides this problem on a Mac. The copy in the volume is readable by any user *inside a container that mounts it*, and other containers cannot see it.
+
+`db-init` is the only container that sees the whole `database/` folder. It needs root to set file ownership, so it has no network access and exits once it finishes.
+
+## Step 2: Run the importer without root
+
+The `ingest` container runs as user 1000, the first user on most Linux computers. It can write to only two places: the download folder and a temporary folder in memory. Both `ingest` and `engine` also have these limits:
+
+- `read_only`: the container cannot change its own files.
+- `cap_drop: [ALL]`: it has none of root's special powers, which Linux calls capabilities.
+- `no-new-privileges`: it cannot gain powers later.
+
+On a Mac or Windows with Docker Desktop, no setup is needed. On Linux, run `id -u` and `id -g`. If either is not 1000, and you want to own the downloaded files, create a `.env` file in the repository root before the first start:
+
+```sh
+printf 'LOCAL_UID=%s\nLOCAL_GID=%s\n' "$(id -u)" "$(id -g)" > .env
+```
+
+## Step 3: Give each job its own database account
+
+[roles.sql](../database/roles.sql) creates three accounts, and [grants.sql](../database/grants.sql) sets what they can do with the data.
+
+| Account | Can | Cannot |
+| --- | --- | --- |
+| `presnap_migrator` | Create and change tables. It owns them | Create accounts or act as an administrator |
+| `presnap_importer` | Read, add and update NFL rows and import records | Delete rows, change tables, read the migration history |
+| `presnap_api` | Read the `nfl` tables | Write anything, or read other schemas' tables |
+
+A **role** is PostgreSQL's word for an account. A **grant** gives a role one permission. An **owner** can change or drop a table, so only the migrator owns tables. On an existing database, `roles.sql` moves ownership from `postgres` to the migrator. That changes who owns the tables and leaves the rows alone.
+
+## Step 4: Start in deployment mode
+
+> **Back up an existing database first.** The commands below keep your volume, but a copy protects you from mistakes.
+
+```sh
+docker compose -f compose.yaml -f compose.deploy.yaml up --build -d
+```
+
+The second file changes the first. Services then run in this order:
+
+```mermaid
+flowchart LR
+  I[db-init] --> P[(postgres)] --> R["roles<br/>administrator"] --> M["migrate<br/>presnap_migrator"] --> G["grants<br/>presnap_migrator"] --> E["engine<br/>presnap_api"] --> N["ingest<br/>presnap_importer"]
+```
+
+1. `roles` creates a random password per account on the first start, each in its own volume. It then creates or updates the accounts.
+2. `migrate` runs Flyway from the engine image without a web server.
+3. `grants` runs after every migration, so new tables are covered.
+4. `engine` starts with Flyway off and reads as `presnap_api`. It never sees the other passwords.
+5. `ingest` loads any missing data as `presnap_importer`.
+
+Use both `-f` options for every later command, such as `ps`, `logs` and `down`. To return to local mode, run `docker compose up -d --remove-orphans`. The administrator can still use every table.
+
+For a managed database, run `roles.sql` once as its administrator and pass the three passwords as psql variables. Its administrator may need to be a member of `presnap_migrator` before it can transfer ownership. This has not been tested on a managed service.
+
+## Step 5: Check the limits
+
+In deployment mode, list which account each connection uses. Expect `presnap_api`.
+
+```sh
+docker compose -f compose.yaml -f compose.deploy.yaml exec postgres \
+  psql -U postgres presnap -c "SELECT DISTINCT usename FROM pg_stat_activity WHERE client_addr IS NOT NULL"
+```
+
+Try to delete data as the API. Expect `permission denied`.
+
+```sh
+docker compose -f compose.yaml -f compose.deploy.yaml exec postgres \
+  psql -U presnap_api presnap -c "SET transaction_read_only = off; DELETE FROM nfl.teams"
+```
+
+[test-migrations.sh](../database/test-migrations.sh) checks each rule in the table above against a disposable database.
+
+## Before you host it publicly
+
+- The API still listens on `127.0.0.1` only. Put a reverse proxy with HTTPS in front of it.
+- Database traffic is not encrypted. That is fine inside one Compose network, but use TLS if the database is on another machine.
+- Set up backups. A Docker volume is not a backup.
+- The API has no sign-in or rate limit.
+- To replace a deployment password, remove that account's `*_credentials` volume while the stack is down, then start again. Never remove `postgres_data`, which holds the database.

@@ -1,0 +1,81 @@
+# Separate database accounts for hosting. Use together with compose.yaml:
+#   docker compose -f compose.yaml -f compose.deploy.yaml up --build -d
+# See doc/deployment.md.
+services:
+  postgres:
+    ports: !reset []
+
+  # Administrator. Creates the three accounts, then exits.
+  roles:
+    image: postgres:16
+    user: "0:0"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - credentials:/credentials:ro
+      - migrator_credentials:/roles/migrator
+      - importer_credentials:/roles/importer
+      - api_credentials:/roles/api
+      - ./database/roles.sql:/sql/roles.sql:ro
+      - ./database/deploy-roles.sh:/sql/deploy-roles.sh:ro
+    tmpfs: [/var/lib/postgresql/data]
+    entrypoint: ["/bin/sh", "/sql/deploy-roles.sh"]
+    command: []
+
+  # Runs Flyway from the engine image without a web server, then exits.
+  migrate:
+    extends:
+      file: compose.yaml
+      service: engine
+    command: ["--spring.main.web-application-type=none"]
+    healthcheck: !reset null
+    ports: !reset []
+    depends_on: !override
+      roles:
+        condition: service_completed_successfully
+    environment:
+      SPRING_DATASOURCE_USERNAME: presnap_migrator
+    volumes: !override
+      - migrator_credentials:/database:ro
+
+  grants:
+    image: postgres:16
+    user: postgres
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - migrator_credentials:/credentials:ro
+      - ./database/grants.sql:/sql/grants.sql:ro
+    tmpfs: [/var/lib/postgresql/data]
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - PGPASSWORD=$$(cat /credentials/postgres-password) psql -X -q -h postgres -U presnap_migrator -d presnap -f /sql/grants.sql
+
+  # The public API can only read, and does not hold the migration password.
+  engine:
+    depends_on:
+      grants:
+        condition: service_completed_successfully
+    environment:
+      SPRING_DATASOURCE_USERNAME: presnap_api
+      SPRING_FLYWAY_ENABLED: "false"
+    volumes: !override
+      - api_credentials:/database:ro
+
+  ingest:
+    environment:
+      PRESNAP_DB_USER: presnap_importer
+    volumes: !override
+      - importer_credentials:/database:ro
+      - ./pipeline/data/catalog:/pipeline/data/catalog
+
+volumes:
+  migrator_credentials:
+  importer_credentials:
+  api_credentials:
