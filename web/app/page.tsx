@@ -8,8 +8,13 @@ import { Sky, Stadium } from "./stadium";
 function PresnapLogo() {
   return (
     <a className="wordmark" href="#top" aria-label="PRESNAP home">
-      <Image src="/presnap.svg" width={36} height={32} alt="" unoptimized />
-      PRESNAP
+      <Image
+        src="/logo/PRESNAP%20wordmark%2Blogo.svg"
+        width={172}
+        height={33}
+        alt="PRESNAP"
+        unoptimized
+      />
     </a>
   );
 }

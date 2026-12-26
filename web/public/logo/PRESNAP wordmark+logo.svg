@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1871.26 359.07">
-  <g id="Layer_1-2" data-name="Layer 1">
+  <g id="Layer_1-2" data-name="Layer 1" fill="#80ed65">
     <g>
-      <g>
+      <g fill="#edf2ec">
         <path d="M599.07,54.26v45l-32.57,95.05h-101.43v95.05h-48.03V54.26H599.07ZM465.07,149.31h68.85l17.13-50.05h-85.98V149.31Z"/>
         <path d="M801.25,54.26v45l-32.58,95.05,32.58,95.05h-48.03l-32.57-95.05h-53.4v95.05h-48.03V54.26H801.25ZM667.25,149.31h68.85l17.12-50.05h-85.97V149.31Z"/>
         <path d="M1009.47,54.26v45h-140.05v50.05h73.89v45h-73.89v50.04h140.05v45.01h-188.07V54.26H1009.47Z"/>

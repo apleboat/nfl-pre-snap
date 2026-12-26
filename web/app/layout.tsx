@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "PRESNAP",
-  icons: { icon: "/presnap.svg" },
+  icons: { icon: "/logo/icon.svg" },
   description: "NFL receiving research and weekly player logs.",
 };
 
