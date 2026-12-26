@@ -1,3 +1,5 @@
+![PRESNAP: NFL pregame research API](doc/banner.png)
+
 # PRESNAP
 
 What could you have known about an NFL receiver before kickoff? PRESNAP lets you choose a week and inspect the games behind a player's averages. The Spring Boot API and research page run from a bundled 2025 [nflverse](https://github.com/nflverse/nflverse-data) sample.

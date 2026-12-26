@@ -50,8 +50,8 @@ export default function PregamePreview() {
           <button aria-label="Next week" disabled={index === games.length - 1}
             onClick={() => setIndex(index + 1)}>›</button>
         </div>
-        {json ? (
-          <>
+        <div className={styles.formats}>
+          <div aria-hidden={!json}>
             <div className={styles.request}>
               <b>GET</b> <code>{requests[1].path}<wbr /><span>?beforeWeek={week}</span></code>
             </div>
@@ -63,9 +63,8 @@ export default function PregamePreview() {
                 <p>Week {week} and later games stay out of the trend, even after the season ends.</p>
               </div>
             </div>
-          </>
-        ) : (
-          <>
+          </div>
+          <div aria-hidden={json}>
             <dl className={styles.stats}>
               <div><dt>Yards / game</dt><dd>{yardsPerGame}</dd></div>
               <div><dt>Catches</dt><dd>{sum("catches")}</dd></div>
@@ -84,8 +83,8 @@ export default function PregamePreview() {
                 <li aria-label={`Week ${week} excluded`}>OUT<span>W{week}</span></li>
               </ol>
             </figure>
-          </>
-        )}
+          </div>
+        </div>
       </section>
       <p className={styles.note}>Week {week} and later games are excluded.</p>
     </>

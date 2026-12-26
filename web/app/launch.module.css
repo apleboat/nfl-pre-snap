@@ -104,6 +104,10 @@
 }
 .week button:hover:not(:disabled) { background: #203422; }
 .week button:disabled { opacity: .3; }
+/* Both formats size the same grid cell so switching keeps the card centered. */
+.formats { display: grid; }
+.formats > div { grid-area: 1 / 1; min-width: 0; }
+.formats > [aria-hidden="true"] { visibility: hidden; }
 .stats {
   height: 66px;
   margin-inline: var(--pad);
