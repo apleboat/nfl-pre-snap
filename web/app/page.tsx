@@ -13,6 +13,7 @@ function PresnapLogo() {
         width={172}
         height={33}
         alt="PRESNAP"
+        fetchPriority="high"
         unoptimized
       />
     </a>
@@ -30,7 +31,7 @@ function PresnapNav() {
           <a href="#playground">Playground</a>
         </nav>
         <Link className="action header-action" href="/docs">
-          Read docs ↗
+          Read docs <span aria-hidden="true">↗</span>
         </Link>
       </div>
     </header>
@@ -49,12 +50,12 @@ function PresnapHero() {
           <span>one request away.</span>
         </h1>
         <p className="hero-description">
-          Find a player by name. Get weekly stats and season totals in JSON.
+          Search by player name, then get weekly stats and season totals in JSON.
         </p>
         <div className="hero-actions">
-          <Link className="action primary" href="/docs">
-            Read the docs →
-          </Link>
+          <a className="action primary" href="#playground">
+            Try the API <span aria-hidden="true">↓</span>
+          </a>
           <a className="action secondary" href="#api-reference">
             View endpoints
           </a>
@@ -90,7 +91,7 @@ function Quickstart() {
             </div>
             {apiUrl ? (
               <div className="command">
-                <code>
+                <code translate="no">
                   <span>curl </span>"{apiUrl}
                   {path}"
                 </code>
@@ -119,7 +120,7 @@ function ApiReference() {
       {requests.map(({ endpoint, description, docs }) => (
         <Link className="endpoint" href={docs} key={endpoint}>
           <span>GET</span>
-          <code>{endpoint}</code>
+          <code translate="no">{endpoint}</code>
           <span>{description}</span>
           <span aria-hidden="true">↗</span>
         </Link>
@@ -131,8 +132,9 @@ function ApiReference() {
 export default function Home() {
   return (
     <>
+      <a className="skip-link" href="#main">Skip to content</a>
       <PresnapNav />
-      <main>
+      <main id="main" tabIndex={-1}>
         <PresnapHero />
         <Quickstart />
         <ApiReference />

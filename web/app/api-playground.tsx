@@ -28,16 +28,16 @@ export default function ApiPlayground({
   const [body, setBody] = useState(example);
   const [status, setStatus] = useState("Example");
   const [running, setRunning] = useState(false);
+  const [error, setError] = useState("");
 
   async function runRequest() {
     if (!apiUrl) {
-      setStatus("Set NEXT_PUBLIC_API_URL to run requests.");
+      setError("Set NEXT_PUBLIC_API_URL and restart the web app to run requests.");
       return;
     }
 
     setRunning(true);
-    setStatus("Running…");
-    setBody("");
+    setError("");
     try {
       const response = await fetch(apiUrl + requests[selected].path, {
         signal: AbortSignal.timeout(10000),
@@ -51,8 +51,15 @@ export default function ApiPlayground({
       setStatus(
         response.ok ? `${response.status} OK` : `HTTP ${response.status}`,
       );
-    } catch {
-      setStatus("Request failed. Check the engine connection.");
+      if (!response.ok) setError("Check the API response below and try again.");
+    } catch (cause) {
+      setStatus("Failed");
+      setBody(selected === 0 ? example : "");
+      setError(
+        cause instanceof SyntaxError
+          ? "The API returned invalid JSON. Check the response format and retry."
+          : "Couldn’t reach the API. Check that the engine is running and retry.",
+      );
     } finally {
       setRunning(false);
     }
@@ -68,6 +75,8 @@ export default function ApiPlayground({
             aria-pressed={selected === index}
             disabled={running}
             onClick={() => {
+              if (index === selected) return;
+              setError("");
               setSelected(index);
               setBody(index === 0 ? example : "");
               setStatus(index === 0 ? "Example" : "Ready");
@@ -77,19 +86,20 @@ export default function ApiPlayground({
           </button>
         ))}
         <Link href={expanded ? "/#playground" : "/playground"}>
-          {expanded ? "← Home" : "Playground ↗"}
+          {expanded ? "← Home" : "Expand ↗"}
         </Link>
       </div>
       <div className="request">
         <span>GET</span>
-        <code>{requests[selected].path}</code>
+        <code translate="no">{requests[selected].path}</code>
         <button
           className="action primary"
           type="button"
           onClick={runRequest}
           disabled={running}
         >
-          ▷ Run request
+          <span aria-hidden="true">{running ? "…" : "▶"}</span>
+          {running ? "Running…" : "Run request"}
         </button>
       </div>
       <div className="response-bar">
@@ -97,19 +107,28 @@ export default function ApiPlayground({
         <span
           className="response-status"
           role="status"
-          data-error={
-            status.startsWith("HTTP") || status.startsWith("Request failed")
-          }
+          data-error={!running && Boolean(error)}
         >
           <span aria-hidden="true">● </span>
-          {status}
+          {running ? "Running…" : status}
         </span>
         <span className="response-copy">
-          JSON / <CopyButton key={status} text={body} label="Copy response" />
+          <CopyButton key={status} text={body} label="Copy response" />
         </span>
       </div>
+      {error && <p className="request-error" role="alert">{error}</p>}
+      {status === "Failed" && body && <p className="response-note">Showing the sample response.</p>}
       <pre className="response-code" aria-label="Response body" tabIndex={0}>
-        <code>
+        {!body && (
+          <span className="empty-response">
+            {running
+              ? "Waiting for the API…"
+              : status === "Ready" || status === "Failed"
+                ? "Run the request to see Amon-Ra St. Brown’s weekly receiving log."
+                : "The API returned an empty response."}
+          </span>
+        )}
+        <code translate="no">
           {body &&
             body.split("\n").map((line, index) => (
               <span className="code-line" key={index}>
