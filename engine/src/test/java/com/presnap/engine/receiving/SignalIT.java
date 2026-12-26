@@ -1,0 +1,95 @@
+package com.presnap.engine.receiving;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Run by database/test-migrations.sh on its disposable PostgreSQL database. */
+@SpringBootTest(properties = {"spring.profiles.active=integration", "spring.autoconfigure.exclude="})
+@AutoConfigureMockMvc
+@Transactional
+class SignalIT {
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate db;
+
+    /** Weeks 1-3 and 5-8 with a Week 4 bye. Usage rises from Week 6. Weeks 9 and 10 are the future. */
+    @BeforeEach
+    void seed() {
+        db.update("INSERT INTO nfl.players(gsis_id,pfr_id,display_name,position) VALUES ('sig','sig-pfr','Signal Receiver','WR')");
+        db.update("INSERT INTO nfl.schedules(game_id) SELECT 'sig-' || n FROM generate_series(1,12) n");
+        db.update("""
+                INSERT INTO nfl.player_week(player_id,game_id,season,week,season_type,position,targets,target_share)
+                SELECT 'sig','sig-'||n,2023,n,'REG','WR',
+                       CASE WHEN n >= 6 THEN 10 ELSE 5 END, CASE WHEN n >= 6 THEN 0.3 ELSE 0.15 END
+                FROM unnest(array[1,2,3,5,6,7,8]) n
+                """);
+        db.update("""
+                INSERT INTO nfl.snaps(game_id,pfr_player_id,season,week,game_type,offense_snaps,offense_pct)
+                SELECT 'sig-'||n,'sig-pfr',2023,n,'REG',50,CASE WHEN n >= 6 THEN 0.9 ELSE 0.6 END
+                FROM unnest(array[1,2,3,5,6,7,8]) n
+                """);
+    }
+
+    private String response(int week) throws Exception {
+        return mvc.perform(get("/api/players/sig/stats?season=2023&beforeWeek=" + week))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+    }
+
+    @Test
+    void comparesTheLastThreeGamesWithEarlierOnesFromPostgres() throws Exception {
+        mvc.perform(get("/api/players/sig/stats?season=2023&beforeWeek=9"))
+                .andExpect(jsonPath("$.signals[*].metric").value(contains("targets", "targetShare", "offenseSnapShare")))
+                .andExpect(jsonPath("$.signals[0].direction").value("up"))
+                .andExpect(jsonPath("$.signals[0].recentAverage").value(10.0))
+                .andExpect(jsonPath("$.signals[0].earlierAverage").value(5.0))
+                .andExpect(jsonPath("$.signals[0].recentWeeks").value(contains(6, 7, 8)))
+                .andExpect(jsonPath("$.signals[0].earlierWeeks").value(contains(1, 2, 3, 5)))
+                .andExpect(jsonPath("$.signals[1].change").value(0.15))
+                .andExpect(jsonPath("$.signals[2].explanation").value(
+                        "Offensive snap share is up: 90.0% in the last 3 games (Weeks 6, 7, 8), "
+                                + "compared with 60.0% in the 4 earlier games this season."));
+    }
+
+    @Test
+    void selectedAndLaterGamesCannotChangeSignals() throws Exception {
+        String before = response(9);
+        assertThat(before).contains("\"metric\":\"targets\"");
+        db.update("""
+                INSERT INTO nfl.player_week(player_id,game_id,season,week,season_type,position,targets,target_share)
+                VALUES ('sig','sig-9',2023,9,'REG','QB',0,0), ('sig','sig-10',2023,10,'REG','QB',0,0),
+                       ('sig','sig-11',2022,8,'REG','WR',40,0.9), ('sig','sig-12',2023,8,'POST','WR',40,0.9)
+                """);
+        db.update("""
+                INSERT INTO nfl.snaps(game_id,pfr_player_id,season,week,game_type,offense_snaps,offense_pct)
+                VALUES ('sig-9','sig-pfr',2023,9,'REG',1,0.01), ('sig-10','sig-pfr',2023,10,'REG',1,0.01)
+                """);
+        assertThat(response(9)).isEqualTo(before);
+        db.update("UPDATE nfl.player_week SET targets=99, target_share=1 WHERE player_id='sig' AND season=2023 AND week>=9");
+        assertThat(response(9)).isEqualTo(before);
+        // The added games do count once the cutoff moves past them.
+        assertThat(response(11)).isNotEqualTo(before);
+    }
+
+    @Test
+    void returnsAnEmptyListForTooFewGamesOrNoNotableChange() throws Exception {
+        // Five games before Week 7, even though Week 6 already jumped.
+        mvc.perform(get("/api/players/sig/stats?season=2023&beforeWeek=7"))
+                .andExpect(jsonPath("$.sampleSize").value(5)).andExpect(jsonPath("$.signals").isArray())
+                .andExpect(jsonPath("$.signals").isEmpty());
+        db.update("UPDATE nfl.player_week SET targets=6, target_share=0.2 WHERE player_id='sig'");
+        db.update("UPDATE nfl.snaps SET offense_pct=0.8 WHERE pfr_player_id='sig-pfr'");
+        mvc.perform(get("/api/players/sig/stats?season=2023&beforeWeek=9"))
+                .andExpect(jsonPath("$.sampleSize").value(7)).andExpect(jsonPath("$.signals").isEmpty());
+    }
+}

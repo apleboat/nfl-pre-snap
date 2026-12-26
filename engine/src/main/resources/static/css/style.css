@@ -126,6 +126,7 @@ label,
 #count,
 #caption,
 #notes,
+#signalsNote,
 #identity,
 small {
   font-size: 13px;
@@ -337,6 +338,29 @@ select:hover {
 }
 h3 {
   font-size: 19px;
+}
+#report > h3 {
+  margin-top: 22px;
+}
+#signals {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+#signals li {
+  padding: 8px 0 8px 26px;
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+#signals li::before {
+  content: '▲';
+  position: absolute;
+  left: 4px;
+  color: var(--positive);
+}
+#signals .down::before {
+  content: '▼';
+  color: var(--negative);
 }
 table {
   border-collapse: separate;

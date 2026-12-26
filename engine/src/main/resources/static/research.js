@@ -166,12 +166,28 @@ async function choose(player, preserve = false) {
       .join(' · ');
     $('name').textContent = player.playerName;
     if (!preserve || !$('group').value) $('group').value = defaultGroup(position);
+    renderSignals();
     $('status').textContent = '';
     $('report').hidden = false;
     changeGroup(preserve ? $('metric').value : null);
   } catch (error) {
     if (!signal.aborted) status(error.message + '. Select a player to retry.');
   }
+}
+
+// Signals always compare the last 3 games with earlier ones, whatever window the chart shows.
+function renderSignals() {
+  $('signalsNote').textContent = report.signals.length
+    ? 'Last 3 games in this window compared with earlier games this season.'
+    : 'No notable changes to show. Signals cover QB, RB, FB, WR and TE and need at least 6 games.';
+  $('signals').replaceChildren(
+    ...report.signals.map((signal) => {
+      const item = document.createElement('li');
+      item.className = signal.direction;
+      item.textContent = signal.explanation;
+      return item;
+    }),
+  );
 }
 
 function changeGroup(preferred) {

@@ -49,6 +49,6 @@ public class ReceivingLogService {
                 receiving.yardsPerGame(), Trends.average(healthyYards, healthyGames));
         return Optional.of(new ReceivingLog(playerId, name, position, season, beforeWeek, games.size(),
                 IntStream.rangeClosed(cutoff, 18).boxed().toList(), caveats, totals, games,
-                trends, trends.season().warnings()));
+                trends, Signal.from(position, games), trends.season().warnings()));
     }
 }

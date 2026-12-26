@@ -88,6 +88,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Uses filtered games to calculate totals, averages and caveats |
 | `src/main/java/com/presnap/engine/player/PostgresPlayerRepository.java` | Queries the player directory and joins earlier box scores with appearances |
 | `src/main/java/com/presnap/engine/receiving/Trends.java` | Calculates season, last-three and last-five windows |
+| `src/main/java/com/presnap/engine/receiving/Signal.java` | Flags notable changes in the last three games with fixed rules. See [player signals](signals.md) |
 | `src/main/java/com/presnap/engine/matchup/MatchupController.java` | `GET /api/players/{playerId}/matchup?season=2025&week=10` and `GET /api/teams/{team}/defense?season=2025&beforeWeek=10`. See the [matchup walkthrough](matchups.md) |
 | `src/main/java/com/presnap/engine/matchup/MatchupService.java` | Combines the opponent, its defense and the player's stats; handles byes and warnings |
 | `src/main/java/com/presnap/engine/matchup/MatchupRepository.java` | Finds the player's team, the scheduled opponent and the defense's earlier games |
@@ -104,6 +105,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/resources/application.properties` | Settings (only the app name so far) |
 | `src/test/java/com/presnap/engine/EngineApplicationTests.java` | Checks that the app starts |
 | `src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java` | Calls the receiving endpoint through MockMvc: cutoffs, averages, caveats, 404s and invalid inputs |
+| `src/test/java/com/presnap/engine/receiving/SignalTests.java`, `SignalIT.java` | Check signal rules, and that later games never change them on PostgreSQL |
 | `src/test/java/com/presnap/engine/ResearchPageTests.java` | Checks the research page is served |
 | `src/test/java/com/presnap/engine/player/PlayerSearchControllerTests.java` | Calls player search: partial name, case and punctuation, no match, no name |
 
@@ -131,6 +133,7 @@ Actuator provides `GET /actuator/health`.
 | Joins between datasets | `build_viewer`, Python |
 | Season totals, averages, records | JavaScript inside the HTML page |
 | Receiving log season totals | `ReceivingLogService`, Java |
+| Signal rules and minimum changes | `Signal`, Java |
 | Opponent lookup and defense averages | `MatchupService`, Java |
 
 ## Running it
