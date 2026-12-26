@@ -4,11 +4,22 @@
 
 What could you have known about an NFL receiver before kickoff? PRESNAP lets you choose a week and inspect the games behind a player's averages. The Spring Boot API and research page run from a bundled 2025 [nflverse](https://github.com/nflverse/nflverse-data) sample.
 
-## Try a Week 10 research question
+## Start locally with Docker
 
-With JDK 21 installed, run the Maven wrapper from the repository root. The first run downloads dependencies.
+From the repository root run one command.
 
 ```sh
+docker compose up
+```
+
+Open [the research page](http://localhost:8080/). PostgreSQL listens on localhost port 5432. The setup container exits after preparing the password. The first database startup loads the sample. After Spring runs Flyway, the [historical import](doc/bootstrap.md) automatically loads all 26 NFL tables. Watch for `Catalog ready` before querying the complete history. Completed imports are skipped on restart. Press Ctrl+C to stop the stack and keep the data.
+
+## Try a Week 10 research question
+
+If you already started Compose, skip this step. To run just the engine with JDK 21, run the Maven wrapper from the repository root. The first run downloads dependencies.
+
+```sh
+docker compose up -d --wait postgres
 cd engine
 ./mvnw spring-boot:run
 ```
@@ -29,12 +40,13 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | Start here | What to look for |
 | --- | --- |
 | [Java engine](engine/src/main/java/com/presnap/engine/receiving) | How one cutoff controls the weekly rows, totals and warnings |
+| [Local PostgreSQL](doc/postgres.md) | Reproduce Week 10 or explore the [26-table NFL catalog](doc/postgres.md#historical-nfl-catalog) |
 | [Python pipeline](pipeline/README.md) | How Polars joins schedules, snaps and plays into a standalone HTML viewer |
 | [Next.js app](web/app) | How the public sample preview and development API playground work |
 | [Request walkthrough](doc/walkthrough.md) | Trace the example above and try the edge cases |
 | [Architecture](doc/architecture.md) · [Product notes](doc/README.md) | Current implementation and longer-term research plans |
 
-The engine needs neither a database nor the Python pipeline. Coverage is limited to the bundled sample. The averages describe past games. Predictive projections are still a design goal.
+The engine requires PostgreSQL at startup for [Flyway migrations](doc/flyway.md). The Python import is optional. The API covers the bundled sample. The independent SQL catalog includes all positions and historical play-by-play. The averages describe past games. Predictive projections are still a design goal.
 
 ## Run the optional web app
 

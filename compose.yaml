@@ -1,5 +1,67 @@
 services:
   engine:
     build: ./engine
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 60
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/presnap
+      SPRING_CONFIG_IMPORT: configtree:/database/
+    volumes:
+      - ./database:/database:ro
     ports:
       - "127.0.0.1:${PRESNAP_PORT:-8080}:8080"
+
+  ingest:
+    build: ./pipeline
+    depends_on:
+      engine:
+        condition: service_healthy
+    environment:
+      PRESNAP_DB_HOST: postgres
+    volumes:
+      - ./database:/database:ro
+      - ./pipeline/data/catalog:/pipeline/data/catalog
+
+  # Generate a local password once, including on a fresh checkout.
+  db-init:
+    image: postgres:16
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    volumes:
+      - ./database:/config
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -s /config/postgres-password ]; then
+          umask 077
+          openssl rand -hex 32 > /config/postgres-password
+        fi
+
+  postgres:
+    image: postgres:16
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: presnap
+      POSTGRES_PASSWORD_FILE: /config/postgres-password
+    ports:
+      - "127.0.0.1:${PRESNAP_DB_PORT:-5432}:5432"
+    volumes:
+      - ./database:/config:ro
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/load-sample.sql:/docker-entrypoint-initdb.d/load-sample.sql:ro
+      - ./engine/src/main/resources/sample:/sample:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d presnap"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres_data:

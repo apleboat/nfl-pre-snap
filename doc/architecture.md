@@ -8,7 +8,7 @@ PRESNAP has three parts:
 - `engine/` (Java, Spring Boot) is a web server. It serves a player's weekly receiving log from a small 2025 sample CSV bundled inside the app, plus a research page at `http://localhost:8080/` that shows that data.
 - `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. The development playground calls the engine for player search and receiving logs.
 
-There is no database, and the pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
+Spring connects to PostgreSQL 16 on startup for [Flyway migrations](flyway.md). The pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
 ```mermaid
 flowchart TD
@@ -26,6 +26,8 @@ flowchart TD
     W["Browser<br/>totals, averages, filters, sorting (JavaScript)"]
 
     N -->|nflreadpy| I1 & I2 & I3
+    N --> Catalog["catalog.py"] --> Files["data/catalog (Parquet)"]
+    Files --> Import["load_catalog.py"] --> NFL[("PostgreSQL: nfl schema")]
     I1 & I2 & I3 --> R
     R --> B
     B --> H
@@ -45,6 +47,11 @@ flowchart TD
         PC --> PS --> RR
     end
 
+    Boot[Spring Boot startup] --> Flyway --> NFL
+    Flyway --> Health[Engine healthy] --> Bootstrap[ingest service]
+    Bootstrap --> Catalog
+    Bootstrap --> Ledger[public.catalog_imports]
+    CSV -->|sample COPY on first startup| DB[("PostgreSQL 16<br/>sample.weekly_receiving")]
     C[curl or browser] -->|HTTP| P & A & RC & PC
     C -->|opens /| UI
     UI -->|fetch JSON| PC & RC
@@ -131,16 +138,20 @@ uv run view
 
 Existing files are not downloaded again unless you pass `--force`.
 
+### Local PostgreSQL
+
+The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service to create a missing local password before starting PostgreSQL. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Compose importer validates and commits each table independently. The manual Python refresh validates all sources and writes in one transaction. The Spring API still reads the bundled CSV. The HTML viewer keeps its own regular-season snapshots.
+
 ### Engine with Docker
 
-Run this from the repository root with Docker and Compose available.
+Run `docker compose up` from the repository root for the engine and PostgreSQL. To rebuild and run in the background instead, use the following commands.
 
 ```sh
 docker compose up --build -d
 docker compose logs -f engine
 ```
 
-The Dockerfile builds the Spring Boot JAR with the Maven wrapper and runs the Java tests during packaging. The final image runs the JAR on Java 21 and includes the web page and sample CSV. Compose makes the engine available on port 8080 on your machine. The Python pipeline still runs separately.
+The Dockerfile builds the Spring Boot JAR with the Maven wrapper and runs the Java tests during packaging. The final image runs the JAR on Java 21 and includes the web page and sample CSV. Compose makes the engine available on port 8080 on your machine. After the engine health check succeeds, the [ingest service](bootstrap.md) loads unrecorded datasets, then exits.
 
 Once Spring Boot starts, press Ctrl+C to exit the log viewer, then open [the research page](http://localhost:8080/) or check the API.
 
@@ -157,6 +168,7 @@ If port 8080 is busy, run `PRESNAP_PORT=8081 docker compose up --build -d` and u
 Run the engine and web page together from the repository root with npm and JDK 21. No `npm install` is needed.
 
 ```sh
+docker compose up -d --wait postgres
 npm start
 ```
 
@@ -212,8 +224,8 @@ Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and v
 | --- | --- | --- |
 | Java engine in its own `engine/` folder | Separate language and build from the pipeline | One mixed project |
 | Maven | Common and easy to read | Gradle |
-| No database dependency yet | The app would not start without a configured database | Adding PostgreSQL now |
-| Sample data as a CSV on the classpath, read into memory | No database or extra library; the file ships inside the jar | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
+| PostgreSQL starts alongside the engine by default | Migrations finish before serving requests | Separate manual schema setup |
+| Sample data as a CSV on the classpath, read into memory | API results remain independent of the historical load | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
 | Research page as one static HTML file in Spring Boot | Nothing extra to install or run; same server and port as the API | A separate React app (more setup; worth it once the UI grows) |
 | Controller, service, repository layers | Each layer has one job, so the CSV can be swapped for another source later without touching the HTTP code | Everything in the controller |
 
