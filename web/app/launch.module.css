@@ -1,0 +1,226 @@
+.launch {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  max-width: 1740px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  padding: 16px 0;
+  text-align: center;
+  color: var(--muted);
+}
+.launch :global(.sky) { top: 92px; left: 0; }
+.launch :global(.eyebrow) {
+  margin: clamp(12px, 3svh - 10px, 28px) 0 clamp(10px, 2svh - 5px, 20px);
+  font-size: 18px;
+  line-height: 25px;
+}
+.launch h1 {
+  color: var(--ink);
+  font: clamp(36px, min(6vw, 8svh), 72px)/0.95 var(--display);
+  text-transform: uppercase;
+}
+.launch h1 span, .card figcaption span, .stats div:first-child dd,
+.request b, .request span, .response small { color: var(--green); }
+.summary {
+  margin: clamp(12px, 8svh - 50px, 29px) auto 0;
+  font-size: 18px;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+  text-wrap: balance;
+}
+.summary span { display: block; }
+.field {
+  position: relative;
+  width: 100%;
+  margin-top: clamp(20px, 7svh - 36px, 38px);
+  padding-top: 8.2%;
+}
+.field :global(.stadium) {
+  left: 0;
+  transform: translateY(-33.58%);
+}
+.card {
+  --pad: 28px;
+  width: min(760px, 61%);
+  margin: auto;
+  border: 1px solid #364a39;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+.card header, .card figcaption, .week, .toggle, .stats, .chart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card header {
+  padding-inline: var(--pad);
+  height: 84px;
+  border-bottom: 1px solid var(--line);
+}
+.card h2, .response h3 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.card header p, .response small, .chart {
+  font: 13px/20px var(--mono);
+  color: var(--muted);
+}
+.toggle {
+  background: #060b07;
+  padding: 2px;
+  border: 1px solid #2b382e;
+  border-radius: 7px;
+}
+.toggle button {
+  width: 75px;
+  min-height: 34px;
+  border-radius: 5px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.toggle [aria-pressed="true"] { background: #253829; color: var(--green); }
+.week {
+  height: 48px;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 500;
+}
+.week span { text-align: center; width: 215px; }
+.week button {
+  width: 44px;
+  color: var(--green);
+  font-size: 25px;
+  border-radius: 8px;
+}
+.week button:hover:not(:disabled) { background: #203422; }
+.week button:disabled { opacity: .3; }
+.stats {
+  height: 66px;
+  margin-inline: var(--pad);
+  text-align: center;
+}
+.stats div {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  position: relative;
+}
+.stats div + div::before {
+  content: "";
+  position: absolute;
+  inset: 14% auto 14% 0;
+  border-left: 1px solid var(--line);
+}
+.stats dt, .card figcaption { color: var(--muted); }
+.stats dd { font: 550 33px/1.4 var(--mono); }
+.card figure { padding: 12px var(--pad) 28px; }
+.chart {
+  margin-top: 6px;
+  background: linear-gradient(var(--line),var(--line)) 0 calc(100% - 28px) / 100% 1px no-repeat;
+}
+.chart li {
+  height: 100px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  color: var(--ink);
+}
+.chart i { width: min(60%, 76px); background: #61bb58; }
+.chart span { line-height: 20px; margin-top: 8px; color: var(--muted); }
+.chart li:last-child {
+  border-left: 1px dashed var(--green);
+  color: var(--muted);
+}
+.chart li:last-child span { margin-top: 32px; color: var(--green); }
+.request {
+  margin-inline: var(--pad);
+  display: flex;
+  gap: 12px;
+  padding: 9px 0 15px;
+  border-bottom: 1px solid var(--line);
+  font: 14px/20px var(--mono);
+}
+.response {
+  display: flex;
+  align-items: center;
+  padding: 9px var(--pad) 14px;
+  line-height: 19px;
+}
+.response pre { width: 52%; color: var(--ink); }
+.response div {
+  flex: 1;
+  padding-left: 28px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+}
+.response h3 { margin: 6px 0; color: var(--ink); }
+.note { margin-top: clamp(10px, 6svh - 36px, 24px); font-size: 14px; }
+@media (max-width: 960px) {
+
+  .launch :global(.eyebrow) { margin: 14px 0 10px; font-size: 14px; }
+  .launch h1 { font-size: clamp(30px, 9.2vw, 60px); line-height: 1; }
+  .summary { font-size: 16px; max-width: 70%; margin-top: 20px; }
+  .field { margin-top: 0; padding-top: 31%; }
+  .field :global(.stadium) { transform: translateY(-11%); }
+  .card { width: min(640px, 90%); }
+}
+@media (max-width: 700px) {
+  .summary { max-width: 94%; font-size: 15px; }
+  .summary span { display: inline; }
+  .summary { margin-top: 14px; }
+  .launch :global(.sky) { top: 60px; }
+  .field { padding-top: 36%; }
+  .card { --pad: clamp(10px, 4vw, 18px); font-size: 13px; }
+  .card h2 { font-size: clamp(16px, 4.65vw, 21px); }
+  .card header p { font-size: clamp(10px, 2.8vw, 13px); }
+  .toggle button { width: clamp(46px, 13.6vw, 66px); }
+  .week { font-size: 14px; }
+  .week span { width: min(190px, 62%); }
+  .stats dd { font-size: 27px; }
+  .stats { height: 60px; }
+  .card figure { padding-block: 14px 27px; }
+  .request { font-size: clamp(10px, 3vw, 14px); gap: 6px; }
+  .request span { display: block; }
+  .response div { display: none; }
+  .response pre { width: 100%; }
+  .response { padding-bottom: 12px; }
+  .chart { font-size: 12px; }
+}
+
+/* Keep the preview readable by taking space out of the gaps first. */
+@media (max-height: 835px), (max-width: 960px) and (max-height: 980px) {
+  .launch { padding-block: 10px; }
+  .launch :global(.eyebrow) { margin: 10px 0 8px; }
+  .summary { margin-top: 12px; font-size: 15px; }
+  .card header { height: 68px; }
+  .card h2 { font-size: clamp(16px, 4.5vw, 21px); }
+  .week { height: 44px; }
+  .stats { height: 53px; }
+  .stats dd { font-size: 25px; line-height: 1.15; }
+  .card figure { padding-block: 10px 15px; }
+  .request { padding-block: 3px 7px; }
+  .response { padding-block: 6px; line-height: 17px; }
+  .note { margin-top: 10px; }
+}
+@media (max-width: 960px) and (max-height: 910px) {
+  .launch h1 { font-size: min(9.2vw, 5svh); }
+  .summary { max-width: min(95%, 490px); }
+  .field { padding-top: min(36%, 23svh); }
+  .field :global(.stadium) {
+    width: min(100%, 68svh);
+    left: 50%;
+    transform: translate(-50%, -11%);
+  }
+}

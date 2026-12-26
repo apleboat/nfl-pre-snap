@@ -13,9 +13,9 @@ PRESNAP starts as a personal research tool focused on structured, transparent an
 
 ## Status
 
-**Product definition approved; M1 (sample ingestion) in place.** The pipeline downloads 2025 regular-season data to raw Parquet files and builds a local HTML viewer ([pipeline/README.md](../pipeline/README.md)). The engine is a Spring Boot skeleton. See [architecture.md](architecture.md) for what exists today and [modules/](modules/PRESNAP%20MODULES.md) for module design notes.
+The Spring Boot API and research page support player search and receiving logs with a pregame cutoff. The Next.js preview uses sample data. The independent Python pipeline builds an offline viewer.
 
-Next: the data audit (M2), then the PostgreSQL schema and loaders (M3).
+Start with the [running example](../README.md), [request walkthrough](walkthrough.md) or [current architecture](architecture.md). The [module notes](modules/PRESNAP%20MODULES.md) describe planned analysis.
 
 ## Documentation conventions
 

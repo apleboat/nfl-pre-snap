@@ -41,8 +41,8 @@ export function Stadium() {
         <PlayerShadow x={1162} y={466} />
         <Receiver x={1166} y={286} />
       </g>
-      <PassTrail x={226} y={253} />
-      <Football x={971} y={260} />
+      <PassTrail x={226} y={229} />
+      <Football x={971} y={238} />
     </svg>
   );
 }

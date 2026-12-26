@@ -1,12 +1,12 @@
 # Current Architecture
 
-As of December 25, 2026.
+As of December 26, 2026.
 
 PRESNAP has three parts:
 
 - `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
 - `engine/` (Java, Spring Boot) is a web server. It serves a player's weekly receiving log from a small 2025 sample CSV bundled inside the app, plus a research page at `http://localhost:8080/` that shows that data.
-- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. Its browser-side API playground calls the engine for player search and receiving logs.
+- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. The development playground calls the engine for player search and receiving logs.
 
 There is no database, and the pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
@@ -41,20 +41,22 @@ flowchart TD
         RS[ReceivingLogService]
         RR[ReceivingLogRepository]
         CSV[("receiving_2025_sample.csv<br/>bundled resource")]
-        RC --> RS --> RR --> CSV
+        RC --> RS --> RR --> Reader[ReceivingSampleReader] --> CSV
         PC --> PS --> RR
     end
 
     C[curl or browser] -->|HTTP| P & A & RC & PC
     C -->|opens /| UI
     UI -->|fetch JSON| PC & RC
-    C -->|opens / or /playground| Web["web/ (Next.js), port 3000"]
+    C -->|opens /dev or /playground| Web["web/ (Next.js), port 3000"]
     Web -->|browser fetch| PC & RC
 ```
 
+The playground component manages UI state. `web/app/playground-client.ts` handles the example response, request timeout and JSON formatting.
+
 ## Pipeline components
 
-All modules are in `pipeline/src/nfl_pre_snap/`.
+All modules are in `pipeline/src/nfl_pre_snap/`. The builder fills the packaged `viewer.html` template with data to produce a standalone page.
 
 | Module | Reads | Writes (under `pipeline/data/`) |
 | --- | --- | --- |
@@ -74,7 +76,8 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/PingController.java` | `GET /api/ping` returns `{"app":"presnap-engine"}` |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogController.java` | `GET /api/players/{playerId}/receiving?season=2025&beforeWeek=10` with optional week cutoff, 404 for missing player or season |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Filters games before calculating totals, averages and caveats |
-| `src/main/java/com/presnap/engine/receiving/ReceivingLogRepository.java` | Reads the sample CSV once at startup and keeps it in memory |
+| `src/main/java/com/presnap/engine/receiving/ReceivingLogRepository.java` | Indexes games by player in season and week order |
+| `src/main/java/com/presnap/engine/receiving/ReceivingSampleReader.java` | Reads the bundled CSV at startup and parses rows into records |
 | `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players (empty list if none, every player if no name) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
@@ -174,19 +177,27 @@ curl "localhost:8080/api/players?name=amon"
 curl localhost:8080/api/players/00-0036963/receiving
 ```
 
+### Coming soon and development routes
+
+The public homepage at `/` demonstrates how a pregame cutoff keeps later results out of player trends. It runs without Spring. The full homepage stays available for local development.
+
+1. In `web/`, run `npm ci` and `npm run dev`. Open http://localhost:3000 to see the [Coming soon design](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/PaE). Next.js maps `app/page.tsx` to this URL.
+2. Change the week and switch between Trend and JSON. `app/pregame-preview.tsx` uses a snapshot of the first seven Amon-Ra St. Brown games in the engine sample. Before Week 6, only Weeks 1–5 count (407 yards, 81.4 per game). The JSON is an excerpt computed from those same rows. This demo illustrates the week filter, not a live feed or a timestamp check.
+3. Open http://localhost:3000/dev for the full homepage. In production builds, `/dev`, `/docs` and `/playground` redirect to `/`. These redirects only affect Next.js pages. They do not restrict access to the separate Spring API.
+
 ### Friday Night landing page walkthrough
 
 The Friday Night page lets visitors try the receiving API. The stadium uses separate Paper components, so you can move a player or change a jersey color without redrawing the field.
 
 1. From the repository root, start the engine with `docker compose up --build -d`. It serves the API and existing research page on port 8080.
-2. From `web/`, run `cp -n .env.example .env.local`, `npm ci`, then `npm run dev`. Open http://localhost:3000. Run `npm run dev -- --port 5173` if using port 5173.
+2. From `web/`, run `cp -n .env.example .env.local`, `npm ci`, then `npm run dev`. Open http://localhost:3000/dev. Run `npm run dev -- --port 5173` if using port 5173.
 3. In **Player search**, the console shows a labeled example before making a request. Click **Run request** to send `GET /api/players?name=amon` from the browser. The frontend uses `NEXT_PUBLIC_API_URL`, and Spring MVC allows GET requests to `/api/**` from both local frontend origins.
 4. Switch to **Receiving log** and run the second request. It uses Amon-Ra St. Brown’s sample player ID. Use **Copy** to copy the JSON, or open **Read the docs** to see the endpoints and how to set a week cutoff.
 5. To use Lightsail, change `NEXT_PUBLIC_API_URL` and restart the dev server or rebuild the production frontend. If you host the landing page on a new origin, add that origin to `ApiCorsConfiguration` on the engine. An HTTPS frontend needs an HTTPS API URL.
 
 #### Editing the page
 
-1. Start with `web/app/page.tsx`. It assembles the navigation, hero, Quickstart, API reference and footer. The desktop layout follows the [final Paper artboard](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/Pa9) and [UI library](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/PaA).
+1. Start with `web/app/dev/page.tsx`. It assembles the navigation, hero, Quickstart, API reference and footer. The desktop layout follows the [final Paper artboard](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/Pa9) and [UI library](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/PaA).
 2. Open `web/app/stadium.tsx` to position the artwork. The sky follows the heading and the field follows the console. An SVG `viewBox` gives the pieces a shared coordinate system so they scale together. At 960px and below, the console sits below the players.
 3. Each illustration in `web/app/illustrations.tsx` comes from the [Paper illustration library](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/Pa6). A prop is a value passed to one component. Try adding `jersey="#ff8844"` to the `Quarterback` in `stadium.tsx`, then remove the prop to restore the original green.
 4. Edit the examples in `web/app/requests.ts`. The Quickstart commands, reference rows and playground share those definitions. Open **Playground ↗** to see the same console with more room for the weekly log. Copy a Quickstart command into a terminal to compare the JSON with the browser response.

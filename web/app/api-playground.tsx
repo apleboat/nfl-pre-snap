@@ -4,20 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import CopyButton from "./copy-button";
 import { apiUrl, requests } from "./requests";
-
-const example = JSON.stringify(
-  [
-    {
-      playerId: "00-0036963",
-      name: "Amon-Ra St. Brown",
-      position: "WR",
-      team: "DET",
-      receivingLogUrl: requests[1].path,
-    },
-  ],
-  null,
-  2,
-);
+import { example, fetchResponse } from "./playground-client";
 
 export default function ApiPlayground({
   expanded = false,
@@ -39,18 +26,9 @@ export default function ApiPlayground({
     setRunning(true);
     setError("");
     try {
-      const response = await fetch(apiUrl + requests[selected].path, {
-        signal: AbortSignal.timeout(10000),
-      });
-      const content = await response.text();
-      setBody(
-        response.headers.get("content-type")?.includes("json")
-          ? JSON.stringify(JSON.parse(content), null, 2)
-          : content,
-      );
-      setStatus(
-        response.ok ? `${response.status} OK` : `HTTP ${response.status}`,
-      );
+      const response = await fetchResponse(apiUrl + requests[selected].path);
+      setBody(response.body);
+      setStatus(response.status);
       if (!response.ok) setError("Check the API response below and try again.");
     } catch (cause) {
       setStatus("Failed");
@@ -85,7 +63,7 @@ export default function ApiPlayground({
             {request.label}
           </button>
         ))}
-        <Link href={expanded ? "/#playground" : "/playground"}>
+        <Link href={expanded ? "/dev#playground" : "/playground"}>
           {expanded ? "← Home" : "Expand ↗"}
         </Link>
       </div>
