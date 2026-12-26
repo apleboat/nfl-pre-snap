@@ -58,11 +58,11 @@ The tests use small hand-made fixtures (`tests/conftest.py`) shaped like the nfl
 
 ## Full historical catalog
 
-The [PostgreSQL walkthrough](../doc/postgres.md#historical-nfl-catalog) covers the independent, all-position catalog. Run the following from this directory after starting PostgreSQL.
+The [PostgreSQL walkthrough](../doc/postgres.md#historical-nfl-catalog) covers the independent, all-position catalog. Run the following from this directory after the Spring engine finishes [Flyway migrations](../doc/flyway.md).
 
 ```sh
 uv run --locked python -m nfl_pre_snap.catalog
 uv run --locked python -m nfl_pre_snap.load_catalog
 ```
 
-The first command downloads local Parquet files. The second replaces the local `nfl` tables. The original viewer still uses `data/raw`. Use `--force` on the first command for fresh results, including the current season. Check the source terms before redistributing data.
+The first command downloads local Parquet files. The second inserts and updates data in existing tables. It preserves rows missing from newer feeds. The original viewer still uses `data/raw`. Use `--force` on the first command for fresh results, including the current season. Check the source terms before redistributing data.

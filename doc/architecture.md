@@ -8,7 +8,7 @@ PRESNAP has three parts:
 - `engine/` (Java, Spring Boot) is a web server. It serves a player's weekly receiving log from a small 2025 sample CSV bundled inside the app, plus a research page at `http://localhost:8080/` that shows that data.
 - `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. The development playground calls the engine for player search and receiving logs.
 
-Optional local PostgreSQL 16 lets you query the bundled receiving sample without changing how the Spring API runs. The pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
+Spring connects to PostgreSQL 16 on startup for [Flyway migrations](flyway.md). The pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
 ```mermaid
 flowchart TD
@@ -47,7 +47,8 @@ flowchart TD
         PC --> PS --> RR
     end
 
-    CSV -->|optional COPY on first startup| DB[("PostgreSQL 16<br/>sample.weekly_receiving")]
+    Boot[Spring Boot startup] --> Flyway --> NFL
+    CSV -->|sample COPY on first startup| DB[("PostgreSQL 16<br/>sample.weekly_receiving")]
     C[curl or browser] -->|HTTP| P & A & RC & PC
     C -->|opens /| UI
     UI -->|fetch JSON| PC & RC
@@ -136,7 +137,7 @@ Existing files are not downloaded again unless you pass `--force`.
 
 ### Local PostgreSQL
 
-The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service to create a missing local password before starting PostgreSQL. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. The independent Python catalog loader replaces 26 tables in the `nfl` schema in one transaction. The Spring API still reads the bundled CSV. The HTML viewer keeps its own regular-season snapshots.
+The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service to create a missing local password before starting PostgreSQL. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Python loader validates source columns, then inserts and updates rows in one transaction. The Spring API still reads the bundled CSV. The HTML viewer keeps its own regular-season snapshots.
 
 ### Engine with Docker
 
@@ -164,6 +165,7 @@ If port 8080 is busy, run `PRESNAP_PORT=8081 docker compose up --build -d` and u
 Run the engine and web page together from the repository root with npm and JDK 21. No `npm install` is needed.
 
 ```sh
+docker compose up -d --wait postgres
 npm start
 ```
 
@@ -219,8 +221,8 @@ Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and v
 | --- | --- | --- |
 | Java engine in its own `engine/` folder | Separate language and build from the pipeline | One mixed project |
 | Maven | Common and easy to read | Gradle |
-| PostgreSQL starts alongside the engine by default | One-command local setup while the API can still run independently | Requiring PostgreSQL for every startup |
-| Sample data as a CSV on the classpath, read into memory | No database or extra library; the file ships inside the jar | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
+| PostgreSQL starts alongside the engine by default | Migrations finish before serving requests | Separate manual schema setup |
+| Sample data as a CSV on the classpath, read into memory | API results remain independent of the historical load | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
 | Research page as one static HTML file in Spring Boot | Nothing extra to install or run; same server and port as the API | A separate React app (more setup; worth it once the UI grows) |
 | Controller, service, repository layers | Each layer has one job, so the CSV can be swapped for another source later without touching the HTTP code | Everything in the controller |
 

@@ -1,6 +1,14 @@
 services:
   engine:
     build: ./engine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/presnap
+      SPRING_CONFIG_IMPORT: configtree:/database/
+    volumes:
+      - ./database:/database:ro
     ports:
       - "127.0.0.1:${PRESNAP_PORT:-8080}:8080"
 

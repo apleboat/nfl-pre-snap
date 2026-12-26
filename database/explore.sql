@@ -4,7 +4,7 @@
 -- Which tables are available, and how wide is each one?
 SELECT table_name, count(*) AS columns
 FROM information_schema.columns
-WHERE table_schema = 'nfl'
+WHERE table_schema = 'nfl' AND table_name IN (SELECT tablename FROM pg_tables WHERE schemaname = 'nfl')
 GROUP BY table_name ORDER BY table_name;
 
 -- Include roster members even if they never recorded a box-score stat.

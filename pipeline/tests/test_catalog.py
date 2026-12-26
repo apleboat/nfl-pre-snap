@@ -31,3 +31,12 @@ def test_historical_columns_align_by_name_and_missing_values_stay_null(tmp_path)
     assert result["snaps"].to_list() == [None, 0]
     assert result["jersey"].to_list() == ["9", "09"]
     assert result["source_season"].to_list() == [2024, 2025]
+
+
+def test_schema_drift_stops_import():
+    from nfl_pre_snap.load_catalog import validate_columns
+
+    with pytest.raises(ValueError, match="unexpected columns .*new_stat"):
+        validate_columns("player_week", ["player_id", "new_stat"], ["player_id"])
+    with pytest.raises(ValueError, match="Flyway"):
+        validate_columns("player_week", ["player_id"], [])

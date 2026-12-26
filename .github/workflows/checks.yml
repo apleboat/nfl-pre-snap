@@ -13,8 +13,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: ./mvnw --batch-mode test
+      - run: ./mvnw --batch-mode package
         working-directory: engine
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+        working-directory: pipeline
+      - run: database/test-migrations.sh
 
   pipeline:
     runs-on: ubuntu-latest

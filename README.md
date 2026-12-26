@@ -19,6 +19,7 @@ Open [the research page](http://localhost:8080/). PostgreSQL listens on localhos
 If you already started Compose, skip this step. To run just the engine with JDK 21, run the Maven wrapper from the repository root. The first run downloads dependencies.
 
 ```sh
+docker compose up -d --wait postgres
 cd engine
 ./mvnw spring-boot:run
 ```
@@ -45,7 +46,7 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | [Request walkthrough](doc/walkthrough.md) | Trace the example above and try the edge cases |
 | [Architecture](doc/architecture.md) · [Product notes](doc/README.md) | Current implementation and longer-term research plans |
 
-The engine needs neither a database nor the Python pipeline. The API covers the bundled sample. The independent SQL catalog includes all positions and historical play-by-play. The averages describe past games. Predictive projections are still a design goal.
+The engine requires PostgreSQL at startup for [Flyway migrations](doc/flyway.md). The Python import is optional. The API covers the bundled sample. The independent SQL catalog includes all positions and historical play-by-play. The averages describe past games. Predictive projections are still a design goal.
 
 ## Run the optional web app
 

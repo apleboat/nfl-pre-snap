@@ -1,6 +1,6 @@
 # Query the receiving sample with PostgreSQL
 
-Optional local PostgreSQL 16 lets you query the bundled receiving sample without changing how the Spring API runs. Use the same Week 10 question to compare SQL with Java before designing the full data model.
+Spring Boot uses PostgreSQL 16 for [Flyway migrations](flyway.md) while the API still serves its bundled CSV. Use the same Week 10 question to compare SQL with Java before designing the full data model.
 
 ## 1. Start the database
 
@@ -47,9 +47,9 @@ Stop with `docker compose stop postgres`. Restart with the startup command above
 
 The local catalog keeps player biographies, roster membership, box scores and play-level records separate. A roster spot does not guarantee a recorded stat. A missing row alone cannot tell you whether the player took a snap.
 
-1. Start PostgreSQL as described above. Allow several GB of free disk space for the tables and additional space during a refresh.
+1. Start the full Compose stack and wait for the engine to finish migrations. Allow several GB of free disk space for the tables and additional space during a refresh.
 2. In `pipeline/`, run `uv run --locked python -m nfl_pre_snap.catalog`. The downloader uses [nflreadpy](https://github.com/nflverse/nflreadpy) and saves source fields under `data/catalog/<table>/`. Each file is read back before replacement. Retry to resume interrupted downloads. Use `--force` to refresh existing files. Resolve download failures before publishing.
-3. From the same directory run `uv run --locked python -m nfl_pre_snap.load_catalog`. The loader connects to local PostgreSQL using the Compose password. It verifies required files, aligns fields by name and copies batches in a single transaction. A failed import rolls back. A successful refresh replaces the contents of the managed `nfl` tables, including manual edits. Keep your own tables outside this schema. Close active queries before refreshing because readers can block replacement.
+3. From the same directory run `uv run --locked python -m nfl_pre_snap.load_catalog`. The loader connects to local PostgreSQL using the Compose password. It verifies required files, aligns fields by name and copies batches in a single transaction. A failed import rolls back. Keyed tables update matching records. Other feeds append unmatched row occurrences. Missing source rows never trigger deletion. See [refresh behavior](flyway.md) before importing corrections.
 4. From the repository root run `docker compose exec -T postgres psql -U postgres -d presnap < database/explore.sql` to check source coverage and compare players across positions.
 
 ### Table guide
