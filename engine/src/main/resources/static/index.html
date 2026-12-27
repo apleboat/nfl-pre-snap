@@ -26,6 +26,7 @@
             </select></label
           >
         </div>
+        <button id="replay" aria-pressed="false" disabled>Show actual result</button>
         <div class="row">
           <h2>Players</h2>
           <span id="count"></span>
@@ -56,6 +57,11 @@
           <h3>Signals</h3>
           <p id="signalsNote"></p>
           <ul id="signals"></ul>
+          <div id="replayView" hidden>
+            <h3>Replay</h3>
+            <p id="replayMessage"></p>
+            <div class="scroll" id="replayTable" tabindex="0" aria-label="Pre-game research and actual result"></div>
+          </div>
           <div id="summary"></div>
           <div class="row controls">
             <select aria-label="Chart metric" id="metric"></select>

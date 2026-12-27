@@ -85,6 +85,7 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | [Next.js app](web/app) | How the public sample preview and development API playground work |
 | [Request walkthrough](doc/walkthrough.md) | Trace the example above and try the edge cases |
 | [Player signals](doc/signals.md) | See when a player's recent role changed, and the exact rules behind it |
+| [Replay](doc/replay.md) | Compare the pre-game research with what happened |
 | [Matchup walkthrough](doc/matchups.md) | Compare a player with the opposing defense, using earlier games only |
 | [Permissions and deployment](doc/deployment.md) | What each container can access, and the three database accounts for hosting |
 | [Architecture](doc/architecture.md) · [Product notes](doc/README.md) | Current implementation and longer-term research plans |

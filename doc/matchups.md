@@ -11,7 +11,7 @@ curl 'http://localhost:8080/api/players/00-0036963/matchup?season=2025&week=10'
 curl 'http://localhost:8080/api/teams/WAS/defense?season=2025&beforeWeek=10'
 ```
 
-The first returns the opponent, the opposing defense and the player's existing stats and trends. The second returns the defense alone. Both require the season and week.
+The first returns the opponent, the opposing defense and the player's existing stats and trends. The second returns the defense alone. Both require the season and week. The first also accepts `includeActual=true` to add [the actual result](replay.md) in a separate section.
 
 Expect Detroit at Washington. In nine earlier games Washington allowed 268.6 passing yards, 124.8 rushing yards and 26.2 points per game. Amon-Ra St. Brown has eight earlier games at 79.4 receiving yards per game.
 

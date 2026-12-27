@@ -12,23 +12,28 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * GET /api/players/{playerId}/matchup?season=2025&week=10
+ * GET /api/players/{playerId}/matchup?season=2025&week=10&includeActual=true
  * GET /api/teams/{team}/defense?season=2025&beforeWeek=10
  */
 @RestController
 @Profile("!fixture")
 class MatchupController {
     private final MatchupService service;
+    private final ReplayService replays;
 
-    MatchupController(MatchupService service) {
+    MatchupController(MatchupService service, ReplayService replays) {
         this.service = service;
+        this.replays = replays;
     }
 
     @GetMapping("/api/players/{playerId}/matchup")
-    Matchup matchup(@PathVariable String playerId, @RequestParam int season, @RequestParam int week) {
+    Replay<Matchup> matchup(@PathVariable String playerId, @RequestParam int season, @RequestParam int week,
+                            @RequestParam(defaultValue = "false") boolean includeActual) {
         requireWeek(season, week);
-        return service.matchup(playerId, season, week)
+        var pregame = service.matchup(playerId, season, week)
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Unknown player " + playerId));
+        return new Replay<>(pregame, includeActual
+                ? replays.actual(playerId, pregame.playerName(), season, week) : null);
     }
 
     @GetMapping("/api/teams/{team}/defense")

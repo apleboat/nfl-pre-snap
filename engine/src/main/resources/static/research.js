@@ -147,18 +147,19 @@ async function choose(player, preserve = false) {
   status('Loading ' + player.playerName + '…');
   const params = new URLSearchParams({ season: $('season').value });
   if ($('beforeWeek').value) params.set('beforeWeek', $('beforeWeek').value);
+  if (replaying()) params.set('includeActual', 'true');
   try {
     report = await get('/api/players/' + encodeURIComponent(player.playerId) + '/stats?' + params, signal);
-    if (!report.games.length) {
+    if (!report.games.length && !report.actual) {
       return status(
         player.playerName + ' · No appearances in this game window. Try another week or season.',
       );
     }
     const last = report.games.at(-1);
-    const position = last.position || player.position;
+    const position = last?.position || player.position;
     $('identity').textContent = [
       position,
-      last.team,
+      last?.team || player.team,
       report.season,
       $('beforeWeek').selectedOptions[0].text,
     ]
@@ -188,6 +189,49 @@ function renderSignals() {
       return item;
     }),
   );
+}
+
+const replaying = () => $('replay').getAttribute('aria-pressed') === 'true' && !!$('beforeWeek').value;
+
+function average(games, key) {
+  if (key === 'completion_pct') {
+    const attempts = total(games, 'attempts');
+    return attempts ? total(games, 'completions') / attempts : null;
+  }
+  const count = games.filter((game) => Number.isFinite(value(game, key))).length;
+  return count ? total(games, key) / count : null;
+}
+
+// Pre-game numbers come only from report.games. The actual game is never added to that list.
+function renderReplay(group) {
+  const { actual, games } = report;
+  $('replayView').hidden = !actual;
+  if (!actual) return;
+  $('replayMessage').textContent = actual.message;
+  const recent = games.slice(-3);
+  const cell = (number, key) => '<td>' + escape(format(number, key)) + '</td>';
+  $('replayTable').innerHTML =
+    '<table><thead><tr><th></th><th colspan="2">Pre-game · Before Week ' +
+    actual.week +
+    '</th><th class="current">Actual · Week ' +
+    actual.week +
+    '</th></tr><tr><th>Per game</th><th>Season</th><th>Last 3</th><th class="current">' +
+    (actual.opponent ? (actual.venue === 'AWAY' ? 'at ' : 'vs ') + escape(actual.opponent) : '–') +
+    '</th></tr></thead><tbody>' +
+    groups[group]
+      .map(
+        (key) =>
+          '<tr><td>' +
+          label(key) +
+          '</td>' +
+          cell(average(games, key), key) +
+          cell(average(recent, key), key) +
+          '<td class="current">' +
+          escape(format(actual.game ? value(actual.game, key) : null, key)) +
+          '</td></tr>',
+      )
+      .join('') +
+    '</tbody></table>';
 }
 
 function changeGroup(preferred) {
@@ -234,6 +278,7 @@ function draw() {
     }
   }
   $('notes').textContent = notes.join(' ');
+  renderReplay(group);
   chart(games, metric);
   const expanded = $('expand').getAttribute('aria-pressed') === 'true';
   $('expand').textContent = expanded ? 'Key columns' : 'All columns';
@@ -279,7 +324,7 @@ function chart(games, metric) {
   const scale = (low < 0 ? 72 : 86) / (high - low || 1);
   const baseline = -low * scale + (low < 0 ? 13 : 0);
   const slots = [];
-  let week = size ? games[0].week : 1;
+  let week = (size && games[0]?.week) || 1;
   for (const game of games) {
     while (week < game.week) slots.push({ week: week++ });
     slots.push({ week: game.week, number: value(game, metric) });
@@ -334,7 +379,14 @@ options(
 );
 options('group', Object.keys(groups));
 $('season').onchange = seasonChanged;
+$('replay').onclick = () => {
+  $('replay').setAttribute('aria-pressed', !replaying());
+  if (selected) choose(selected, true);
+};
 $('beforeWeek').onchange = () => {
+  // A full season has no single game to replay.
+  $('replay').disabled = !$('beforeWeek').value;
+  if ($('replay').disabled) $('replay').setAttribute('aria-pressed', 'false');
   if (selected) choose(selected, true);
 };
 for (const id of ['q', 'position', 'team']) $(id).oninput = () => filter();

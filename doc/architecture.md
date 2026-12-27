@@ -92,6 +92,8 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/matchup/MatchupController.java` | `GET /api/players/{playerId}/matchup?season=2025&week=10` and `GET /api/teams/{team}/defense?season=2025&beforeWeek=10`. See the [matchup walkthrough](matchups.md) |
 | `src/main/java/com/presnap/engine/matchup/MatchupService.java` | Combines the opponent, its defense and the player's stats; handles byes and warnings |
 | `src/main/java/com/presnap/engine/matchup/MatchupRepository.java` | Finds the player's team, the scheduled opponent and the defense's earlier games |
+| `src/main/java/com/presnap/engine/matchup/ReplayService.java`, `ReplayRepository.java` | Look up the selected week's result when `includeActual=true`. Pregame code never calls them. See [replay](replay.md) |
+| `src/main/java/com/presnap/engine/matchup/Replay.java`, `ActualResult.java` | Put the finished pregame response and the actual result side by side in the JSON |
 | `src/main/java/com/presnap/engine/matchup/TeamCodes.java` | Maps old and alternate team codes to the current one |
 | `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players (empty list if none, every player if no name) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
@@ -135,6 +137,7 @@ Actuator provides `GET /actuator/health`.
 | Receiving log season totals | `ReceivingLogService`, Java |
 | Signal rules and minimum changes | `Signal`, Java |
 | Opponent lookup and defense averages | `MatchupService`, Java |
+| Actual result of the selected week | `ReplayService`, Java |
 
 ## Running it
 
@@ -241,6 +244,7 @@ Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and v
 | One administrator account locally, three accounts through a second Compose file | Local setup stays one command; a hosted API can only read | Separate accounts everywhere (more setup for each contributor) |
 | PostgreSQL queries with bound parameters | One pregame window across participation and recorded statistics | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
 | Research page as one static HTML file in Spring Boot | Nothing extra to install or run; same server and port as the API | A separate React app (more setup; worth it once the UI grows) |
+| Actual results in a wrapper around the pregame response | Pregame classes have no field for a result, so it cannot leak into them | A result field on the pregame records |
 | Controller, service, repository layers | SQL, football calculations and HTTP handling are isolated | Everything in the controller |
 
 ## Glossary
