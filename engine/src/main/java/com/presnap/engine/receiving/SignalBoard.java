@@ -14,21 +14,21 @@ import com.presnap.engine.receiving.SignalRepository.Pass;
 import com.presnap.engine.receiving.SignalRepository.Row;
 
 /** One pregame window shared by individual reports and the weekly list. */
-class SignalBoard {
+public class SignalBoard {
     // A weekly pair belongs to one row. Individual reports show either side.
     enum View { INDIVIDUAL, WEEKLY, WEEKLY_QB }
 
-    record Player(String playerId, String playerName, String team, String position) {}
-    record Teammate(Player player, Signal change) {}
-    record Absence(Player player, List<Integer> earlierWeeks, List<Integer> recentWeeks) {}
-    record Summary(List<Signal> signals, String signalStatus, List<String> missingMetrics,
+    public record Player(String playerId, String playerName, String team, String position) {}
+    public record Teammate(Player player, Signal change) {}
+    public record Absence(Player player, List<Integer> earlierWeeks, List<Integer> recentWeeks) {}
+    public record Summary(List<Signal> signals, String signalStatus, List<String> missingMetrics,
                    boolean changedTeams, List<Teammate> teammates, List<Absence> absences,
                    String connectionStatus, List<Connection> connections) {}
-    record Period(List<Integer> weeks, List<Integer> targets, int completions, int yards) {
-        double average() { return targets.stream().mapToInt(Integer::intValue).average().orElseThrow(); }
+    public record Period(List<Integer> weeks, List<Integer> targets, int completions, int yards) {
+        public double average() { return targets.stream().mapToInt(Integer::intValue).average().orElseThrow(); }
         int total() { return targets.stream().mapToInt(Integer::intValue).sum(); }
     }
-    record Connection(Player quarterback, Player receiver, Period earlier, Period recent,
+    public record Connection(Player quarterback, Player receiver, Period earlier, Period recent,
                       double change, int minimumChange, double strength, int firstObservedWeek,
                       List<Integer> sensitiveWeeks, boolean changedTeams) {}
 

@@ -184,4 +184,55 @@ class SignalIT {
         db.update("DELETE FROM nfl.plays WHERE season=2023");
         assertThat(weekly("&connectionsOnly=true")).contains("unavailable", "\"total\":0");
     }
+
+    @Test
+    void replayAttachesOnlyAfterRankingAndTracksTeammatesAndConnections() throws Exception {
+        context();
+        var json = tools.jackson.databind.json.JsonMapper.builder().build();
+        String original = weekly("");
+        db.update("""
+                UPDATE nfl.schedules SET season=2023,week=9,game_type='REG',home_team='DET',
+                    away_team='GB',home_score=20,away_score=10 WHERE game_id='sig-9'
+                """);
+        db.update("""
+                INSERT INTO nfl.player_week(player_id,game_id,season,week,season_type,position,team,targets)
+                VALUES ('sig','sig-9',2023,9,'REG','WR','DET',6),('qb','sig-9',2023,9,'REG','QB','DET',0),
+                       ('mate','sig-9',2023,9,'REG','WR','DET',2),('sig','sig-10',2023,10,'REG','WR','DET',99)
+                """);
+        db.update("""
+                INSERT INTO nfl.plays(game_id,play_id,season,week,season_type,posteam,passer_player_id,
+                                      receiver_player_id,complete_pass,receiving_yards)
+                SELECT 'sig-9',n,2023,9,'REG','DET','qb','sig',1,8 FROM generate_series(1,6) n
+                """);
+        db.update("INSERT INTO nfl.snaps(game_id,pfr_player_id,season,week,game_type,team,offense_snaps) VALUES ('sig-9','out',2023,9,'REG','DET',40)");
+        assertThat(weekly("&includeActual=false")).isEqualTo(original);
+        var page = json.readTree(weekly("&includeActual=true"));
+        var items = page.get("items");
+        var expected = json.readTree(original).get("items");
+        assertThat(items.size()).isEqualTo(expected.size());
+        for (int i = 0; i < items.size(); i++) {
+            var row = (tools.jackson.databind.node.ObjectNode) items.get(i);
+            var actual = row.remove("actual");
+            assertThat(actual).isNotNull();
+            assertThat(row).isEqualTo(expected.get(i));
+        }
+        String url = "/api/players/sig/stats?season=2023&week=9&includeActual=true";
+        var stats = mvc.perform(get(url))
+                .andExpect(jsonPath("$.actual.signalResults[0].continued").value(true))
+                .andExpect(jsonPath("$.actual.signalResults[1].continued").doesNotExist())
+                .andExpect(jsonPath("$.actual.connectionResults[0].targets").value(6))
+                .andExpect(jsonPath("$.actual.connectionResults[0].completions").value(6))
+                .andExpect(jsonPath("$.actual.connectionResults[0].yards").value(48))
+                .andExpect(jsonPath("$.actual.connectionResults[0].continued").value(true))
+                .andExpect(jsonPath("$.actual.teammateResults[0].change.value").value(2))
+                .andExpect(jsonPath("$.actual.teammateResults[1].offenseSnaps").value(40))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(json.readTree(weekly("&connectionsOnly=true&includeActual=true")).get("items").get(0).get("actual"))
+                .isEqualTo(json.readTree(stats).get("actual"));
+        db.update("UPDATE nfl.player_week SET targets=0 WHERE week>=9");
+        db.update("DELETE FROM nfl.plays WHERE week=9");
+        assertThat(weekly("")).isEqualTo(original);
+        mvc.perform(get(url)).andExpect(jsonPath("$.actual.connectionResults[0].continued").doesNotExist())
+                .andExpect(jsonPath("$.actual.signalResults[0].continued").value(false));
+    }
 }

@@ -51,6 +51,6 @@ class ReceivingLogController {
                         HttpStatus.NOT_FOUND,
                         "Unknown player " + playerId));
         return new Replay<>(pregame, includeActual
-                ? replays.getObject().actual(playerId, pregame.playerName(), season, beforeWeek) : null);
+                ? replays.getObject().actual(pregame) : null);
     }
 }

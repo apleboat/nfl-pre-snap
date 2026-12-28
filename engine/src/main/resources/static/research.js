@@ -260,7 +260,7 @@ async function loadWeekly(page = 0) {
   const only = $('pairsOnly').getAttribute('aria-pressed') === 'true';
   const params = new URLSearchParams({
     season: $('season').value, week, team: $('team').value, position: $('position').value,
-    connectionsOnly: only, page, size: 10,
+    connectionsOnly: only, page, size: 10, includeActual: replaying(),
   });
   $('weekStatus').textContent = 'Checking Week ' + week + '…';
   try {
@@ -277,6 +277,11 @@ async function loadWeekly(page = 0) {
         entry.strength.toFixed(2) + '× minimum'].filter(Boolean).join(' · ');
       const list = document.createElement('ul');
       list.append(...signalItems(entry, only));
+      if (entry.actual) {
+        const result = document.createElement('li');
+        result.textContent = 'Week ' + week + ' · ' + entry.actual.message;
+        list.append(result, ...followUps(entry.actual, only));
+      }
       block.append(heading, list);
       $('weeklyList').append(block);
     }
@@ -299,45 +304,67 @@ for (const id of ['team', 'position', 'beforeWeek'])
 
 const replaying = () => $('replay').getAttribute('aria-pressed') === 'true' && !!$('beforeWeek').value;
 
-function average(games, key) {
-  if (key === 'completion_pct') {
-    const attempts = total(games, 'attempts');
-    return attempts ? total(games, 'completions') / attempts : null;
+const metricKey = (name) => name.replace(/[A-Z]/g, (letter) => '_' + letter.toLowerCase());
+const continued = (answer) => answer == null ? 'Unknown' : answer ? 'Continued' : 'Did not continue';
+
+function followUps(actual, onlyPairs = false) {
+  const rows = [];
+  function add(text) {
+    const item = document.createElement('li');
+    item.textContent = text;
+    rows.push(item);
   }
-  const count = games.filter((game) => Number.isFinite(value(game, key))).length;
-  return count ? total(games, key) / count : null;
+  function change(c) {
+    const key = metricKey(c.metric);
+    return label(key) + ' ' + format(c.value, key) + ' · ' + continued(c.continued) +
+      ' (' + c.direction + ' from ' + format(c.earlierAverage, key) + ')';
+  }
+  if (!onlyPairs) {
+    for (const c of actual.signalResults) add(change(c));
+    for (const t of actual.teammateResults) {
+      const status = t.status.toLowerCase().replaceAll('_', ' ');
+      add(t.player.playerName + ' · ' + status + (t.change ? ' · ' + change(t.change) :
+        t.offenseSnaps != null ? ' · ' + t.offenseSnaps + ' offensive snaps' : ''));
+    }
+  }
+  for (const pair of actual.connectionResults) {
+    add(pair.quarterback.playerName + ' → ' + pair.receiver.playerName + ' · ' +
+      (pair.targets == null ? pair.message : pair.targets + ' targets, ' + pair.completions +
+        ' completions, ' + pair.yards + ' yards · ' + continued(pair.continued)));
+  }
+  return rows;
 }
 
-// Pre-game numbers come only from report.games. The actual game is never added to that list.
-function renderReplay(group) {
-  const { actual, games } = report;
+function comparisonRows(comparisons) {
+  return Object.entries(comparisons).map(([name, stat]) => {
+    const key = metricKey(name);
+    function baseline(b) {
+      const delta = Math.abs(b.difference);
+      const amount = /(share|pct)$/.test(key) ? +(delta * 100).toFixed(2) + ' pp' : format(delta, key);
+      const text = b.difference ? amount + ' ' + b.description : b.description;
+      return '<td>' + format(b.average, key) + '<small>' + escape(text) + '</small></td>';
+    }
+    return '<tr><td>' + escape(label(key)) + '</td>' + baseline(stat.season) + baseline(stat.last3) +
+      '<td class="current">' + format(stat.value, key) + '</td></tr>';
+  }).join('');
+}
+
+function renderReplay() {
+  const { actual } = report;
   $('replayView').hidden = !actual;
   if (!actual) return;
+  $('replayTitle').textContent = 'Week ' + actual.week + ' replay';
   $('replayMessage').textContent = actual.message;
-  const recent = games.slice(-3);
-  const cell = (number, key) => '<td>' + escape(format(number, key)) + '</td>';
+  $('followUps').replaceChildren(...followUps(actual));
+  const defense = actual.opponent
+    ? '<tr><th colspan="4">' + escape(actual.opponent) + ' defense · Allowed</th></tr>' +
+      comparisonRows(actual.defense) : '';
   $('replayTable').innerHTML =
-    '<table><thead><tr><th></th><th colspan="2">Pre-game · Before Week ' +
-    actual.week +
-    '</th><th class="current">Actual · Week ' +
-    actual.week +
-    '</th></tr><tr><th>Per game</th><th>Season</th><th>Last 3</th><th class="current">' +
-    (actual.opponent ? (actual.venue === 'AWAY' ? 'at ' : 'vs ') + escape(actual.opponent) : '–') +
-    '</th></tr></thead><tbody>' +
-    groups[group]
-      .map(
-        (key) =>
-          '<tr><td>' +
-          label(key) +
-          '</td>' +
-          cell(average(games, key), key) +
-          cell(average(recent, key), key) +
-          '<td class="current">' +
-          escape(format(actual.game ? value(actual.game, key) : null, key)) +
-          '</td></tr>',
-      )
-      .join('') +
-    '</tbody></table>';
+    '<table><thead><tr><th>Per game</th><th>Pre-game season</th><th>Pre-game last 3</th>' +
+    '<th class="current">Week ' + actual.week + '</th></tr></thead><tbody>' +
+    comparisonRows(actual.comparisons) + defense + '</tbody></table>' +
+    '<small>Differences compare the actual game with each pre-game average. Shares use percentage points (pp). ' +
+    'A change continued if the game stayed on the same side of the earlier signal average.</small>';
 }
 
 function changeGroup(preferred) {
@@ -384,7 +411,7 @@ function draw() {
     }
   }
   $('notes').textContent = notes.join(' ');
-  renderReplay(group);
+  renderReplay();
   chart(games, metric);
   const expanded = $('expand').getAttribute('aria-pressed') === 'true';
   $('expand').textContent = expanded ? 'Key columns' : 'All columns';
@@ -485,11 +512,22 @@ options(
 );
 options('group', Object.keys(groups));
 $('season').onchange = seasonChanged;
+function stepWeek(offset) {
+  const selector = $('beforeWeek');
+  selector.value = String(Number(selector.value) + offset);
+  selector.dispatchEvent(new Event('change'));
+}
+$('previousWeek').onclick = () => stepWeek(-1);
+$('nextWeek').onclick = () => stepWeek(1);
 $('replay').onclick = () => {
   $('replay').setAttribute('aria-pressed', !replaying());
+  loadWeekly();
   if (selected) choose(selected, true);
 };
 $('beforeWeek').onchange = () => {
+  const week = Number($('beforeWeek').value);
+  $('previousWeek').disabled = week <= 1;
+  $('nextWeek').disabled = week >= 18;
   // A full season has no single game to replay.
   $('replay').disabled = !$('beforeWeek').value;
   if ($('replay').disabled) $('replay').setAttribute('aria-pressed', 'false');

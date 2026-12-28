@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import com.presnap.engine.matchup.Replay;
+import com.presnap.engine.matchup.ReplayService;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
@@ -17,19 +19,23 @@ import org.springframework.web.server.ResponseStatusException;
 class WeeklySignalController {
     private final SignalRepository source;
 
-    WeeklySignalController(SignalRepository source) {
+    private final ReplayService replay;
+
+    WeeklySignalController(SignalRepository source, ReplayService replay) {
+        this.replay = replay;
         this.source = source;
     }
 
     record Entry(@JsonUnwrapped SignalBoard.Player player, @JsonUnwrapped SignalBoard.Summary details,
                  double strength) {}
-    record Page(int page, int size, int total, String status, List<Entry> items) {}
+    record Page(int page, int size, int total, String status, List<Replay<Entry>> items) {}
 
     @GetMapping("/api/signals")
     Page weekly(@RequestParam int season, @RequestParam int week,
                 @RequestParam(defaultValue = "") String team,
                 @RequestParam(defaultValue = "") String position,
                 @RequestParam(defaultValue = "false") boolean connectionsOnly,
+                @RequestParam(defaultValue = "false") boolean includeActual,
                 @RequestParam(defaultValue = "0") int page,
                 @RequestParam(defaultValue = "20") int size) {
         if (week < 1 || week > 18 || page < 0 || size < 1 || size > 100)
@@ -55,9 +61,10 @@ class WeeklySignalController {
         entries.sort(Comparator.comparingDouble(Ranked::strength).reversed().thenComparing(Ranked::id));
         String status = entries.isEmpty() ? "No matching signals." : "Weekly signals";
         if (passes.isEmpty()) status += " Connection data unavailable.";
-        return new Page(page, size, entries.size(), status,
-                entries.stream().skip((long) page * size).limit(size)
-                        .map(e -> new Entry(board.player(e.id()), board.summary(e.id(), view, true),
-                                e.strength())).toList());
+        var pregame = entries.stream().skip((long) page * size).limit(size)
+                .map(e -> new Entry(board.player(e.id()), board.summary(e.id(), view, true), e.strength())).toList();
+        var items = replay.attach(season, pregame, includeActual, e -> new ReplayService.Request(
+                e.player().playerId(), e.player().playerName(), e.player().position(), week, e.details()));
+        return new Page(page, size, entries.size(), status, items);
     }
 }

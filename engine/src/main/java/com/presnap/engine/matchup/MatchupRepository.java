@@ -18,6 +18,13 @@ class MatchupRepository {
         this.jdbc = jdbc;
     }
 
+    int lastWeek(int season) {
+        return jdbc.sql("""
+                SELECT coalesce(max(week),0) FROM nfl.schedules
+                WHERE season=:season AND game_type='REG' AND week BETWEEN 1 AND 18
+                """).param("season", season).query(Integer.class).single();
+    }
+
     boolean weekExists(int season, int week) {
         return jdbc.sql("""
                 SELECT EXISTS (SELECT 1 FROM nfl.schedules

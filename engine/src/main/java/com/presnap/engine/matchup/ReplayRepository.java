@@ -45,4 +45,21 @@ class ReplayRepository {
                         row.getBoolean("participation_known")))
                 .optional();
     }
+
+    record Throws(int recorded, int targets, int completions, int yards, boolean incomplete) {}
+
+    Throws throwsTo(String game, String team, String qb, String receiver) {
+        return jdbc.sql("""
+                SELECT count(*)::int AS recorded,
+                       count(*) FILTER (WHERE receiver_player_id=:receiver)::int AS targets,
+                       count(*) FILTER (WHERE receiver_player_id=:receiver AND complete_pass=1)::int AS completions,
+                       coalesce(sum(receiving_yards) FILTER (WHERE receiver_player_id=:receiver AND complete_pass=1),0)::int AS yards,
+                       coalesce(bool_or(complete_pass IS NULL OR (complete_pass=1 AND receiving_yards IS NULL))
+                           FILTER (WHERE receiver_player_id=:receiver),false) AS incomplete
+                FROM nfl.plays WHERE game_id=:game AND season_type='REG' AND posteam IN (:codes)
+                  AND passer_player_id=:qb AND receiver_player_id IS NOT NULL
+                  AND play_type IS DISTINCT FROM 'no_play' AND two_point_attempt IS DISTINCT FROM 1
+                """).param("game", game).param("codes", TeamCodes.all(team)).param("qb", qb)
+                .param("receiver", receiver).query(Throws.class).single();
+    }
 }

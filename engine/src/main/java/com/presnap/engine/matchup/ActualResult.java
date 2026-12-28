@@ -14,7 +14,8 @@ public record ActualResult(
         String gameday,
         Integer teamScore,
         Integer opponentScore,
-        ReceivingLog.Game game) {
+        ReceivingLog.Game game,
+        @com.fasterxml.jackson.annotation.JsonUnwrapped ReplayOutcomes outcomes) {
 
     public enum Status {
         PLAYED,

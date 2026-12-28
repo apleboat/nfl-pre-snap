@@ -150,4 +150,64 @@ class ReplayIT {
     void rejectsReplayWithoutAWeek() throws Exception {
         mvc.perform(get("/api/players/replay/stats?season=2019" + REPLAY)).andExpect(status().isBadRequest());
     }
+
+    @Test
+    void comparesThePlayerAndDefenseWithTheirOwnPregameWindows() throws Exception {
+        db.update("UPDATE nfl.team_week SET passing_yards=240, rushing_yards=80 WHERE game_id='r6'");
+        call(STATS + 6 + REPLAY)
+                .andExpect(jsonPath("$.actual.comparisons.targets.value").value(9))
+                .andExpect(jsonPath("$.actual.comparisons.targets.season.average").value(6))
+                .andExpect(jsonPath("$.actual.comparisons.targets.last3.difference").value(1.6667))
+                .andExpect(jsonPath("$.actual.comparisons.offenseSnapShare.season.description").value("the same"))
+                .andExpect(jsonPath("$.actual.defense.passingYardsAllowed.season.difference").value(40))
+                .andExpect(jsonPath("$.actual.defense.rushingYardsAllowed.last3.description").value("below"))
+                .andExpect(jsonPath("$.actual.defense.pointsAllowed.value").value(26));
+        db.update("UPDATE nfl.player_week SET targets=NULL WHERE game_id='r6'");
+        db.update("UPDATE nfl.team_week SET rushing_yards=NULL WHERE game_id='r6'");
+        call(MATCHUP + 6 + REPLAY)
+                .andExpect(jsonPath("$.actual.comparisons.targets.value").doesNotExist())
+                .andExpect(jsonPath("$.actual.comparisons.targets.season.description").value("Game value unavailable."))
+                .andExpect(jsonPath("$.actual.defense.rushingYardsAllowed.value").doesNotExist());
+    }
+
+    @Test
+    void seasonMatchesEverySingleWeekAndKeepsFutureResultsOut() throws Exception {
+        String url = "/api/players/replay/replay?season=2019";
+        var json = tools.jackson.databind.json.JsonMapper.builder().build();
+        String before = body(url);
+        assertThat(before).doesNotContain("\"actual\"").isEqualTo(body(url + "&includeActual=false"));
+        var weeks = json.readTree(body(url + REPLAY)).get("weeks");
+        assertThat(weeks.size()).isEqualTo(9);
+        for (int week = 1; week <= 9; week++)
+            assertThat(weeks.get(week - 1)).isEqualTo(json.readTree(body(MATCHUP + week + REPLAY)));
+        call(url + REPLAY)
+                .andExpect(jsonPath("$.weeks[0].actual.comparisons.targets.season.description").value("No earlier games."))
+                .andExpect(jsonPath("$.weeks[6].actual.status").value("BYE"))
+                .andExpect(jsonPath("$.weeks[7].actual.status").value("DID_NOT_PLAY"))
+                .andExpect(jsonPath("$.weeks[8].actual.status").value("NOT_PLAYED_YET"));
+        db.update("UPDATE nfl.player_week SET targets=99 WHERE week>=6");
+        db.update("UPDATE nfl.schedules SET home_score=55 WHERE week>=6");
+        db.update("UPDATE nfl.team_week SET rushing_yards=99 WHERE week>=6");
+        var after = json.readTree(body(url)).get("weeks");
+        assertThat(after.get(5)).isEqualTo(json.readTree(before).get("weeks").get(5));
+        assertThat(after.get(7)).isNotEqualTo(json.readTree(before).get("weeks").get(7));
+        db.update("DELETE FROM nfl.snaps WHERE game_id='r8'");
+        call(url + REPLAY).andExpect(jsonPath("$.weeks[7].actual.status").value("PARTICIPATION_UNKNOWN"));
+    }
+
+    @Test
+    void positionsUseNullablePassingRushingAndReceivingData() throws Exception {
+        db.update("""
+                UPDATE nfl.player_week SET position='QB', attempts=20, completions=14, passing_yards=170,
+                    carries=3, rushing_yards=12 WHERE player_id='replay'
+                """);
+        call(STATS + 6 + REPLAY)
+                .andExpect(jsonPath("$.actual.comparisons.passingYards.last3.average").value(170))
+                .andExpect(jsonPath("$.actual.comparisons.completionPct.value").value(0.7))
+                .andExpect(jsonPath("$.actual.comparisons.rushingYards.value").value(12));
+        db.update("UPDATE nfl.player_week SET position='RB' WHERE player_id='replay'");
+        call(STATS + 6 + REPLAY)
+                .andExpect(jsonPath("$.actual.comparisons.carries.value").value(3))
+                .andExpect(jsonPath("$.actual.comparisons.receivingYards.value").value(90));
+    }
 }

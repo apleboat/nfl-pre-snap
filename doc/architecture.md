@@ -45,12 +45,16 @@ flowchart TD
         CSV[("receiving_2025_sample.csv<br/>bundled resource")]
         RC --> RS --> RR --> NFL
         PC --> PS --> RR
-        MC["MatchupController<br/>GET /api/players/{id}/matchup<br/>GET /api/teams/{team}/defense"]
+        MC["MatchupController<br/>GET /api/players/{id}/matchup and /replay<br/>GET /api/teams/{team}/defense"]
         MC --> MS[MatchupService] --> MR[MatchupRepository] --> NFL
         MS --> RS
         WC["WeeklySignalController<br/>GET /api/signals"]
         WC & RS --> SR[SignalRepository] --> NFL
         WC & RS --> SB[SignalBoard] --> S[Signal]
+        RC & MC & WC -->|after pregame, if requested| RP[ReplayService]
+        RP --> RR & MR
+        RP --> RPR[ReplayRepository] --> NFL
+        RP --> CMP[ReplayComparison and ReplayOutcomes]
     end
 
     Boot[Spring Boot startup] --> Flyway --> NFL
@@ -99,6 +103,8 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/matchup/MatchupService.java` | Combines the opponent, its defense and the player's stats; handles byes and warnings |
 | `src/main/java/com/presnap/engine/matchup/MatchupRepository.java` | Finds the player's team, the scheduled opponent and the defense's earlier games |
 | `src/main/java/com/presnap/engine/matchup/ReplayService.java`, `ReplayRepository.java` | Look up the selected week's result when `includeActual=true`. Pregame code never calls them. See [replay](replay.md) |
+| `src/main/java/com/presnap/engine/matchup/ReplayComparison.java`, `ReplayOutcomes.java` | Compare nullable game values with earlier averages and describe signal, teammate and connection results |
+| `src/test/java/com/presnap/engine/matchup/ReplayComparisonTests.java`, `ReplayIT.java` | Test comparison rules, attendance statuses and season replay isolation |
 | `src/main/java/com/presnap/engine/matchup/Replay.java`, `ActualResult.java` | Put the finished pregame response and the actual result side by side in the JSON |
 | `src/main/java/com/presnap/engine/matchup/TeamCodes.java` | Maps old and alternate team codes to the current one |
 | `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players (empty list if none, every player if no name) |
@@ -121,7 +127,7 @@ Sample player IDs: `00-0038543` Jaxon Smith-Njigba, `00-0039075` Puka Nacua, `00
 
 ### Receiving window walkthrough
 
-The research page can replay what was available before a week. Filtering both sources in PostgreSQL keeps future performances out of the cards, chart and warnings, so you can compare the raw average with a higher-workload sample.
+The research page can replay what was available before a week. Single-week requests filter in PostgreSQL. Season replay loads the player history and signal sources once and filters each to weeks before each cutoff in Java. The controllers finish every pregame row before requesting any outcomes.
 
 1. Select **Before Week 10** and Amon-Ra St. Brown, or run `curl 'localhost:8080/api/players/00-0036963/receiving?beforeWeek=10'`. The controller accepts weeks 1–18. Omitting the parameter gives the full season with `cutoffWeek: null` and `excludedFutureWeeks: []`.
 2. The repository selects games from the requested season with week < 10. The response has `cutoffWeek: 10`, `excludedFutureWeeks: [10,11,12,13,14,15,16,17,18]` (calendar weeks regardless of participation) and `sampleSize: 8` because Week 8 was a bye.

@@ -51,12 +51,12 @@ class SignalRepository {
                 """).param("season", season).param("cutoff", cutoff).query(Row.class).list();
     }
 
-    record Pass(String team, String game, String qb, String receiver, int targets, int catches, int yards,
+    record Pass(int week, String team, String game, String qb, String receiver, int targets, int catches, int yards,
                 boolean incomplete) {}
 
     List<Pass> passes(int season, int cutoff, String team) {
         return jdbc.sql("""
-                SELECT posteam AS team, game_id AS game, passer_player_id AS qb, receiver_player_id AS receiver,
+                SELECT week::int, posteam AS team, game_id AS game, passer_player_id AS qb, receiver_player_id AS receiver,
                        count(*)::int AS targets, count(*) FILTER (WHERE complete_pass=1)::int AS catches,
                        coalesce(sum(receiving_yards) FILTER (WHERE complete_pass=1),0)::int AS yards,
                        bool_or(complete_pass IS NULL OR (complete_pass=1 AND receiving_yards IS NULL)) AS incomplete
@@ -65,7 +65,7 @@ class SignalRepository {
                   AND passer_player_id IS NOT NULL AND receiver_player_id IS NOT NULL
                   AND play_type IS DISTINCT FROM 'no_play' AND two_point_attempt IS DISTINCT FROM 1
                   AND (:team='' OR posteam=:team)
-                GROUP BY posteam,game_id,passer_player_id,receiver_player_id
+                GROUP BY week,posteam,game_id,passer_player_id,receiver_player_id
                 """).param("season", season).param("cutoff", cutoff).param("team", team)
                 .query(Pass.class).list();
     }

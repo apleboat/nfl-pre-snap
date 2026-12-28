@@ -1,5 +1,7 @@
 package com.presnap.engine.matchup;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -33,7 +35,18 @@ class MatchupController {
         var pregame = service.matchup(playerId, season, week)
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Unknown player " + playerId));
         return new Replay<>(pregame, includeActual
-                ? replays.actual(playerId, pregame.playerName(), season, week) : null);
+                ? replays.actual(pregame.player()) : null);
+    }
+
+    record SeasonReplay(String playerId, int season, List<Replay<Matchup>> weeks) {}
+
+    @GetMapping("/api/players/{playerId}/replay")
+    SeasonReplay season(@PathVariable String playerId, @RequestParam int season,
+                        @RequestParam(defaultValue = "false") boolean includeActual) {
+        var weeks = service.season(playerId, season);
+        if (weeks.isEmpty()) throw error(HttpStatus.NOT_FOUND, "Unknown player or season");
+        return new SeasonReplay(playerId, season, replays.attach(season, weeks, includeActual,
+                m -> ReplayService.Request.from(m.player())));
     }
 
     @GetMapping("/api/teams/{team}/defense")

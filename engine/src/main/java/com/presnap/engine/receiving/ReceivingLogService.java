@@ -25,6 +25,27 @@ public class ReceivingLogService {
         var games = repository.gamesBefore(playerId, season, cutoff);
         var profile = repository.profile(playerId);
         if (games.isEmpty() && profile.isEmpty()) return Optional.empty();
+        return Optional.of(build(playerId, season, beforeWeek, games, profile, null));
+    }
+
+    // Load the two league-wide inputs once. Each board only receives its own prefix.
+    private record SeasonData(List<SignalRepository.Row> rows, List<SignalRepository.Pass> passes) {}
+
+    public List<ReceivingLog> seasonLogs(String id, int season, int lastWeek) {
+        var profile = repository.profile(id);
+        var games = repository.gamesBefore(id, season, lastWeek);
+        if (profile.isEmpty() && games.isEmpty()) return List.of();
+        var source = signalRepository.orElseThrow();
+        var data = lastWeek <= 9 ? null : new SeasonData(source.rows(season, lastWeek),
+                source.passes(season, lastWeek, ""));
+        return IntStream.rangeClosed(1, lastWeek).mapToObj(week ->
+                build(id, season, week, games.stream().filter(g -> g.week() < week).toList(), profile, data))
+                .toList();
+    }
+
+    private ReceivingLog build(String playerId, int season, Integer beforeWeek, List<ReceivingLog.Game> games,
+                               Optional<PlayerRepository.Player> profile, SeasonData data) {
+        int cutoff = beforeWeek == null ? 19 : beforeWeek;
 
         // Never consult a later game for identity, even before the first appearance.
         var latest = games.isEmpty() ? null : games.getLast();
@@ -51,19 +72,22 @@ public class ReceivingLogService {
         var totals = new ReceivingLog.SeasonTotals(games.size(), receiving.targets(),
                 receiving.receptions(), receiving.yards(), receiving.touchdowns(),
                 receiving.yardsPerGame(), Trends.average(healthyYards, healthyGames));
-        return Optional.of(new ReceivingLog(playerId, name, position, season, beforeWeek, games.size(),
+        return new ReceivingLog(playerId, name, position, season, beforeWeek, games.size(),
                 IntStream.rangeClosed(cutoff, 18).boxed().toList(), caveats, totals, games,
-                trends, signals(playerId, position, season, cutoff, games), trends.season().warnings()));
+                trends, signals(playerId, position, season, cutoff, games, data), trends.season().warnings());
     }
 
     private SignalBoard.Summary signals(String id, String position, int season, int cutoff,
-                                        List<ReceivingLog.Game> games) {
+                                        List<ReceivingLog.Game> games, SeasonData data) {
         if (cutoff >= 9 && games.size() >= 6 && Signal.supported(position) && signalRepository.isPresent()) {
             var source = signalRepository.get();
             String team = games.getLast().team();
-            var board = new SignalBoard(source.rows(season, cutoff),
-                    team == null ? List.of() : source.passes(season, cutoff, team),
-                    cutoff, team == null ? "" : team);
+            var rows = data == null ? source.rows(season, cutoff)
+                    : data.rows().stream().filter(r -> r.week() < cutoff).toList();
+            List<SignalRepository.Pass> passes = team == null ? List.of()
+                    : data == null ? source.passes(season, cutoff, team)
+                    : data.passes().stream().filter(p -> p.week() < cutoff && team.equals(p.team())).toList();
+            var board = new SignalBoard(rows, passes, cutoff, team == null ? "" : team);
             if (board.ids().contains(id)) return board.summary(id, SignalBoard.View.INDIVIDUAL, true);
         }
         var result = Signal.evaluate(position, Signal.usage(games), cutoff);

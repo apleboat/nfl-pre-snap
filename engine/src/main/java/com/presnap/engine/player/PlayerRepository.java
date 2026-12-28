@@ -10,5 +10,9 @@ public interface PlayerRepository {
 
     List<Player> players();
     Optional<Player> profile(String playerId);
+    default java.util.Map<String, List<Game>> histories(List<String> ids, int season, int cutoff) {
+        return ids.stream().collect(java.util.stream.Collectors.toMap(id -> id, id -> gamesBefore(id, season, cutoff)));
+    }
+
     List<Game> gamesBefore(String playerId, int season, int cutoff);
 }

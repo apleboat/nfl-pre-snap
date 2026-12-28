@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.presnap.engine.matchup.DefenseLog.Allowed;
 import com.presnap.engine.matchup.DefenseLog.Game;
 import com.presnap.engine.matchup.Matchup.Status;
+import com.presnap.engine.receiving.ReceivingLog;
 import com.presnap.engine.receiving.ReceivingLogService;
 import com.presnap.engine.receiving.Trends;
 
@@ -35,6 +36,19 @@ class MatchupService {
         var log = playerLogs.getLog(playerId, season, week).orElse(null);
         if (log == null) return Optional.empty();
 
+        return Optional.of(build(log));
+    }
+
+    List<Matchup> season(String playerId, int season) {
+        int last = repository.lastWeek(season);
+        if (last == 0) return List.of();
+        return playerLogs.seasonLogs(playerId, season, last).stream().map(this::build).toList();
+    }
+
+    private Matchup build(ReceivingLog log) {
+        String playerId = log.playerId();
+        int season = log.season();
+        int week = log.cutoffWeek();
         var entry = repository.teamAsOf(playerId, season, week).orElse(null);
         var opponent = entry == null ? null
                 : repository.opponent(entry.team(), season, week).orElse(null);
@@ -74,9 +88,9 @@ class MatchupService {
         log.warnings().forEach(warning -> warnings.add("Player: " + warning));
         if (defense != null) defense.warnings().forEach(warning -> warnings.add("Defense: " + warning));
 
-        return Optional.of(new Matchup(playerId, log.playerName(), season, week, status, message,
+        return new Matchup(playerId, log.playerName(), season, week, status, message,
                 entry == null ? null : new Matchup.Team(entry.team(), entry.week(), entry.source()),
-                opponent, log, defense, warnings));
+                opponent, log, defense, warnings);
     }
 
     /** Empty when the team has no schedule in that season. */
