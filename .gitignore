@@ -34,3 +34,8 @@ get-pip.py
 
 # Local PostgreSQL password
 /database/postgres-password
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example

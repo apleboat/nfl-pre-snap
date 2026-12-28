@@ -11,7 +11,7 @@ docker compose up --build -d
 docker compose logs -f engine
 ```
 
-When Spring reports that it started, press Ctrl+C to leave the log viewer. Compose waits for PostgreSQL, then Spring connects using the local password file. For host-side Maven runs, start PostgreSQL first and run Maven from `engine/`. Spring uses localhost on the host and the service name `postgres` inside Compose. This setup uses the local administrator role. Use separate restricted application and migration roles before hosting it elsewhere.
+When Spring reports that it started, press Ctrl+C to leave the log viewer. Compose waits for PostgreSQL, then Spring connects using the local password file. For host-side Maven runs, start PostgreSQL first and run Maven from `engine/`. Spring uses localhost on the host and the service name `postgres` inside Compose. This setup uses the local administrator role. To host it, use the [deployment accounts](deployment.md), where Flyway runs as `presnap_migrator` before the API starts.
 
 Flyway keeps a ledger in `public.flyway_schema_history`. It checks the recorded file checksums and runs pending SQL files in order. A connection or migration failure stops startup. Keep deployed files unchanged. Add a new version such as `V5__add_stat.sql` for the next change.
 
@@ -79,7 +79,7 @@ curl 'http://localhost:8080/api/players/00-0036963/receiving?beforeWeek=10'
 database/test-migrations.sh
 ```
 
-The shell test creates its own empty PostgreSQL 16 container, starts the packaged application twice, checks constraints and joins, and stops only that disposable container. With the pipeline environment installed, it also tests loader updates and duplicate preservation. Ordinary MVC tests use the CSV without a database.
+The shell test creates its own empty PostgreSQL 16 container, starts the packaged application twice, checks constraints and joins, and stops only that disposable container. With the pipeline environment installed, it also tests loader updates and duplicate preservation as `presnap_importer`. It checks what each [deployment account](deployment.md) may and may not do. Ordinary MVC tests use the CSV without a database.
 
 ### Local adoption audit
 

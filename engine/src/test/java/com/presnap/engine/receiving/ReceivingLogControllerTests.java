@@ -107,6 +107,16 @@ class ReceivingLogControllerTests {
     }
 
     @Test
+    void actualResultIsAbsentUnlessRequestedAndNeedsAWeek() {
+        for (String query : new String[]{"", "?beforeWeek=10", "?beforeWeek=10&includeActual=false"}) {
+            assertThat(mvc.get().uri("/api/players/" + ST_BROWN + "/stats" + query))
+                    .hasStatusOk().bodyJson().doesNotHavePath("$.actual");
+        }
+        assertThat(mvc.get().uri("/api/players/{id}/stats?includeActual=true", ST_BROWN))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
     void unknownPlayerReturns404() {
         assertThat(mvc.get().uri("/api/players/{id}/receiving", "00-0000000"))
                 .hasStatus(HttpStatus.NOT_FOUND);

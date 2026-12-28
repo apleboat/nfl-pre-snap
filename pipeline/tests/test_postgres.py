@@ -14,8 +14,8 @@ pytestmark = pytest.mark.skipif("PRESNAP_TEST_PORT" not in os.environ,
 
 def test_refresh_updates_keyed_rows_and_preserves_keyless_duplicates(tmp_path):
     with psycopg.connect(host="127.0.0.1", port=os.environ["PRESNAP_TEST_PORT"],
-                         dbname="presnap", user="postgres",
-                         password=os.environ["SPRING_DATASOURCE_PASSWORD"]) as db:
+                         dbname="presnap", user=os.environ["PRESNAP_TEST_USER"],
+                         password=os.environ["PRESNAP_TEST_PASSWORD"]) as db:
         with db.cursor() as cur:
             for name, field, value in [
                 ("teams", "team_abbr", "DET"), ("trades", "gave", "DET")
@@ -40,8 +40,8 @@ def test_bootstrap_failure_resume_and_replay(tmp_path):
     from nfl_pre_snap.bootstrap import import_one
 
     with psycopg.connect(host="127.0.0.1", port=os.environ["PRESNAP_TEST_PORT"],
-                         dbname="presnap", user="postgres",
-                         password=os.environ["SPRING_DATASOURCE_PASSWORD"]) as db:
+                         dbname="presnap", user=os.environ["PRESNAP_TEST_USER"],
+                         password=os.environ["PRESNAP_TEST_PASSWORD"]) as db:
         path = tmp_path / "all.parquet"
         sources = [(path, lambda: pytest.fail("cached data expected"))]
         columns = db.execute("SELECT * FROM nfl.combine LIMIT 0").description

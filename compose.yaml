@@ -1,5 +1,13 @@
+# No extra Linux capabilities, no way to gain them, and no writes outside mounts and /tmp.
+x-restricted: &restricted
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs: [/tmp]
+
 services:
   engine:
+    <<: *restricted
     build: ./engine
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
@@ -13,47 +21,60 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/presnap
       SPRING_CONFIG_IMPORT: configtree:/database/
     volumes:
-      - ./database:/database:ro
+      - credentials:/database:ro
     ports:
       - "127.0.0.1:${PRESNAP_PORT:-8080}:8080"
 
   ingest:
+    <<: *restricted
     build: ./pipeline
+    # Downloads land in your checkout, so use your user ID. See doc/deployment.md, step 2, for Linux.
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    init: true
     depends_on:
       engine:
         condition: service_healthy
     environment:
       PRESNAP_DB_HOST: postgres
     volumes:
-      - ./database:/database:ro
+      - credentials:/database:ro
       - ./pipeline/data/catalog:/pipeline/data/catalog
 
-  # Generate a local password once, including on a fresh checkout.
+  # Runs once per start, then exits. Creates a local password if there is none, shares it with the
+  # services above and makes the download folder writable for ingest. Root is needed for ownership.
   db-init:
     image: postgres:16
-    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    user: "0:0"
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, SETGID, SETUID]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      LOCAL_UID: "${LOCAL_UID:-1000}"
+      LOCAL_GID: "${LOCAL_GID:-1000}"
     volumes:
       - ./database:/config
-    entrypoint: ["/bin/sh", "-ec"]
-    command:
-      - |
-        if [ ! -s /config/postgres-password ]; then
-          umask 077
-          openssl rand -hex 32 > /config/postgres-password
-        fi
+      - ./pipeline/data:/data
+      - credentials:/credentials
+    # The image declares this path as a volume. Without tmpfs every start leaves an empty one behind.
+    tmpfs: [/var/lib/postgresql/data]
+    entrypoint: ["/bin/sh", "/config/prepare.sh"]
+    command: []
 
   postgres:
     image: postgres:16
+    # Allow a clean shutdown during a large import.
+    stop_grace_period: 1m
     depends_on:
       db-init:
         condition: service_completed_successfully
     environment:
       POSTGRES_DB: presnap
-      POSTGRES_PASSWORD_FILE: /config/postgres-password
+      POSTGRES_PASSWORD_FILE: /credentials/postgres-password
     ports:
       - "127.0.0.1:${PRESNAP_DB_PORT:-5432}:5432"
     volumes:
-      - ./database:/config:ro
+      - credentials:/credentials:ro
       - postgres_data:/var/lib/postgresql/data
       - ./database/load-sample.sql:/docker-entrypoint-initdb.d/load-sample.sql:ro
       - ./engine/src/main/resources/sample:/sample:ro
@@ -65,3 +86,5 @@ services:
 
 volumes:
   postgres_data:
+  # A copy of database/postgres-password. Safe to recreate.
+  credentials:

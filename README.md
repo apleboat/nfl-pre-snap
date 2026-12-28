@@ -6,13 +6,53 @@ What could you have known about an NFL receiver before kickoff? PRESNAP lets you
 
 ## Start locally with Docker
 
+### What you need
+
+- [Docker](https://docs.docker.com/get-started/get-docker/) running, with Docker Compose. Docker Desktop includes both. On Windows, run the commands in WSL.
+- About 6.5 GB of disk space for the database, 500 MB for the downloaded files and 2 GB for the Docker images. Have 10 GB free to be safe.
+- At least 4 GB of memory available to Docker. The import uses a little over 2 GB at its peak.
+- An internet connection for the first run.
+
+On Linux, if `id -u` does not print 1000, read [the note on file ownership](doc/deployment.md#step-2-run-the-importer-without-root) first.
+
+### Start
+
 From the repository root run one command.
 
 ```sh
 docker compose up
 ```
 
-Open [the research page](http://localhost:8080/). PostgreSQL listens on localhost port 5432. The setup container exits after preparing the password. The first database startup loads the sample. After Spring runs Flyway, the [historical import](doc/bootstrap.md) automatically loads all 26 NFL tables. Watch for `Catalog ready` before querying the complete history. Completed imports are skipped on restart. Press Ctrl+C to stop the stack and keep the data.
+**The first run takes longer.** It builds the images, downloads the NFL data and loads about 6.9 million rows. Loading takes a couple of minutes on a recent laptop. Building and downloading depend on your connection. Later starts skip all of this. If the first run is interrupted, run the same command again and it continues from the first unfinished table.
+
+### Know when the import is finished
+
+The page opens before all the data is ready, so early results can be incomplete. Wait for this line:
+
+```text
+Catalog ready: 26 datasets in 109.2s
+```
+
+You can also check from another terminal. The import is finished when `ingest` shows `Exited (0)`. Any other exit number means it failed, and `docker compose logs ingest` shows why.
+
+```sh
+docker compose ps -a ingest
+```
+
+Then open [the research page](http://localhost:8080/). PostgreSQL listens on localhost port 5432. If a port is busy, set another one, for example `PRESNAP_PORT=8081 PRESNAP_DB_PORT=5433 docker compose up`.
+
+### Stop
+
+Press Ctrl+C, or run this from the repository root. Your database and downloads are kept.
+
+```sh
+docker compose down
+```
+
+> [!WARNING]
+> `docker compose down -v` **deletes the database**. The `-v` option removes the Docker volumes where the data lives, and there is no undo. You would have to load everything again. Use it only to start over on purpose.
+
+[How the import works](doc/bootstrap.md) covers progress checks and recovery. To host PRESNAP, use the [separate database accounts](doc/deployment.md).
 
 ## Try a Week 10 research question
 
@@ -44,6 +84,10 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | [Python pipeline](pipeline/README.md) | How Polars joins schedules, snaps and plays into a standalone HTML viewer |
 | [Next.js app](web/app) | How the public sample preview and development API playground work |
 | [Request walkthrough](doc/walkthrough.md) | Trace the example above and try the edge cases |
+| [Player signals](doc/signals.md) | See when a player's recent role changed, and the exact rules behind it |
+| [Replay](doc/replay.md) | Compare the pre-game research with what happened |
+| [Matchup walkthrough](doc/matchups.md) | Compare a player with the opposing defense, using earlier games only |
+| [Permissions and deployment](doc/deployment.md) | What each container can access, and the three database accounts for hosting |
 | [Architecture](doc/architecture.md) · [Product notes](doc/README.md) | Current implementation and longer-term research plans |
 
 The engine requires PostgreSQL at startup for [Flyway migrations](doc/flyway.md). Wait for the initial catalog import before requesting player data. The [stats and trends walkthrough](doc/walkthrough.md) explains how to query any season. The averages describe past games. Predictive projections are still a design goal.

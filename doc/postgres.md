@@ -10,7 +10,7 @@ From the repository root with Docker Desktop running, start both PostgreSQL and 
 docker compose up
 ```
 
-Use a second terminal for queries. For PostgreSQL alone, run `docker compose up -d --wait postgres`. The one-time setup service `db-init` creates `database/postgres-password` if missing and exits successfully. Keep this Git-ignored file private. On first startup PostgreSQL runs [load-sample.sql](../database/load-sample.sql) against the read-only CSV. A named volume stores the data between restarts. Changing the password file alone does not rotate the password in an existing volume.
+Use a second terminal for queries. For PostgreSQL alone, run `docker compose up -d --wait postgres`. The one-time setup service `db-init` creates `database/postgres-password` if missing, shares it with the other containers [through a volume](deployment.md#step-1-share-the-password-without-sharing-the-folder) and exits successfully. Keep this Git-ignored file private. On first startup PostgreSQL runs [load-sample.sql](../database/load-sample.sql) against the read-only CSV. A named volume stores the data between restarts. Changing the password file alone does not rotate the password in an existing volume.
 
 ## 2. Connect
 
@@ -18,7 +18,7 @@ Use a second terminal for queries. For PostgreSQL alone, run `docker compose up 
 docker compose exec postgres psql -U postgres -d presnap
 ```
 
-For a desktop SQL client, use host `127.0.0.1`, port `5432`, database `presnap`, user `postgres` and the password in `database/postgres-password`. This is a local administrator account. Create a restricted role before connecting an application. To use a different port, prefix the startup command with `PRESNAP_DB_PORT=5433`.
+For a desktop SQL client, use host `127.0.0.1`, port `5432`, database `presnap`, user `postgres` and the password in `database/postgres-password`. This is a local administrator account. For hosting, use the [restricted accounts](deployment.md). To use a different port, prefix the startup command with `PRESNAP_DB_PORT=5433`.
 
 ## 3. Compare the result with the API
 
@@ -41,7 +41,7 @@ The following refresh replaces all rows in the sample table, including manual ed
 docker compose exec -T postgres psql -U postgres -d presnap -f /docker-entrypoint-initdb.d/load-sample.sql
 ```
 
-Stop with `docker compose stop postgres`. Restart with the startup command above. Avoid removing the volume if you want to keep your data.
+Stop with `docker compose stop postgres`. Restart with the startup command above. `docker compose down` also keeps your data, but `docker compose down -v` deletes it.
 
 ## Historical NFL catalog
 

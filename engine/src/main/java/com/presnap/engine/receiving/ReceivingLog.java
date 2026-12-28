@@ -20,6 +20,7 @@ public record ReceivingLog(
         SeasonTotals totals,
         List<Game> games,
         Trends trends,
+        List<Signal> signals,
         List<String> warnings) {
 
     /** Season totals, added up from the games below. */

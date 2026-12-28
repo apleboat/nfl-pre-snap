@@ -1,3 +1,4 @@
+import LaunchScreen from "./launch-screen";
 import PresnapLogo from "./presnap-logo";
 import PregamePreview from "./pregame-preview";
 import { Sky, Stadium } from "./stadium";
@@ -10,7 +11,7 @@ export const metadata = {
 
 export default function ComingSoon() {
   return (
-    <main id="top" className={styles.launch}>
+    <LaunchScreen>
       <Sky />
       <PresnapLogo />
       <p className="eyebrow">Coming soon</p>
@@ -23,6 +24,6 @@ export default function ComingSoon() {
         <Stadium />
         <PregamePreview />
       </div>
-    </main>
+    </LaunchScreen>
   );
 }

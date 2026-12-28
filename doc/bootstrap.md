@@ -4,7 +4,7 @@ Compose builds the historical database on first use. Each table and its completi
 
 ## 1. Start the services
 
-From the repository root with Docker running and several GB of free space, run:
+From the repository root with Docker running and [enough free disk space](../README.md#what-you-need), run:
 
 ```sh
 docker compose up
@@ -12,9 +12,9 @@ docker compose up
 
 On an older checkout with previously built images, use `docker compose up --build` once to pick up changes. For background operation use `docker compose up -d`, then `docker compose wait ingest` to wait for the importer to exit. The API may be available before the catalog is ready. Wait for completion to avoid incomplete player results.
 
-1. The password setup runs and PostgreSQL starts. The sample is seeded on first database initialization.
+1. The `db-init` setup prepares the password and the download folder, then PostgreSQL starts. The sample is seeded on first database initialization.
 2. Spring Boot runs Flyway, including V5 which creates `public.catalog_imports`. Compose checks the engine's Actuator health endpoint before starting Python.
-3. The one-shot `ingest` container uses the locked Python environment and the same [dataset list](../pipeline/src/nfl_pre_snap/catalog.py) as the manual loader. Teams precede schedules, schedules precede officials and games, and plays precede charting. No position, season or team filter is applied.
+3. The one-shot `ingest` container uses the locked Python environment and the same [dataset list](../pipeline/src/nfl_pre_snap/catalog.py) as the manual loader. Teams precede schedules, schedules precede officials and games, and plays precede charting. No position, season or team filter is applied. It runs [without root](deployment.md#step-2-run-the-importer-without-root) and can write only to the download folder and temporary memory.
 4. Python skips completed datasets before inspecting any files. For each remaining dataset it reuses `pipeline/data/catalog/` on the host, downloading missing files with up to four workers. Each missing file gets three attempts with one- and two-second delays. The downloader verifies the saved data before replacing the cache entry.
 5. The loader checks source columns against Flyway and inserts rows into an empty table. A database lock serializes imports with the manual refresh. A table becomes visible together with its row count and timestamp. Other tables may still be loading.
 
@@ -44,11 +44,14 @@ A database populated before V5 may contain rows without completion records. The 
 
 ## 4. Stop safely
 
-Press Ctrl+C or use `docker compose stop`. The PostgreSQL named volume and host snapshot directory persist. Do not remove volumes when stopping the project.
+Press Ctrl+C or run `docker compose down`. The first stops the containers and the second also removes them. Both keep the database, which lives in the `postgres_data` volume, and the downloads in `pipeline/data/catalog/`. PostgreSQL gets up to a minute to finish writing.
+
+> [!WARNING]
+> Do not add `-v`. `docker compose down -v` deletes the database volume permanently. `docker volume rm` and `docker volume prune --all` can delete it too.
 
 ## 5. Fresh database test on December 26, 2026
 
-An isolated Compose project created a new PostgreSQL 16 volume. Spring migrated it before the importer ran. The import reused 357 local snapshots and took 108.8 seconds. Elapsed time from the Compose build/start command through importer exit was 119 seconds with cached image layers. Internet download time for an empty cache is additional. A separate empty-cache test fetched the teams file inside the image.
+An isolated Compose project created a new PostgreSQL 16 volume. Spring migrated it before the importer ran. The import reused 357 local snapshots and took 108.8 seconds. Elapsed time from the Compose build/start command through importer exit was 119 seconds with cached image layers. Internet download time for an empty cache is additional. A later test on Linux started with no password, database or downloads. It downloaded and loaded all 26 tables in 148 seconds on a fast connection, with the images already built. The importer peaked at 2.2 GB of memory.
 
 All table counts and order-independent row fingerprints from `database/verify.sql` matched. The fresh database and original both skipped 26 tables on subsequent startup. The original was marked `verified-existing` only after the comparison. These counts are a point-in-time check, not minimums for future seasons.
 

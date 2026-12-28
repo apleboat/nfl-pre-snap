@@ -45,6 +45,9 @@ flowchart TD
         CSV[("receiving_2025_sample.csv<br/>bundled resource")]
         RC --> RS --> RR --> NFL
         PC --> PS --> RR
+        MC["MatchupController<br/>GET /api/players/{id}/matchup<br/>GET /api/teams/{team}/defense"]
+        MC --> MS[MatchupService] --> MR[MatchupRepository] --> NFL
+        MS --> RS
     end
 
     Boot[Spring Boot startup] --> Flyway --> NFL
@@ -52,7 +55,7 @@ flowchart TD
     Bootstrap --> Catalog
     Bootstrap --> Ledger[public.catalog_imports]
     CSV -->|sample COPY on first startup| DB[("PostgreSQL 16<br/>sample.weekly_receiving")]
-    C[curl or browser] -->|HTTP| P & A & RC & PC
+    C[curl or browser] -->|HTTP| P & A & RC & PC & MC
     C -->|opens /| UI
     UI -->|fetch JSON| PC & RC
     C -->|opens /dev or /playground| Web["web/ (Next.js), port 3000"]
@@ -85,6 +88,13 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Uses filtered games to calculate totals, averages and caveats |
 | `src/main/java/com/presnap/engine/player/PostgresPlayerRepository.java` | Queries the player directory and joins earlier box scores with appearances |
 | `src/main/java/com/presnap/engine/receiving/Trends.java` | Calculates season, last-three and last-five windows |
+| `src/main/java/com/presnap/engine/receiving/Signal.java` | Flags notable changes in the last three games with fixed rules. See [player signals](signals.md) |
+| `src/main/java/com/presnap/engine/matchup/MatchupController.java` | `GET /api/players/{playerId}/matchup?season=2025&week=10` and `GET /api/teams/{team}/defense?season=2025&beforeWeek=10`. See the [matchup walkthrough](matchups.md) |
+| `src/main/java/com/presnap/engine/matchup/MatchupService.java` | Combines the opponent, its defense and the player's stats; handles byes and warnings |
+| `src/main/java/com/presnap/engine/matchup/MatchupRepository.java` | Finds the player's team, the scheduled opponent and the defense's earlier games |
+| `src/main/java/com/presnap/engine/matchup/ReplayService.java`, `ReplayRepository.java` | Look up the selected week's result when `includeActual=true`. Pregame code never calls them. See [replay](replay.md) |
+| `src/main/java/com/presnap/engine/matchup/Replay.java`, `ActualResult.java` | Put the finished pregame response and the actual result side by side in the JSON |
+| `src/main/java/com/presnap/engine/matchup/TeamCodes.java` | Maps old and alternate team codes to the current one |
 | `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players (empty list if none, every player if no name) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
@@ -97,6 +107,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/resources/application.properties` | Settings (only the app name so far) |
 | `src/test/java/com/presnap/engine/EngineApplicationTests.java` | Checks that the app starts |
 | `src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java` | Calls the receiving endpoint through MockMvc: cutoffs, averages, caveats, 404s and invalid inputs |
+| `src/test/java/com/presnap/engine/receiving/SignalTests.java`, `SignalIT.java` | Check signal rules, and that later games never change them on PostgreSQL |
 | `src/test/java/com/presnap/engine/ResearchPageTests.java` | Checks the research page is served |
 | `src/test/java/com/presnap/engine/player/PlayerSearchControllerTests.java` | Calls player search: partial name, case and punctuation, no match, no name |
 
@@ -124,6 +135,9 @@ Actuator provides `GET /actuator/health`.
 | Joins between datasets | `build_viewer`, Python |
 | Season totals, averages, records | JavaScript inside the HTML page |
 | Receiving log season totals | `ReceivingLogService`, Java |
+| Signal rules and minimum changes | `Signal`, Java |
+| Opponent lookup and defense averages | `MatchupService`, Java |
+| Actual result of the selected week | `ReplayService`, Java |
 
 ## Running it
 
@@ -140,7 +154,7 @@ Existing files are not downloaded again unless you pass `--force`.
 
 ### Local PostgreSQL
 
-The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service to create a missing local password before starting PostgreSQL. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Compose importer validates and commits each table independently. The manual Python refresh validates all sources and writes in one transaction. The Spring API queries the catalog through JDBC. The HTML viewer keeps its own regular-season snapshots.
+The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service before PostgreSQL. It creates a missing local password, copies it to the `credentials` volume and makes the download folder writable. The other containers read the password from that volume and never mount the `database/` folder. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Compose importer validates and commits each table independently. The manual Python refresh validates all sources and writes in one transaction. The Spring API queries the catalog through JDBC. The HTML viewer keeps its own regular-season snapshots.
 
 ### Engine with Docker
 
@@ -152,6 +166,8 @@ docker compose logs -f engine
 ```
 
 The Dockerfile builds the Spring Boot JAR with the Maven wrapper and runs the Java tests during packaging. The final image runs the JAR on Java 21 and includes the web page and sample CSV. Compose makes the engine available on port 8080 on your machine. After the engine health check succeeds, the [ingest service](bootstrap.md) loads unrecorded datasets, then exits.
+
+The engine and importer run without root, with a read-only filesystem. For hosting, [compose.deploy.yaml](../compose.deploy.yaml) adds separate accounts for migrations, imports and the read-only API. The [deployment walkthrough](deployment.md) explains both.
 
 Once Spring Boot starts, press Ctrl+C to exit the log viewer, then open [the research page](http://localhost:8080/) or check the API.
 
@@ -225,8 +241,10 @@ Python 3.13+, `uv`, `nflreadpy`, Polars, Parquet, and HTML with inline CSS and v
 | Java engine in its own `engine/` folder | Separate language and build from the pipeline | One mixed project |
 | Maven | Common and easy to read | Gradle |
 | PostgreSQL starts alongside the engine by default | Migrations finish before serving requests | Separate manual schema setup |
+| One administrator account locally, three accounts through a second Compose file | Local setup stays one command; a hosted API can only read | Separate accounts everywhere (more setup for each contributor) |
 | PostgreSQL queries with bound parameters | One pregame window across participation and recorded statistics | Reading pipeline Parquet files (needs a Parquet library and a shared path) |
 | Research page as one static HTML file in Spring Boot | Nothing extra to install or run; same server and port as the API | A separate React app (more setup; worth it once the UI grows) |
+| Actual results in a wrapper around the pregame response | Pregame classes have no field for a result, so it cannot leak into them | A result field on the pregame records |
 | Controller, service, repository layers | SQL, football calculations and HTTP handling are isolated | Everything in the controller |
 
 ## Glossary
