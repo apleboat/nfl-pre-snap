@@ -462,3 +462,28 @@ tbody tr:hover td {
     margin: 10px 0 6px;
   }
 }
+
+#weekly {
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+#weekly summary {
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+#weeklyList details {
+  border-top: 1px solid var(--line);
+}
+#weeklyList li, #signals li {
+  line-height: 1.55;
+  margin-bottom: 6px;
+}
+#signals .context::before {
+  content: '·';
+  color: var(--secondary);
+}
+#pairsOnly[aria-pressed='true'] {
+  background: var(--accent);
+}

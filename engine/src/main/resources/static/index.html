@@ -45,6 +45,19 @@
         <div id="results" aria-label="Players">Loading players…</div>
       </aside>
       <section id="detail" aria-live="polite">
+        <details id="weekly">
+          <summary>Weekly signals</summary>
+          <div class="row">
+            <small>Uses the season, game window, team and position filters.</small>
+            <button id="pairsOnly" aria-pressed="false">Connections only</button>
+          </div>
+          <p id="weekStatus"></p>
+          <div id="weeklyList"></div>
+          <div class="row">
+            <button id="previousPage" disabled>Previous</button>
+            <button id="nextPage" disabled>Next</button>
+          </div>
+        </details>
         <p id="status">Loading season…</p>
         <div id="report" hidden>
           <div class="row">

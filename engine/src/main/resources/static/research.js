@@ -76,6 +76,7 @@ async function seasonChanged() {
     }
     for (const id of ['q', 'team', 'position']) $(id).disabled = false;
     filter(previous);
+    loadWeekly();
   } catch (error) {
     if (signal.aborted) return;
     $('results').textContent = 'Roster unavailable';
@@ -152,7 +153,7 @@ async function choose(player, preserve = false) {
     report = await get('/api/players/' + encodeURIComponent(player.playerId) + '/stats?' + params, signal);
     if (!report.games.length && !report.actual) {
       return status(
-        player.playerName + ' · No appearances in this game window. Try another week or season.',
+        player.playerName + ' · No appearances in this game window. ' + report.signalStatus,
       );
     }
     const last = report.games.at(-1);
@@ -176,20 +177,125 @@ async function choose(player, preserve = false) {
   }
 }
 
-// Signals always compare the last 3 games with earlier ones, whatever window the chart shows.
-function renderSignals() {
-  $('signalsNote').textContent = report.signals.length
-    ? 'Last 3 games in this window compared with earlier games this season.'
-    : 'No notable changes to show. Signals cover QB, RB, FB, WR and TE and need at least 6 games.';
-  $('signals').replaceChildren(
-    ...report.signals.map((signal) => {
-      const item = document.createElement('li');
-      item.className = signal.direction;
-      item.textContent = signal.explanation;
-      return item;
-    }),
-  );
+const weeks = (values) => values.join(', ');
+const tradeWarning = 'Team changed during this window. Shared comparisons use current-team games only.';
+
+function timing(change) {
+  const warning = change.sensitiveWeeks.length
+    ? ' Removing any one of these weeks drops the change below the threshold in this direction — ' +
+      weeks(change.sensitiveWeeks) + '.'
+    : '';
+  return ' First observed in Week ' + change.firstObservedWeek + '.' + warning;
 }
+
+function describe(change) {
+  const values = change.recentValues.map((v) =>
+    change.metric.endsWith('Share') ? +(100 * v).toFixed(1) + '%' : v,
+  );
+  return change.explanation + ' Earlier weeks ' + weeks(change.earlierWeeks) +
+    '. Recent values ' + weeks(values) + '.' + timing(change);
+}
+
+function period(p) {
+  return 'Weeks ' + weeks(p.weeks) + ' (' + weeks(p.targets) + ' targets by game, ' +
+    p.completions + ' completions, ' + p.yards + ' yards)';
+}
+
+function signalItems(data, onlyPairs = false) {
+  const items = [];
+  function add(text, direction = 'context') {
+    const item = document.createElement('li');
+    item.className = direction;
+    item.textContent = text;
+    items.push(item);
+  }
+  if (!onlyPairs) {
+    if (data.changedTeams) add(tradeWarning);
+    const groups = new Map();
+    for (const change of data.signals) {
+      const key = change.metric === 'targetShare' ? 'targets' : change.metric;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(change);
+    }
+    for (const group of groups.values()) {
+      const direction = group.every((s) => s.direction === group[0].direction) ? group[0].direction : 'context';
+      add(group.map(describe).join(' '), direction);
+    }
+    for (const t of data.teammates)
+      add('During the same weeks, ' + t.player.playerName + ' — ' + describe(t.change));
+    for (const a of data.absences)
+      add(a.player.playerName + ' played 20+ offensive snaps in Weeks ' + weeks(a.earlierWeeks) +
+        ' and didn’t play in Weeks ' + weeks(a.recentWeeks) + '.');
+    if (data.missingMetrics.length) add('Insufficient data for ' + data.missingMetrics.map(label).join(', ') + '.');
+  }
+  for (const c of data.connections) {
+    add(c.quarterback.playerName + ' → ' + c.receiver.playerName + ' · ' +
+      (c.change > 0 ? '+' : '') + Number(c.change.toFixed(1)) + ' targets per game. ' +
+      period(c.earlier) + ' → ' + period(c.recent) + '.' + timing(c) +
+      (c.changedTeams ? ' ' + tradeWarning : ''));
+  }
+  if (data.connectionStatus.includes('unavailable')) add(data.connectionStatus);
+  return items;
+}
+
+function renderSignals() {
+  $('signalsNote').textContent = report.signalStatus;
+  $('signals').replaceChildren(...signalItems(report));
+}
+
+let weeklyRequest;
+let currentPage = 0;
+async function loadWeekly(page = 0) {
+  weeklyRequest?.abort();
+  if (!$('weekly').open) return;
+  weeklyRequest = new AbortController();
+  const { signal } = weeklyRequest;
+  const week = $('beforeWeek').value;
+  $('weeklyList').replaceChildren();
+  $('previousPage').disabled = $('nextPage').disabled = true;
+  if (!week) {
+    $('weekStatus').textContent = 'Choose Before Week 9 or later in Game window.';
+    return;
+  }
+  const only = $('pairsOnly').getAttribute('aria-pressed') === 'true';
+  const params = new URLSearchParams({
+    season: $('season').value, week, team: $('team').value, position: $('position').value,
+    connectionsOnly: only, page, size: 10,
+  });
+  $('weekStatus').textContent = 'Checking Week ' + week + '…';
+  try {
+    const data = await get('/api/signals?' + params, signal);
+    if (signal.aborted) return;
+    currentPage = page;
+    $('weekStatus').textContent = data.total
+      ? data.total + ' players · Page ' + (page + 1) + ' of ' + Math.ceil(data.total / data.size) + (data.status.includes('unavailable') ? ' · Connection data unavailable.' : '')
+      : data.status;
+    for (const entry of data.items) {
+      const block = document.createElement('details');
+      const heading = document.createElement('summary');
+      heading.textContent = [entry.playerName, entry.team, entry.position,
+        entry.strength.toFixed(2) + '× minimum'].filter(Boolean).join(' · ');
+      const list = document.createElement('ul');
+      list.append(...signalItems(entry, only));
+      block.append(heading, list);
+      $('weeklyList').append(block);
+    }
+    $('previousPage').disabled = page === 0;
+    $('nextPage').disabled = (page + 1) * data.size >= data.total;
+  } catch (error) {
+    if (!signal.aborted) $('weekStatus').textContent = error.message;
+  }
+}
+$('weekly').ontoggle = () => loadWeekly();
+$('pairsOnly').onclick = (event) => {
+  const button = event.currentTarget;
+  button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') !== 'true');
+  loadWeekly();
+};
+$('previousPage').onclick = () => loadWeekly(currentPage - 1);
+$('nextPage').onclick = () => loadWeekly(currentPage + 1);
+for (const id of ['team', 'position', 'beforeWeek'])
+  $(id).addEventListener('change', () => loadWeekly());
 
 const replaying = () => $('replay').getAttribute('aria-pressed') === 'true' && !!$('beforeWeek').value;
 

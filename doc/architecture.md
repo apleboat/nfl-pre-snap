@@ -1,6 +1,6 @@
 # Current Architecture
 
-As of December 26, 2026.
+As of December 28, 2026.
 
 PRESNAP has three parts:
 
@@ -48,6 +48,9 @@ flowchart TD
         MC["MatchupController<br/>GET /api/players/{id}/matchup<br/>GET /api/teams/{team}/defense"]
         MC --> MS[MatchupService] --> MR[MatchupRepository] --> NFL
         MS --> RS
+        WC["WeeklySignalController<br/>GET /api/signals"]
+        WC & RS --> SR[SignalRepository] --> NFL
+        WC & RS --> SB[SignalBoard] --> S[Signal]
     end
 
     Boot[Spring Boot startup] --> Flyway --> NFL
@@ -55,9 +58,9 @@ flowchart TD
     Bootstrap --> Catalog
     Bootstrap --> Ledger[public.catalog_imports]
     CSV -->|sample COPY on first startup| DB[("PostgreSQL 16<br/>sample.weekly_receiving")]
-    C[curl or browser] -->|HTTP| P & A & RC & PC & MC
+    C[curl or browser] -->|HTTP| P & A & RC & PC & MC & WC
     C -->|opens /| UI
-    UI -->|fetch JSON| PC & RC
+    UI -->|fetch JSON| PC & RC & WC
     C -->|opens /dev or /playground| Web["web/ (Next.js), port 3000"]
     Web -->|browser fetch| PC & RC
 ```
@@ -89,6 +92,9 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/player/PostgresPlayerRepository.java` | Queries the player directory and joins earlier box scores with appearances |
 | `src/main/java/com/presnap/engine/receiving/Trends.java` | Calculates season, last-three and last-five windows |
 | `src/main/java/com/presnap/engine/receiving/Signal.java` | Flags notable changes in the last three games with fixed rules. See [player signals](signals.md) |
+| `src/main/java/com/presnap/engine/receiving/SignalRepository.java` | Reads regular-season appearances, explicit zero snaps and recorded passing pairs before the cutoff in two bulk queries |
+| `src/main/java/com/presnap/engine/receiving/SignalBoard.java` | Matches shared games, checks teammate and quarterback context and produces the same pregame summary for stats and matchups |
+| `src/main/java/com/presnap/engine/receiving/WeeklySignalController.java` | Filters, ranks and pages GET /api/signals, expanding teammate detail for the requested page |
 | `src/main/java/com/presnap/engine/matchup/MatchupController.java` | `GET /api/players/{playerId}/matchup?season=2025&week=10` and `GET /api/teams/{team}/defense?season=2025&beforeWeek=10`. See the [matchup walkthrough](matchups.md) |
 | `src/main/java/com/presnap/engine/matchup/MatchupService.java` | Combines the opponent, its defense and the player's stats; handles byes and warnings |
 | `src/main/java/com/presnap/engine/matchup/MatchupRepository.java` | Finds the player's team, the scheduled opponent and the defense's earlier games |
@@ -135,7 +141,7 @@ Actuator provides `GET /actuator/health`.
 | Joins between datasets | `build_viewer`, Python |
 | Season totals, averages, records | JavaScript inside the HTML page |
 | Receiving log season totals | `ReceivingLogService`, Java |
-| Signal rules and minimum changes | `Signal`, Java |
+| Role rules, connection thresholds and teammate comparisons | `Signal` and `SignalBoard`, Java |
 | Opponent lookup and defense averages | `MatchupService`, Java |
 | Actual result of the selected week | `ReplayService`, Java |
 

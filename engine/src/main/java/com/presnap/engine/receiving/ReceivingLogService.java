@@ -2,6 +2,7 @@ package com.presnap.engine.receiving;
 
 import java.util.ArrayList;
 import java.util.Optional;
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
@@ -12,7 +13,10 @@ import com.presnap.engine.player.PlayerRepository;
 public class ReceivingLogService {
     private final PlayerRepository repository;
 
-    public ReceivingLogService(PlayerRepository repository) {
+    private final Optional<SignalRepository> signalRepository;
+
+    public ReceivingLogService(PlayerRepository repository, Optional<SignalRepository> signalRepository) {
+        this.signalRepository = signalRepository;
         this.repository = repository;
     }
 
@@ -49,6 +53,21 @@ public class ReceivingLogService {
                 receiving.yardsPerGame(), Trends.average(healthyYards, healthyGames));
         return Optional.of(new ReceivingLog(playerId, name, position, season, beforeWeek, games.size(),
                 IntStream.rangeClosed(cutoff, 18).boxed().toList(), caveats, totals, games,
-                trends, Signal.from(position, games), trends.season().warnings()));
+                trends, signals(playerId, position, season, cutoff, games), trends.season().warnings()));
+    }
+
+    private SignalBoard.Summary signals(String id, String position, int season, int cutoff,
+                                        List<ReceivingLog.Game> games) {
+        if (cutoff >= 9 && games.size() >= 6 && Signal.supported(position) && signalRepository.isPresent()) {
+            var source = signalRepository.get();
+            String team = games.getLast().team();
+            var board = new SignalBoard(source.rows(season, cutoff),
+                    team == null ? List.of() : source.passes(season, cutoff, team),
+                    cutoff, team == null ? "" : team);
+            if (board.ids().contains(id)) return board.summary(id, SignalBoard.View.INDIVIDUAL, true);
+        }
+        var result = Signal.evaluate(position, Signal.usage(games), cutoff);
+        return new SignalBoard.Summary(result.signals(), result.status(), result.missingMetrics(), false,
+                List.of(), List.of(), "No eligible shared sample.", List.of());
     }
 }

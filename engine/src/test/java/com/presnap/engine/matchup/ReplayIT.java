@@ -86,7 +86,8 @@ class ReplayIT {
         playerGame("replay", 8, 9);
         String stats = body(STATS + 8);
         String matchup = body(MATCHUP + 8);
-        assertThat(stats).contains("\"signals\":[{");
+        assertThat(stats).contains("Signals start at Week 9.");
+        assertThat(body(STATS + 9)).contains("\"signals\":[{");
         String replay = body(MATCHUP + 8 + REPLAY);
         db.update("UPDATE nfl.player_week SET targets=77, receiving_yards=7777, target_share=1 WHERE player_id='replay' AND week=8");
         db.update("UPDATE nfl.schedules SET home_score=777, away_score=0 WHERE game_id='r8'");

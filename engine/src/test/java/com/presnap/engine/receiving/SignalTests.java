@@ -36,7 +36,7 @@ class SignalTests {
         assertThat(Signal.from("WR", targets(5, 6, 7, 6, 9, 10, 11))).containsExactly(
                 new Signal("targets", "up", 10.0, 6.0, 4.0, 3, List.of(5, 6, 7), List.of(1, 2, 3, 4),
                         "Targets are up: 10.0 per game in the last 3 games (Weeks 5, 6, 7), "
-                                + "compared with 6.0 per game in the 4 earlier games this season."));
+                                + "compared with 6.0 per game in the 4 earlier games this season.", List.of(9.0, 10.0, 11.0), 5, List.of(), 4.0 / 3));
     }
 
     @Test
@@ -86,5 +86,17 @@ class SignalTests {
         assertThat(Signal.from("WR", games)).isEmpty();
         assertThat(Signal.from("CB", games)).isEmpty();
         assertThat(Signal.from(null, games)).isEmpty();
+    }
+
+    @Test
+    void isolatesOneUnusualGameAndHonorsTheWeekBoundary() {
+        var rows = Signal.usage(targets(4, 4, 4, 4, 13, 4));
+        assertThat(Signal.evaluate("WR", rows, 8).signals()).isEmpty();
+        var signal = Signal.evaluate("WR", rows, 9).signals().getFirst();
+        assertThat(signal.recentValues()).containsExactly(4.0, 13.0, 4.0);
+        assertThat(signal.firstObservedWeek()).isEqualTo(5);
+        assertThat(signal.sensitiveWeeks()).containsExactly(5);
+        assertThat(Signal.evaluate("CB", rows, 9).status()).contains("Unsupported");
+        assertThat(Signal.evaluate("WR", rows.subList(1, 6), 9).status()).contains("Not enough");
     }
 }

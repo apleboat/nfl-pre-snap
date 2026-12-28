@@ -20,7 +20,7 @@ public record ReceivingLog(
         SeasonTotals totals,
         List<Game> games,
         Trends trends,
-        List<Signal> signals,
+        @com.fasterxml.jackson.annotation.JsonUnwrapped SignalBoard.Summary signalDetails,
         List<String> warnings) {
 
     /** Season totals, added up from the games below. */
