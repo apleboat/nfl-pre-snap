@@ -338,7 +338,7 @@ export function Footer() {
       </div>
       <div className="page-width">
         <span>Not affiliated with the NFL.</span>
-        <span>Built by <a href="https://github.com/ryukk15" target="_blank" rel="noreferrer">RJ</a></span>
+        <span>© 2026 PRESNAP. All rights reserved.</span>
       </div>
     </footer>
   );

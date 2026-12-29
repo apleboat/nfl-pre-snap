@@ -88,12 +88,13 @@
 .error { margin-bottom: 16px; color: #ffb09a; font-size: 15px; line-height: 21px; }
 .facts { display: flex; flex-direction: column; border-left: 1px solid var(--line); background: #0a100b; }
 .facts > div {
-  display: grid; grid-template-columns: 1fr auto; flex: 1; align-content: center; align-items: baseline; padding: 14px 24px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px;
+  flex: 1; align-content: center; align-items: baseline; padding: 14px 24px;
 }
 .facts > div + div { border-top: 1px solid var(--line); }
 .facts dt { color: #d3dcd2; font-size: 15px; }
-.facts dd { grid-column: 1 / -1; color: var(--faint); font-size: 14px; line-height: 20px; }
-.facts dt + dd { grid-column: 2; color: var(--ink); font: 500 20px/26px var(--mono); }
+.facts dd { grid-column: 1; overflow-wrap: anywhere; text-wrap: pretty; color: var(--faint); font-size: 14px; line-height: 20px; }
+.facts dt + dd { grid-area: 1 / 2; color: var(--ink); font: 500 20px/26px var(--mono); }
 .facts > div:first-child dt + dd { color: var(--green); }
 
 /* Matchup */

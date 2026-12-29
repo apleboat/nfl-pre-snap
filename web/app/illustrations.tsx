@@ -57,10 +57,13 @@ export function Floodlight({
   x,
   y,
   scale = 1,
-  bulbs = "#aadc93",
-  glow = "#73ab65",
-  pole = "#152819",
+  bulbs = "#a2dc8a",
+  glow = bulbs,
+  pole = "#1e3721",
 }: Placement & { bulbs?: string; glow?: string; pole?: string }) {
+  const row = (top: number) =>
+    Array.from({ length: 7 }, (_, i) => `M${46 + i * 9} ${top}h7v7h-7Z`).join("");
+
   return (
     <svg
       x={x}
@@ -69,20 +72,9 @@ export function Floodlight({
       height={244 * scale}
       viewBox="0 0 152 244"
     >
-      <path fill={pole} d="M74 64h6v180h-6Z" />
-      <path fill="#203820" d="M71 64h2v180h-2Z" />
-      <path
-        fill="#152f1b"
-        d="M2 48h3v3h-3ZM10 48h3v3h-3ZM10 72h3v3h-3ZM10 88h3v3h-3ZM18 48h3v3h-3ZM18 56h3v3h-3ZM18 104h3v3h-3ZM26 16h3v3h-3ZM26 112h3v3h-3ZM34 8h3v3h-3ZM34 16h3v3h-3ZM34 24h3v3h-3ZM34 32h3v3h-3ZM34 88h3v3h-3ZM34 112h3v3h-3ZM34 120h3v3h-3ZM42 48h3v3h-3ZM42 56h3v3h-3ZM42 64h3v3h-3ZM42 88h3v3h-3ZM42 104h3v3h-3ZM50 8h3v3h-3ZM50 16h3v3h-3ZM50 32h3v3h-3ZM50 56h3v3h-3ZM50 80h3v3h-3ZM58 16h3v3h-3ZM58 24h3v3h-3ZM58 80h3v3h-3ZM58 104h3v3h-3ZM58 112h3v3h-3ZM58 120h3v3h-3ZM66 24h3v3h-3ZM66 32h3v3h-3ZM66 40h3v3h-3ZM66 48h3v3h-3ZM66 80h3v3h-3ZM74 88h3v3h-3ZM82 24h3v3h-3ZM82 40h3v3h-3ZM82 48h3v3h-3ZM82 56h3v3h-3ZM82 72h3v3h-3ZM82 80h3v3h-3ZM82 112h3v3h-3ZM82 120h3v3h-3ZM90 8h3v3h-3ZM90 16h3v3h-3ZM90 40h3v3h-3ZM90 48h3v3h-3ZM98 24h3v3h-3ZM98 32h3v3h-3ZM98 48h3v3h-3ZM98 64h3v3h-3ZM98 96h3v3h-3ZM98 104h3v3h-3ZM98 112h3v3h-3ZM106 24h3v3h-3ZM106 40h3v3h-3ZM106 56h3v3h-3ZM106 104h3v3h-3ZM106 112h3v3h-3ZM106 120h3v3h-3ZM114 32h3v3h-3ZM114 48h3v3h-3ZM114 56h3v3h-3ZM114 64h3v3h-3ZM114 80h3v3h-3ZM114 96h3v3h-3ZM114 120h3v3h-3ZM122 40h3v3h-3ZM122 96h3v3h-3ZM122 112h3v3h-3ZM122 120h3v3h-3ZM130 32h3v3h-3ZM130 48h3v3h-3ZM130 72h3v3h-3ZM130 80h3v3h-3ZM130 88h3v3h-3ZM130 96h3v3h-3ZM130 112h3v3h-3ZM138 32h3v3h-3ZM138 48h3v3h-3ZM138 56h3v3h-3ZM138 88h3v3h-3ZM138 96h3v3h-3ZM146 72h3v3h-3Z"
-      />
-      <path
-        fill={glow}
-        d="M44 64h7v6h-7ZM74 64h7v6h-7ZM74 74h7v6h-7ZM84 74h7v6h-7Z"
-      />
-      <path
-        fill={bulbs}
-        d="M54 64h7v6h-7ZM64 64h7v6h-7ZM84 64h7v6h-7ZM94 64h7v6h-7ZM104 64h7v6h-7ZM44 74h7v6h-7ZM54 74h7v6h-7ZM64 74h7v6h-7ZM94 74h7v6h-7ZM104 74h7v6h-7ZM44 84h7v6h-7ZM54 84h7v6h-7ZM64 84h7v6h-7ZM74 84h7v6h-7ZM84 84h7v6h-7ZM94 84h7v6h-7ZM104 84h7v6h-7Z"
-      />
+      <path fill={pole} d="M42 60h69v33h-32v151h-5v-151h-32Z" />
+      <path fill={glow} d={row(82)} />
+      <path fill={bulbs} d={row(64) + row(73)} />
     </svg>
   );
 }

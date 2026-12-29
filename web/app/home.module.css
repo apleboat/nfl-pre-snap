@@ -2,7 +2,7 @@
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 
 /* Section headings */
-.section { padding-top: 152px; }
+.section { padding-top: 120px; }
 .heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 48px; padding-bottom: 48px; }
 .heading h2 { flex-shrink: 0; font-size: clamp(40px, 4vw, 48px); font-weight: 600; line-height: 1.0834; letter-spacing: -0.035em; }
 .heading p { flex: 0 1 440px; color: var(--muted); font-size: 18px; line-height: 28px; letter-spacing: -0.01em; }
@@ -15,7 +15,7 @@
 .textLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--green); font-weight: 550; letter-spacing: -0.01em; }
 
 /* Hero. The art sits behind the card and shares its top edge. */
-.hero { position: relative; isolation: isolate; overflow: clip; padding-bottom: 96px; }
+.hero { position: relative; isolation: isolate; overflow: clip; padding-bottom: 64px; }
 .heroCopy { padding: 44px var(--gutter) 0; text-align: center; }
 .heroCopy h1 { margin-top: 24px; font: clamp(40px, 4.1667vw, 60px)/1 var(--display); text-transform: uppercase; }
 .heroCopy h1 span { color: var(--green); }
@@ -26,7 +26,7 @@
 .stage > :global(.stadium) { top: 124px; left: 0; }
 
 /* Nothing past the line. Week 1 and Week 18 line up with the page content. */
-.line { padding-top: 96px; }
+.line { padding-top: 48px; }
 .field {
   border-block: 1px solid var(--line);
   background: linear-gradient(to right, #174022 50%, #070b07 50%);
@@ -73,7 +73,6 @@
 .command :global(.copy-button) { flex-shrink: 0; min-width: 44px; }
 
 /* API reference */
-.reference { padding-top: 144px; }
 .reference :global(.secondary) { padding: 0 14px 0 16px; width: auto; }
 .reference :global(.secondary) svg { color: var(--green); }
 .group { display: grid; grid-template-columns: 280fr 880fr; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -109,7 +108,7 @@
 .facts dd { margin-top: 6px; color: var(--muted); line-height: 24px; }
 
 /* Questions */
-.questions { display: grid; grid-template-columns: 440fr 744fr; align-items: start; padding-bottom: 152px; }
+.questions { display: grid; grid-template-columns: 440fr 744fr; align-items: start; padding-bottom: 120px; }
 .questions > div { border-top: 1px solid var(--line); }
 .questions details { border-bottom: 1px solid var(--line); letter-spacing: -0.01em; }
 .questions summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; font-size: 18px; font-weight: 550; line-height: 26px; list-style: none; cursor: pointer; }
@@ -139,8 +138,7 @@
 .footer nav { display: flex; gap: 88px; }
 .footer h2 { color: var(--ink); font-weight: 550; padding-bottom: 3px; }
 .footer nav a { display: flex; align-items: center; min-height: 44px; }
-.footer > div:last-child { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); color: var(--faint); font-size: 14px; }
-.footer > div:last-child a { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; margin-left: -23px; color: var(--ink); text-decoration: underline; text-underline-position: from-font; }
+.footer > div:last-child { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); color: var(--faint); font-size: 14px; }
 
 /* Below 1200px the players no longer fit beside the card, so the card moves under them. */
 @media (max-width: 1199px) {
@@ -154,7 +152,7 @@
 @media (max-width: 760px) {
   .wide { display: none; }
   .narrow { display: inline; }
-  .section, .reference, .line { padding-top: 88px; }
+  .section, .line { padding-top: 64px; }
   .heading { flex-direction: column; align-items: flex-start; padding-bottom: 28px; }
   .heading h2 { font-size: 34px; line-height: 38px; }
   .heading p { flex-basis: auto; font-size: 17px; line-height: 25px; }
@@ -227,7 +225,7 @@
   .facts dt { font-size: 16px; }
   .facts dd { margin: 0; text-align: right; }
 
-  .questions { grid-template-columns: 1fr; gap: 20px; padding-bottom: 88px; }
+  .questions { grid-template-columns: 1fr; gap: 20px; padding-bottom: 64px; }
   .questions summary { min-height: 62px; font-size: 17px; }
 
   .final { min-height: 0; padding-bottom: calc(64vw + 36px); }
