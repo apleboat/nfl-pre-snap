@@ -47,41 +47,60 @@ Run copies the draft into the URL. That adds a browser history entry, so reload,
 
 The box is a **combobox**: a text field with a list attached. Focus stays in the text field while the arrow keys move a highlight through the list. `aria-activedescendant` tells screen readers which row is highlighted.
 
-## 4. Follow one request
+The list itself is [`menu.tsx`](../web/app/menu.tsx). Season, position and team use the same list through [`dropdown.tsx`](../web/app/dropdown.tsx), which replaces the browser's own select:
+
+- Arrow keys, Page Up, Page Down, Home and End move. Enter picks, Escape closes, and typing jumps to a match.
+- The menu opens above its field when there is no room below.
+- The list still scrolls natively. The browser's scrollbar is hidden, and the column of blocks next to it is drawn from the scroll position. Dragging the blocks sets that position.
+
+[`team-helmet.tsx`](../web/app/team-helmet.tsx) holds one 13 by 11 pixel drawing and colors it from `teams.ts`, so there are no 32 image files.
+
+## 4. Pick a week
+
+[`week-field.tsx`](../web/app/playground/week-field.tsx) draws the season as a strip of 18 weeks. Weeks before the green line count. Later weeks stay dark, because the answer can't use them.
+
+The weeks are **radio buttons** with the round dot hidden. A group of radio buttons already means "pick one", so the browser handles the arrow keys, the focus and the screen reader text. Signals disables Weeks 1 to 8 and says why, and the arrow keys skip them. Replay covers every week, so its strip is lit and has nothing to press.
+
+The line has a handle, and pointing at a week shows where the line would go, so the strip doesn't look like a picture. Dragging needs no extra state: while the mouse button is down, each week the pointer enters becomes the picked one.
+
+A week needs 44px to be easy to tap. Below 960px, 18 of them no longer fit, so the arrows come back and the strip only shows what counts.
+
+## 5. Follow one request
 
 1. The URL changes, so `playground.tsx` computes a new API path from it.
 2. `use-request.ts` sends that path with `request` from `playground-client.ts`.
 3. In the engine, the request goes from a controller to a service to a repository, which reads PostgreSQL. The answer comes back as JSON.
 4. The answer is saved together with the path that asked for it. The page draws it only while that path is still the current one.
 
-Step 4 stops a slow answer from replacing a newer one.
+The last step stops a slow answer from replacing a newer one.
 
-## 5. Read the results
+## 6. Read the results
 
-[`results.tsx`](../web/app/playground/results.tsx) has one component per feature.
+[`results.tsx`](../web/app/playground/results.tsx) has one component per feature. Each opens with a band in the team's color, with the player and the main numbers on it. The charts follow, then the code card.
 
 - **Matchup** draws rushing yards for running backs, passing yards for quarterbacks and receiving yards for receivers and tight ends. The defense side follows: yards allowed on the ground or through the air.
 - **Stats** takes its averages from `trends`. The last 3 and last 5 show `n/a` until the player has that many games.
 - **Signals** shows one player at a time, biggest change first. The signals response has averages for the earlier weeks but no weekly values, so the page also requests that player's stats to draw those bars.
-- **Replay** uses the homepage chart and colors.
+- **Replay** shares the homepage chart. Here the weeks he beat his average use his team's color, and the chart keeps its columns on phones.
 
 A null average draws no number. A real zero shows as `0`. "none" means the player has no game that week. The stats response doesn't say whether that was a bye or a missed game, so the page doesn't guess.
 
-`code-panel.tsx` shortens long lists in the JSON, because a season replay is over 800 KB. Copy still gives the full response.
+`code-panel.tsx` shows the request as curl, JavaScript or Python next to the response. Its docs link goes to the files in `doc/` on GitHub for Matchup, Signals and Replay, until the docs page covers them. It shortens long lists in the JSON, because a season replay is over 800 KB. Copy still gives the full response.
 
-## 6. Color a matchup
+## 7. Color a team
 
 [`teams.ts`](../web/app/teams.ts) lists 32 teams under the engine's team codes. Each has a jersey, gloves, a background (`side`) and a color for numbers and bars (`chart`). `kit` turns those into sprite colors and darkens the jersey for trim and shadow.
 
-Two teams can have jerseys that look alike, such as Kansas City and San Francisco. `jerseysClash` measures how different they look in **OKLab**, a color space where distance matches what the eye sees. Under 12, the defense wears white.
+Two teams can have jerseys that look alike, such as Kansas City and San Francisco. `jerseysClash` measures how different they look in **OKLab**, a color space where distance matches what the eye sees. Under a distance of 12, the defense wears white.
 
 CSS receives the colors as variables. An unknown team sets none, so the matchup falls back to green and purple.
 
-## 7. Change something
+## 8. Change something
 
 - A new feature: add its choices to `fields` and its path to `toPath` in `url-state.ts`, a tab in `playground.tsx`, and a component in `results.tsx`.
 - Positions in the signals filter: `positions` in `url-state.ts`.
-- Layout: `playground.module.css`. The charts use **container queries**, which react to the width of their own column instead of the whole window.
+- Layout: `playground.module.css`. Crowded bars use **container queries**, which react to the width of their own chart instead of the whole window.
+- The stadium behind the title: `Stadium` in `page.tsx`. Each piece is placed on its own, so wide screens get more field without larger art.
 
 Then check your work from `web/`:
 

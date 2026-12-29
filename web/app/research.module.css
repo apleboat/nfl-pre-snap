@@ -169,14 +169,22 @@
 .legend li[data-kind="average"] { gap: 10px; padding-left: 0; }
 .legend li[data-kind="average"]::before { width: 18px; height: 3px; }
 
-/* The replay inside a narrower column */
-.compact { padding-top: 12px; }
-.compact .replay { --size: 200px; gap: 5px; }
-.compact .replay li { padding-top: 266px; }
-.compact .replay li::before { top: 265px; right: -5px; }
-.compact .plot { height: 265px; }
-.compact .value { top: calc(237px - var(--top) * var(--size)); font-size: 12px; }
-.compact .legend ul { gap: 8px 20px; }
+/* The playground's replay keeps its columns at every width, so it lines up with the other charts there. */
+.compact { --size: 240px; --room: 28px; margin-top: 24px; }
+.compact .replay { --size: inherit; gap: 6px; }
+.compact .replay li { padding-top: calc(var(--size) + var(--room)); }
+.compact .replay li::before { content: none; }
+.compact .plot { height: calc(var(--size) + var(--room)); }
+.compact .bar { min-height: 2px; }
+.compact .value { top: auto; bottom: calc(var(--top) * var(--size) + 28px); font: 13px/16px var(--mono); }
+.compact .week { padding-top: 4px; font-size: 14px; line-height: 18px; }
+.compact .legend { padding-top: 24px; }
+.compact .legend li { gap: 8px; padding: 0; font-size: 14px; }
+.compact .legend li::before { width: 11px; height: 11px; }
+.compact .legend li[data-kind="average"]::before { width: 16px; height: 3px; }
+.compact :is(.bar, .legend li)[data-kind="beat"] { --fill: inherit; }
+.compact :is(.bar, .legend li)[data-kind="short"] { --fill: #8d9c8e; }
+.compact :is(.bar, .legend li)[data-kind="none"] { --fill: #4a5e4c; }
 
 @media (max-width: 900px) {
   .replay { gap: 4px; }
@@ -222,25 +230,24 @@
   .side .bars { gap: 4px; }
   .side .bars li { font-size: 12px; }
 
-  .replay { flex-direction: column; gap: 6px; }
-  .replay li { display: grid; grid-template-columns: 20px minmax(0, 250px) 1fr; align-items: center; gap: 10px; flex: none; height: 24px; padding: 0; }
-  .replay li::before { content: none; }
-  .week { padding: 0; text-align: left; font-size: 14px; }
-  .plot { position: relative; height: 24px; }
+  :not(.compact) > .replay { flex-direction: column; gap: 6px; }
+  :not(.compact) > .replay li { display: grid; grid-template-columns: 20px minmax(0, 250px) 1fr; align-items: center; gap: 10px; flex: none; height: 24px; padding: 0; }
+  :not(.compact) > .replay li::before { content: none; }
+  :not(.compact) > .replay .week { padding: 0; text-align: left; font-size: 14px; }
+  :not(.compact) > .replay .plot { position: relative; height: 24px; }
   /* The longest bar fills 92% of the row, which leaves room for the marker. */
-  .bar { top: 4px; width: calc(var(--yards) * 92%); height: 16px; }
-  .average { top: 1px; bottom: auto; left: calc(var(--average) * 92%); width: 3px; height: 22px; }
-  .value { position: static; text-align: left; font-size: 14px; font-weight: 400; }
-  .legend, .legend ul { flex-direction: column; align-items: flex-start; }
-  .legend li[data-kind="average"] { gap: 17px; padding-left: 8px; }
-  .legend li[data-kind="average"]::before { width: 3px; height: 14px; }
-}
+  :not(.compact) > .replay .bar { top: 4px; width: calc(var(--yards) * 92%); height: 16px; }
+  :not(.compact) > .replay .average { top: 1px; bottom: auto; left: calc(var(--average) * 92%); width: 3px; height: 22px; }
+  :not(.compact) > .replay .value { position: static; text-align: left; font-size: 14px; font-weight: 400; }
+  :not(.compact) > .legend, :not(.compact) > .legend ul { flex-direction: column; align-items: flex-start; }
+  :not(.compact) > .legend li[data-kind="average"] { gap: 17px; padding-left: 8px; }
+  :not(.compact) > .legend li[data-kind="average"]::before { width: 3px; height: 14px; }
 
-@media (max-width: 760px) {
-  .compact .replay { gap: 6px; }
-  .compact .replay li { padding-top: 0; }
-  .compact .plot { height: 24px; }
-  .compact .value { font-size: 14px; }
+  .compact { --size: 150px; --room: 36px; }
+  .compact .replay { gap: 3px; }
+  .compact .value { width: 100%; writing-mode: vertical-rl; rotate: 180deg; text-align: left; font-size: 12px; line-height: 14px; }
+  .compact .week { font-size: 11px; }
+  .compact .legend ul { gap: 8px 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

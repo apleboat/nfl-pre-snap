@@ -243,16 +243,17 @@ The [homepage walkthrough](homepage.md) covers how to run the page, follow a req
 
 - **Demo card:** `demo-card.tsx` sends one of three preset requests and stores each answer under its request path. Before a request it shows a saved engine response from `examples/`, labeled Example.
 - **Shared with the playground:** `site-nav.tsx`, `request-bar.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-chart.tsx`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
+- **On every page except Coming soon:** `site-footer.tsx`. Changelog, Terms of service, Privacy policy and Data credits are left out until those pages exist.
 - **Artwork:** `stadium.tsx` and `illustrations.tsx`. Below 1200px, the demo card sits under the players. Phone layouts start at 760px.
 - **API address:** `NEXT_PUBLIC_API_URL`. If you host the page on a new origin, add that origin to `ApiCorsConfiguration` in the engine. An HTTPS page needs an HTTPS API URL.
 
 ### Playground
 
-The [playground walkthrough](playground.md) follows a request from the URL to the chart. The code is in `web/app/playground/`.
+The [playground walkthrough](playground.md) follows a request from the URL to the chart. The code is in `web/app/playground/`. Its season, position, team and player fields share `menu.tsx`, with `dropdown.tsx` for the fixed lists and `team-helmet.tsx` for the team icons.
 
 - **State:** `url-state.ts` keeps the feature and its choices in the URL, so links, reload and Back work.
 - **Requests:** `use-request.ts` ties each answer to the request that asked for it, so a slow answer can't replace a newer one.
-- **Results:** `results.tsx` draws matchup, stats, signals and replay. `teams.ts` holds the team colors, which only the matchup uses.
+- **Results:** `results.tsx` draws matchup, stats, signals and replay. `teams.ts` holds the team colors for the result, its charts and the helmets.
 - **Not built yet:** Similar matchups and Teammate absence.
 
 ## Stack

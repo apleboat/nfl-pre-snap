@@ -6,6 +6,7 @@ export type Yards = "receiving" | "rushing" | "passing";
 export type Game = {
   gameId: string;
   week: number;
+  team: string;
   opponent: string;
   receivingYards: number | null;
   rushingYards: number | null;
@@ -102,4 +103,4 @@ export type ReplayWeek = {
   actual: { status: string; game: (Pick<Game, "receivingYards"> & Partial<Game>) | null };
 };
 
-export type SeasonReplay = { season: number; weeks: (ReplayWeek & { playerName: string; player: PlayerLog })[] };
+export type SeasonReplay = { season: number; weeks: (ReplayWeek & { playerName: string; team: { code: string } | null; player: PlayerLog })[] };

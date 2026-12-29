@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { ChevronDown, Loader, X } from "lucide-react";
+import styles from "../dropdown.module.css";
+import Menu from "../menu";
 import { request } from "../playground-client";
-import styles from "./playground.module.css";
 
 type Player = { playerId: string; name: string; position: string | null; team: string | null };
 type Search = { text: string; players: Player[] } | { text: string; error: string };
@@ -13,9 +14,12 @@ const PAUSE = 250;
 const MAX_SHOWN = 50;
 
 /** A text box with a list of matches. Arrow keys move through the list, Enter picks and Escape closes. */
-export default function PlayerPicker({ name, onPick }: { name: string; onPick: (player: Player) => void }) {
+export default function PlayerPicker({ playerId, name, onPick }: {
+  playerId: string;
+  name: string;
+  onPick: (player: Player) => void;
+}) {
   const id = useId();
-  const list = useRef<HTMLUListElement>(null);
   // null means the visitor isn't searching, so the box shows the chosen player.
   const [typed, setTyped] = useState<string | null>(null);
   const [active, setActive] = useState(0);
@@ -27,12 +31,13 @@ export default function PlayerPicker({ name, onPick }: { name: string; onPick: (
   const players = answer && "players" in answer ? answer.players.slice(0, MAX_SHOWN) : [];
   const total = answer && "players" in answer ? answer.players.length : 0;
   const open = typed !== null;
-  const hint = !ready ? "Type at least 2 letters of a name."
-    : !answer ? "Searching…"
-    : "error" in answer ? answer.error
-    : !total ? `No players match “${text}”. Check the spelling, or try just the last name.`
-    : total > MAX_SHOWN ? `First ${MAX_SHOWN} of ${total} players. Type more letters to narrow it down.`
-    : `${total} ${total === 1 ? "player" : "players"}`;
+  const searching = ready && !answer;
+  // Shown under the rows, or instead of them.
+  const message = !ready ? "Type at least 2 letters of a name."
+    : searching ? "Searching players"
+    : "error" in answer! ? answer.error
+    : !total ? `No players match “${text}”. Check the spelling.`
+    : total > MAX_SHOWN ? `First ${MAX_SHOWN} of ${total} players. Type more letters to narrow it down.` : null;
 
   useEffect(() => {
     if (text.length < MIN_LETTERS) return;
@@ -54,11 +59,6 @@ export default function PlayerPicker({ name, onPick }: { name: string; onPick: (
     setTyped(null);
   }
 
-  function move(index: number) {
-    setActive(index);
-    list.current?.children[index]?.scrollIntoView({ block: "nearest" });
-  }
-
   function onKeyDown(event: React.KeyboardEvent) {
     if (event.key === "Escape" && open) {
       event.preventDefault();
@@ -69,7 +69,7 @@ export default function PlayerPicker({ name, onPick }: { name: string; onPick: (
     } else if (players.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
-      move((active + step + players.length) % players.length);
+      setActive((active + step + players.length) % players.length);
     } else if (event.key === "Enter" && open) {
       event.preventDefault();
       if (players[active]) pick(players[active]);
@@ -77,9 +77,9 @@ export default function PlayerPicker({ name, onPick }: { name: string; onPick: (
   }
 
   return (
-    <div className={styles.field} data-grow>
+    <div className={styles.field}>
       <label htmlFor={id}>Player</label>
-      <div className={styles.picker}>
+      <div className={styles.box}>
         <input
           id={id}
           type="text"
@@ -87,10 +87,10 @@ export default function PlayerPicker({ name, onPick }: { name: string; onPick: (
           aria-expanded={open}
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
-          aria-describedby={open ? `${id}-hint` : undefined}
-          aria-activedescendant={open && players[active] ? `${id}-${active}` : undefined}
+          aria-activedescendant={open && players[active] ? `${id}-list-${active}` : undefined}
           autoComplete="off"
           spellCheck={false}
+          className={styles.control}
           value={typed ?? name}
           onFocus={(event) => event.target.select()}
           onChange={(event) => setTyped(event.target.value)}
@@ -98,26 +98,35 @@ export default function PlayerPicker({ name, onPick }: { name: string; onPick: (
           onBlur={() => setTyped(null)}
           onKeyDown={onKeyDown}
         />
-        <ChevronDown aria-hidden size={18} />
-        {/* Keeps focus in the box while the list is clicked or scrolled. */}
-        <div className={styles.options} hidden={!open} onMouseDown={(event) => event.preventDefault()}>
-          <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Players">
-            {players.map((player, index) => (
-              <li
-                key={player.playerId}
-                id={`${id}-${index}`}
-                role="option"
-                aria-selected={index === active}
-                onMouseMove={() => setActive(index)}
-                onClick={() => pick(player)}
-              >
-                <span>{player.name}</span>
-                <small>{[player.position, player.team].filter(Boolean).join(", ")}</small>
-              </li>
-            ))}
-          </ul>
-          <p id={`${id}-hint`} role="status">{hint}</p>
-        </div>
+        {open ? (
+          // Escape does this for the keyboard, so it isn't an extra tab stop.
+          <button
+            type="button" tabIndex={-1} aria-label="Clear search" className={styles.icon}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setTyped(typed ? "" : null)}
+          >
+            <X aria-hidden size={18} />
+          </button>
+        ) : (
+          <span className={styles.icon}><ChevronDown aria-hidden size={18} /></span>
+        )}
+        {open && (
+          <Menu
+            id={`${id}-list`}
+            label="Players"
+            options={players.map(({ playerId, name, position, team }) =>
+              ({ id: playerId, label: name, code: [position, team].filter(Boolean).join(" ") }))}
+            picked={playerId}
+            active={active}
+            onActive={setActive}
+            onPick={(index) => pick(players[index])}
+          >
+            {message && <p className={styles.message}>{searching && <Loader aria-hidden size={16} />}{message}</p>}
+          </Menu>
+        )}
+        <p role="status" className="sr-only">
+          {open && (message ?? `${total} ${total === 1 ? "player" : "players"}`)}
+        </p>
       </div>
     </div>
   );

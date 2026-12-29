@@ -129,15 +129,6 @@
 .finalCopy .actions :global(.secondary) { width: 156px; }
 .star { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 550; letter-spacing: -0.01em; }
 
-/* Footer */
-.footer { padding: 72px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; line-height: 22px; letter-spacing: -0.01em; }
-.footer > div:first-child { display: flex; justify-content: space-between; gap: 48px; padding-bottom: 44px; }
-.footer :global(.wordmark) { min-height: 44px; margin: -4px 0; }
-.footer p { max-width: 340px; margin-top: 18px; font-size: 16px; line-height: 25px; }
-.footer nav { display: flex; gap: 88px; }
-.footer h2 { color: var(--ink); font-weight: 550; padding-bottom: 3px; }
-.footer nav a { display: flex; align-items: center; min-height: 44px; }
-.footer > div:last-child { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); color: var(--faint); font-size: 14px; }
 
 /* Below 1200px the players no longer fit beside the card, so the card moves under them. */
 @media (max-width: 1199px) {
@@ -243,7 +234,4 @@
   .finalKick { transform: translate(-1030px, -661px) scale(1.846); }
   .finalBall { transform: translate(-992px, -720px) scale(1.846); }
 
-  .footer { padding: 48px 0 20px; }
-  .footer > div:first-child { flex-direction: column; gap: 32px; padding-bottom: 32px; }
-  .footer nav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 28px; }
 }

@@ -1,0 +1,63 @@
+/* A field with a menu: season, position, team and the player search. */
+.field { display: grid; gap: 7px; min-width: 0; }
+.field > :is(label, span) { color: #d3dcd2; font-size: 14px; font-weight: 500; line-height: 20px; }
+.box { position: relative; }
+.control {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 48px; padding: 0 12px 0 14px;
+  border: 1px solid #4a5e4c; border-radius: 8px; background: #060b07; color: var(--ink); font-size: 16px; text-align: left; letter-spacing: -0.01em;
+}
+.control:hover:not(:disabled) { border-color: #6d7e6e; color: var(--ink); }
+.control:is(:focus-visible, [aria-expanded="true"]) { border-color: var(--green); outline: 1px solid var(--green); outline-offset: 0; }
+.control > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.control svg { flex: none; color: #d3dcd2; }
+.control[aria-expanded="true"] svg { rotate: 180deg; color: var(--green); }
+
+/* The player search is a text box, with its icon on top. */
+input.control { padding-right: 44px; text-overflow: ellipsis; }
+.icon { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 48px; color: #d3dcd2; }
+span.icon { pointer-events: none; }
+
+.menu {
+  --row: 40px;
+  position: absolute; top: calc(100% + 7px); right: 0; left: 0; z-index: 2; overflow: clip;
+  border: 1px solid #4a5e4c; border-radius: 8px; background: #121b13; box-shadow: 0 16px 40px #0009;
+}
+.menu[data-above] { top: auto; bottom: calc(100% + 7px); }
+/* Six and a half rows, so the cut-off one shows there is more. */
+.menu ul {
+  position: relative; display: grid; gap: 2px; max-height: calc(6.5 * var(--row) + 18px); padding: 6px;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+.menu ul:empty { display: none; }
+.menu ul:has(+ .scrollbar:not([hidden])) { padding-right: 19px; }
+.menu li {
+  display: flex; align-items: center; gap: 11px; height: var(--row); padding: 0 8px; border-radius: 5px;
+  color: var(--ink); font-size: 16px; line-height: 22px; letter-spacing: -0.01em; cursor: pointer;
+}
+.menu li > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu li svg { flex: none; }
+.menu small { color: var(--muted); font: 13px/20px var(--mono); white-space: nowrap; }
+.menu li[data-active] { background: #223024; }
+.menu li[aria-selected="true"] { background: #1e3a20; color: var(--green); font-weight: 500; }
+.menu li[aria-selected="true"][data-active] { background: #284b2b; }
+
+/* The scrollbar is a column of blocks, 9px tall with 2px between them. The wider box is easier to grab. */
+.scrollbar {
+  --shape: repeating-linear-gradient(#000 0 9px, #0000 9px 11px);
+  position: absolute; top: 6px; right: 0; width: 18px; height: calc(var(--blocks) * 11px - 2px); touch-action: none; cursor: pointer;
+}
+.scrollbar::before, .scrollbar > div { position: absolute; right: 6px; width: 6px; mask: var(--shape); }
+.scrollbar::before { content: ""; inset-block: 0; background: #26352a; }
+.scrollbar > div { top: calc(var(--first) * 11px); height: calc(var(--lit) * 11px - 2px); background: var(--green); }
+
+.message { display: flex; align-items: center; gap: 10px; padding: 14px; color: #d3dcd2; font-size: 15px; line-height: 22px; }
+.menu ul:not(:empty) ~ .message { border-top: 1px solid var(--line); }
+.message svg { flex: none; color: var(--muted); animation: turn 1s linear infinite; }
+@keyframes turn { to { rotate: 360deg; } }
+
+@media (max-width: 760px) {
+  .menu { --row: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .message svg { animation: none; }
+}

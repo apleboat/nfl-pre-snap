@@ -20,9 +20,8 @@ import {
   WestStand,
 } from "./illustrations";
 import { weekRange } from "./matchup-chart";
-import PresnapLogo from "./presnap-logo";
 import ReplayChart from "./replay-chart";
-import { endpointGroups, githubUrl, homePath } from "./requests";
+import { endpointGroups, githubUrl } from "./requests";
 import { Sky, Stadium } from "./stadium";
 import styles from "./home.module.css";
 
@@ -214,7 +213,7 @@ const facts = [
 
 export function DataCoverage() {
   return (
-    <section className={`page-width ${styles.section}`} aria-labelledby="coverage-title">
+    <section className={`page-width ${styles.section}`} id="coverage" aria-labelledby="coverage-title">
       <div className={styles.heading}>
         <h2 id="coverage-title">What’s in the data, <br />and what isn’t</h2>
         <p>
@@ -263,7 +262,7 @@ const questions = [
 
 export function Questions() {
   return (
-    <section className={`page-width ${styles.section} ${styles.questions}`} aria-labelledby="questions-title">
+    <section className={`page-width ${styles.section} ${styles.questions}`} id="questions" aria-labelledby="questions-title">
       <h2 id="questions-title">Questions</h2>
       <div>
         {questions.map(({ question, answer, reserve }, index) => (
@@ -322,37 +321,5 @@ export function FinalCall() {
         </div>
       </div>
     </section>
-  );
-}
-
-export function Footer() {
-  return (
-    <footer className={styles.footer}>
-      <div className="page-width">
-        <div>
-          <PresnapLogo href={homePath} />
-          <p>NFL research with the clock stopped before kickoff. Data from nflverse.</p>
-        </div>
-        <nav aria-label="Footer">
-          <div>
-            <h2>Product</h2>
-            <Link href="/playground">Playground</Link>
-            <Link href="/docs">Docs</Link>
-          </div>
-          <div>
-            <h2>Project</h2>
-            <a href={githubUrl} target="_blank" rel="noreferrer">GitHub</a>
-          </div>
-          <div>
-            <h2>Data</h2>
-            <a href="https://github.com/nflverse" target="_blank" rel="noreferrer">Data sources</a>
-          </div>
-        </nav>
-      </div>
-      <div className="page-width">
-        <span>Not affiliated with the NFL.</span>
-        <span>© 2026 PRESNAP. All rights reserved.</span>
-      </div>
-    </footer>
   );
 }

@@ -2,22 +2,25 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useState } from "react";
-import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Hash, History, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Hash, History, Users } from "lucide-react";
 import type { Matchup, SeasonReplay, SignalPage, Stats } from "../api-types";
 import CopyButton from "../copy-button";
+import Dropdown from "../dropdown";
 import { request } from "../playground-client";
 import RequestBar, { RunButton } from "../request-bar";
 import { apiUrl } from "../requests";
 import StatusBadge from "../status-badge";
+import TeamHelmet from "../team-helmet";
 import { teams } from "../teams";
 import CodePanel from "./code-panel";
 import PlayerPicker from "./player-picker";
 import { basis, MatchupResult, ReplayResult, SignalsResult, StatsResult } from "./results";
 import {
-  clampWeek, defaults, FIRST_SIGNAL_WEEK, firstWeek, LAST_WEEK, merge, parse, positions, toHref, toPath, type Choice,
+  clampWeek, defaults, firstWeek, merge, parse, positions, toHref, toPath, type Choice,
 } from "./url-state";
 import { useRequest } from "./use-request";
+import { EveryWeek, WeekStepper, WeekStrip } from "./week-field";
 import styles from "./playground.module.css";
 
 const features = [
@@ -27,45 +30,13 @@ const features = [
   { id: "replay", label: "Replay", Icon: History },
 ] as const;
 
-const byName = Object.entries(teams).sort(([, a], [, b]) => a.name.localeCompare(b.name));
-
-function Select({ label, value, grow, onChange, children }: {
-  label: string;
-  value: string | number;
-  grow?: boolean;
-  onChange: (value: string) => void;
-  children: React.ReactNode;
-}) {
-  const id = useId();
-  return (
-    <div className={styles.field} data-grow={grow || undefined}>
-      <label htmlFor={id}>{label}</label>
-      <div className={styles.select}>
-        <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>{children}</select>
-        <ChevronDown aria-hidden size={18} />
-      </div>
-    </div>
-  );
-}
-
-function WeekStepper({ choice, onChange }: { choice: Choice; onChange: (week: number) => void }) {
-  const { feature, week } = choice;
-  const min = firstWeek(feature);
-  return (
-    <div className={styles.field} data-week>
-      <span id="week-label">Week</span>
-      <div role="group" aria-labelledby="week-label" className={styles.stepper}>
-        <button type="button" aria-label="Previous week" disabled={week <= min} onClick={() => onChange(week - 1)}>
-          <ChevronLeft aria-hidden size={18} />
-        </button>
-        <span aria-live="polite"><span className={styles.before}>Before Week </span>{week}</span>
-        <button type="button" aria-label="Next week" disabled={week >= LAST_WEEK} onClick={() => onChange(week + 1)}>
-          <ChevronRight aria-hidden size={18} />
-        </button>
-      </div>
-    </div>
-  );
-}
+const teamOptions = [
+  { id: "all", label: "All teams" },
+  ...Object.entries(teams)
+    .sort(([, a], [, b]) => a.name.localeCompare(b.name))
+    .map(([code, { name }]) => ({ id: code, label: name, code, icon: <TeamHelmet code={code} /> })),
+];
+const positionOptions = positions.map(({ id, label }) => ({ id, label, code: id === "all" ? undefined : id }));
 
 function useSeasons(selected: number) {
   const [seasons, setSeasons] = useState<number[]>([]);
@@ -114,62 +85,65 @@ export default function Playground() {
     if (toHref(draft) !== `/playground?${query}`) router.push(toHref(draft), { scroll: false });
   }
 
-  return (
-    <div className={styles.playground}>
-      <nav aria-label="Features" className={styles.features}>
-        {features.map(({ id, label, Icon }) => (
-          <Link
-            key={id}
-            href={toHref({ ...draft, feature: id, week: clampWeek(id, draft.week) })}
-            scroll={false}
-            aria-current={id === shown.feature ? "page" : undefined}
-          >
-            <Icon aria-hidden size={17} /> {label}
-          </Link>
-        ))}
-      </nav>
+  const base = apiUrl || "https://presnap.dev";
+  const weekField = {
+    week: draft.week,
+    first: firstWeek(shown.feature),
+    onChange: (week: number) => change({ week }),
+  };
 
+  return (
+    <div className={`page-width ${styles.playground}`}>
       <section aria-label="Request" className={styles.builder}>
+        <nav aria-label="Features" className={styles.features}>
+          {features.map(({ id, label, Icon }) => (
+            <Link
+              key={id}
+              href={toHref({ ...draft, feature: id, week: clampWeek(id, draft.week) })}
+              scroll={false}
+              aria-current={id === shown.feature ? "page" : undefined}
+            >
+              <Icon aria-hidden size={17} /> {label}
+            </Link>
+          ))}
+        </nav>
         <div className={styles.choices}>
-          {shown.feature === "signals" ? (
-            <>
-              <Select grow label="Position" value={draft.position} onChange={(position) => change({ position })}>
-                {positions.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-              </Select>
-              <Select grow label="Team" value={draft.team} onChange={(team) => change({ team })}>
-                <option value="all">All teams</option>
-                {byName.map(([code, { name }]) => <option key={code} value={code}>{name}</option>)}
-              </Select>
-            </>
-          ) : (
-            <PlayerPicker
-              name={nameOf(draft.player) || draft.player}
-              onPick={({ playerId, name }) => {
-                setNames({ ...names, [playerId]: name });
-                change({ player: playerId });
-              }}
+          <div className={styles.fields} data-signals={shown.feature === "signals" || undefined}>
+            {shown.feature === "signals" ? (
+              <>
+                <Dropdown label="Position" value={draft.position} options={positionOptions} onChange={(position) => change({ position })} />
+                <Dropdown label="Team" value={draft.team} options={teamOptions} onChange={(team) => change({ team })} />
+              </>
+            ) : (
+              <PlayerPicker
+                playerId={draft.player}
+                name={nameOf(draft.player) || draft.player}
+                onPick={({ playerId, name }) => {
+                  setNames({ ...names, [playerId]: name });
+                  change({ player: playerId });
+                }}
+              />
+            )}
+            <Dropdown
+              label="Season"
+              value={String(draft.season)}
+              options={seasons.map((season) => ({ id: String(season), label: String(season) }))}
+              onChange={(season) => change({ season: Number(season) })}
             />
-          )}
-          <Select label="Season" value={draft.season} onChange={(season) => change({ season: Number(season) })}>
-            {seasons.map((season) => <option key={season}>{season}</option>)}
-          </Select>
-          {shown.feature === "replay" ? (
-            <div className={styles.field} data-week>
-              <span>Week</span>
-              <p className={styles.fixed}>Every week</p>
-            </div>
-          ) : (
-            <WeekStepper choice={draft} onChange={(week) => change({ week })} />
-          )}
-          <RunButton running={running} onRun={send} />
-          {shown.feature === "signals" && (
-            <p className={styles.hint}>
-              Signals start at Week {FIRST_SIGNAL_WEEK}, once there are enough games to compare the last 3 with earlier ones.
-            </p>
-          )}
+            {shown.feature === "replay" ? (
+              <div className={styles.week}>
+                <span>Week</span>
+                <p className={styles.stepper}>Every week</p>
+              </div>
+            ) : (
+              <WeekStepper {...weekField} />
+            )}
+          </div>
+          {shown.feature === "replay" ? <EveryWeek /> : <WeekStrip {...weekField} />}
         </div>
-        <RequestBar base={apiUrl || "https://presnap.dev"} path={next}>
-          <CopyButton iconOnly key={next} text={`${apiUrl || "https://presnap.dev"}${next}`} label="Copy URL" />
+        <RequestBar base={base} path={next}>
+          <CopyButton iconOnly key={next} text={`${base}${next}`} label="Copy URL" />
+          <RunButton running={running} onRun={send} />
         </RequestBar>
       </section>
 
@@ -185,36 +159,33 @@ export default function Playground() {
         {next !== path && !running && (
           <p className={styles.outdated}>You changed the request. Press Run to update this result.</p>
         )}
-        <div className={styles.columns}>
-          <div className={styles.visual}>
-            {running ? (
-              <p className={styles.waiting}>Waiting for the API…</p>
-            ) : "error" in run ? (
-              <div className={styles.block} role="alert">
-                <h2>That request didn’t work</h2>
-                <p>{run.error}</p>
-                <p>Check the choices above, or send it again.</p>
-                <button type="button" className="action secondary" onClick={() => setAttempt(attempt + 1)}>Try again</button>
-              </div>
-            ) : shown.feature === "matchup" ? (
-              <MatchupResult data={run.data as Matchup} />
-            ) : shown.feature === "stats" ? (
-              <StatsResult data={run.data as Stats} />
-            ) : shown.feature === "replay" ? (
-              <ReplayResult data={run.data as SeasonReplay} />
-            ) : (
-              <SignalsResult
-                data={run.data as SignalPage}
-                season={shown.season}
-                week={shown.week}
-                index={index}
-                onIndex={(to) => setSignal({ path, index: to })}
-              />
-            )}
+        {running ? (
+          <p className={styles.waiting}>Waiting for the API…</p>
+        ) : "error" in run ? (
+          <div className={styles.block} role="alert">
+            <h2>That request didn’t work</h2>
+            <p>{run.error}</p>
+            <p>Check the choices above, or send it again.</p>
+            <button type="button" className="action secondary" onClick={() => setAttempt(attempt + 1)}>Try again</button>
           </div>
-          <CodePanel path={path} body={live?.body} data={live?.data} />
-        </div>
+        ) : shown.feature === "matchup" ? (
+          <MatchupResult data={run.data as Matchup} />
+        ) : shown.feature === "stats" ? (
+          <StatsResult data={run.data as Stats} />
+        ) : shown.feature === "replay" ? (
+          <ReplayResult data={run.data as SeasonReplay} />
+        ) : (
+          <SignalsResult
+            data={run.data as SignalPage}
+            season={shown.season}
+            week={shown.week}
+            index={index}
+            onIndex={(to) => setSignal({ path, index: to })}
+          />
+        )}
       </section>
+
+      <CodePanel feature={shown.feature} path={path} body={live?.body} data={live?.data} />
     </div>
   );
 }
