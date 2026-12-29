@@ -16,6 +16,17 @@ class PlayerSearchControllerTests {
     private MockMvcTester mvc;
 
     @Test
+    void allowsLocalPlaygroundOriginsAndRejectsUnlistedOrigins() {
+        for (String origin : new String[]{"http://localhost:3002", "http://127.0.0.1:3002"}) {
+            assertThat(mvc.get().uri("/api/players?name=amon").header("Origin", origin))
+                    .hasStatusOk()
+                    .hasHeader("Access-Control-Allow-Origin", origin);
+        }
+        assertThat(mvc.get().uri("/api/players?name=amon").header("Origin", "https://example.org"))
+                .hasStatus(403);
+    }
+
+    @Test
     void findsPlayerByPartOfName() {
         assertThat(mvc.get().uri("/api/players?name=amon"))
                 .hasStatusOk()

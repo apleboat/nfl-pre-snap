@@ -10,7 +10,11 @@ public class ApiCorsConfiguration implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins("http://localhost:3000", "http://localhost:5173")
+                .allowedOrigins(
+                        "http://localhost:3000",
+                        "http://localhost:3002",
+                        "http://127.0.0.1:3002",
+                        "http://localhost:5173")
                 .allowedMethods("GET");
     }
 }

@@ -1,0 +1,292 @@
+{
+  "playerId": "00-0036963",
+  "season": 2025,
+  "weeks": [
+    {
+      "week": 1,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 0,
+        "totals": {
+          "yardsPerGame": null
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 45
+        }
+      }
+    },
+    {
+      "week": 2,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 1,
+        "totals": {
+          "yardsPerGame": 45.0
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 115
+        }
+      }
+    },
+    {
+      "week": 3,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 2,
+        "totals": {
+          "yardsPerGame": 80.0
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 77
+        }
+      }
+    },
+    {
+      "week": 4,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 3,
+        "totals": {
+          "yardsPerGame": 79.0
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 70
+        }
+      }
+    },
+    {
+      "week": 5,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 4,
+        "totals": {
+          "yardsPerGame": 76.8
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 100
+        }
+      }
+    },
+    {
+      "week": 6,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 5,
+        "totals": {
+          "yardsPerGame": 81.4
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 45
+        }
+      }
+    },
+    {
+      "week": 7,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 6,
+        "totals": {
+          "yardsPerGame": 75.3
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 86
+        }
+      }
+    },
+    {
+      "week": 8,
+      "status": "BYE",
+      "player": {
+        "sampleSize": 7,
+        "totals": {
+          "yardsPerGame": 76.9
+        }
+      },
+      "actual": {
+        "status": "BYE",
+        "game": null
+      }
+    },
+    {
+      "week": 9,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 7,
+        "totals": {
+          "yardsPerGame": 76.9
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 97
+        }
+      }
+    },
+    {
+      "week": 10,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 8,
+        "totals": {
+          "yardsPerGame": 79.4
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 58
+        }
+      }
+    },
+    {
+      "week": 11,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 9,
+        "totals": {
+          "yardsPerGame": 77.0
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 42
+        }
+      }
+    },
+    {
+      "week": 12,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 10,
+        "totals": {
+          "yardsPerGame": 73.5
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 149
+        }
+      }
+    },
+    {
+      "week": 13,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 11,
+        "totals": {
+          "yardsPerGame": 80.4
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 0
+        }
+      }
+    },
+    {
+      "week": 14,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 12,
+        "totals": {
+          "yardsPerGame": 73.7
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 92
+        }
+      }
+    },
+    {
+      "week": 15,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 13,
+        "totals": {
+          "yardsPerGame": 75.1
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 164
+        }
+      }
+    },
+    {
+      "week": 16,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 14,
+        "totals": {
+          "yardsPerGame": 81.4
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 54
+        }
+      }
+    },
+    {
+      "week": 17,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 15,
+        "totals": {
+          "yardsPerGame": 79.6
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 68
+        }
+      }
+    },
+    {
+      "week": 18,
+      "status": "SCHEDULED",
+      "player": {
+        "sampleSize": 16,
+        "totals": {
+          "yardsPerGame": 78.9
+        }
+      },
+      "actual": {
+        "status": "PLAYED",
+        "game": {
+          "receivingYards": 139
+        }
+      }
+    }
+  ]
+}

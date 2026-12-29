@@ -6,7 +6,7 @@ PRESNAP has three parts:
 
 - `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
 - `engine/` (Java, Spring Boot) is a web server. It serves [pregame statistics and trends](walkthrough.md) from PostgreSQL, plus a research page at `http://localhost:8080/` that shows that data.
-- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. The development playground calls the engine for player search and receiving logs.
+- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. In development, the [homepage](homepage.md) at `/dev` calls the engine for matchups, signals and stats, and the [playground](playground.md) calls it for player search, matchups, stats, signals and season replays.
 
 Spring connects to PostgreSQL 16 on startup for [Flyway migrations](flyway.md). The pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
@@ -71,10 +71,10 @@ flowchart TD
     C -->|opens /| UI
     UI -->|fetch JSON| PC & RC & WC
     C -->|opens /dev or /playground| Web["web/ (Next.js), port 3000"]
-    Web -->|browser fetch| PC & RC
+    Web -->|browser fetch| PC & RC & MC & WC
 ```
 
-The playground component manages UI state. `web/app/playground-client.ts` handles the example response, request timeout and JSON formatting.
+`web/app/playground-client.ts` sends every request from both pages. It handles the timeout, JSON formatting and error messages.
 
 ## Pipeline components
 
@@ -237,22 +237,23 @@ The public homepage at `/` demonstrates how a pregame cutoff keeps later results
 2. Change the week and switch between Trend and JSON. `app/pregame-preview.tsx` uses a snapshot of the first seven Amon-Ra St. Brown games in the engine sample. Before Week 6, only Weeks 1–5 count (407 yards, 81.4 per game). The JSON is an excerpt computed from those same rows. This demo illustrates the week filter, not a live feed or a timestamp check.
 3. Open http://localhost:3000/dev for the full homepage. In production builds, `/dev`, `/docs` and `/playground` redirect to `/`. These redirects only affect Next.js pages. They do not restrict access to the separate Spring API.
 
-### Friday Night landing page walkthrough
+### Homepage
 
-The Friday Night page lets visitors try the receiving API. The stadium uses separate Paper components, so you can move a player or change a jersey color without redrawing the field.
+The [homepage walkthrough](homepage.md) covers how to run the page, follow a request and edit each part. `web/app/dev/page.tsx` lists the sections in order.
 
-1. From the repository root, start the engine with `docker compose up --build -d`. It serves the API and existing research page on port 8080.
-2. From `web/`, run `cp -n .env.example .env.local`, `npm ci`, then `npm run dev`. Open http://localhost:3000/dev. Run `npm run dev -- --port 5173` if using port 5173.
-3. In **Player search**, the console shows a labeled example before making a request. Click **Run request** to send `GET /api/players?name=amon` from the browser. The frontend uses `NEXT_PUBLIC_API_URL`, and Spring MVC allows GET requests to `/api/**` from both local frontend origins.
-4. Switch to **Receiving log** and run the second request. It uses Amon-Ra St. Brown’s sample player ID. Use **Copy** to copy the JSON, or open **Read the docs** to see the endpoints and how to set a week cutoff.
-5. To use Lightsail, change `NEXT_PUBLIC_API_URL` and restart the dev server or rebuild the production frontend. If you host the landing page on a new origin, add that origin to `ApiCorsConfiguration` on the engine. An HTTPS frontend needs an HTTPS API URL.
+- **Demo card:** `demo-card.tsx` sends one of three preset requests and stores each answer under its request path. Before a request it shows a saved engine response from `examples/`, labeled Example.
+- **Shared with the playground:** `site-nav.tsx`, `request-bar.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-chart.tsx`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
+- **Artwork:** `stadium.tsx` and `illustrations.tsx`. Below 1200px, the demo card sits under the players. Phone layouts start at 760px.
+- **API address:** `NEXT_PUBLIC_API_URL`. If you host the page on a new origin, add that origin to `ApiCorsConfiguration` in the engine. An HTTPS page needs an HTTPS API URL.
 
-#### Editing the page
+### Playground
 
-1. Start with `web/app/dev/page.tsx`. It assembles the navigation, hero, Quickstart, API reference and footer. The desktop layout follows the [final Paper artboard](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/Pa9) and [UI library](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/PaA).
-2. Open `web/app/stadium.tsx` to position the artwork. The sky follows the heading and the field follows the console. An SVG `viewBox` gives the pieces a shared coordinate system so they scale together. At 960px and below, the console sits below the players.
-3. Each illustration in `web/app/illustrations.tsx` comes from the [Paper illustration library](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/Pa6). A prop is a value passed to one component. Try adding `jersey="#ff8844"` to the `Quarterback` in `stadium.tsx`, then remove the prop to restore the original green.
-4. Edit the examples in `web/app/requests.ts`. The Quickstart commands, reference rows and playground share those definitions. Open **Playground ↗** to see the same console with more room for the weekly log. Copy a Quickstart command into a terminal to compare the JSON with the browser response.
+The [playground walkthrough](playground.md) follows a request from the URL to the chart. The code is in `web/app/playground/`.
+
+- **State:** `url-state.ts` keeps the feature and its choices in the URL, so links, reload and Back work.
+- **Requests:** `use-request.ts` ties each answer to the request that asked for it, so a slow answer can't replace a newer one.
+- **Results:** `results.tsx` draws matchup, stats, signals and replay. `teams.ts` holds the team colors, which only the matchup uses.
+- **Not built yet:** Similar matchups and Teammate absence.
 
 ## Stack
 
