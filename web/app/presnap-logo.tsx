@@ -1,8 +1,8 @@
 import Image from "next/image";
 
-export default function PresnapLogo() {
+export default function PresnapLogo({ href = "#top" }: { href?: string }) {
   return (
-    <a className="wordmark" href="#top" aria-label="PRESNAP home">
+    <a className="wordmark" href={href} aria-label="PRESNAP home">
       <Image
         src="/logo/PRESNAP%20wordmark%2Blogo.svg"
         width={172}
