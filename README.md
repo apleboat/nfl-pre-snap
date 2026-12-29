@@ -84,6 +84,7 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | [Python pipeline](pipeline/README.md) | How Polars joins schedules, snaps and plays into a standalone HTML viewer |
 | [Next.js app](web/app) | How the public sample preview and development API playground work |
 | [Homepage walkthrough](doc/homepage.md) | Run the new homepage and follow a demo request to the engine and back |
+| [Playground walkthrough](doc/playground.md) | Pick a player and week, then follow the request from the URL to the chart |
 | [Request walkthrough](doc/walkthrough.md) | Trace the example above and try the edge cases |
 | [Player signals](doc/signals.md) | See when a player's recent role changed, and the exact rules behind it |
 | [Replay](doc/replay.md) | Compare the pre-game research with what happened |

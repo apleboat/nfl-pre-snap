@@ -1,5 +1,6 @@
 import type { Matchup } from "./api-types";
 import { city } from "./teams";
+import WeekBars from "./week-bars";
 import styles from "./research.module.css";
 
 const MAX_BARS = 6;
@@ -22,7 +23,6 @@ function Side({
   defense?: boolean;
 }) {
   const shown = games.slice(-MAX_BARS);
-  const max = Math.max(1, ...shown.map((game) => game.yards ?? 0));
 
   return (
     <div className={styles.side} data-defense={defense || undefined}>
@@ -35,15 +35,7 @@ function Side({
           <p>{unit}</p>
         </>
       )}
-      <ol>
-        {shown.map(({ week, yards }) => (
-          <li key={week}>
-            <span>{yards ?? "n/a"}</span>
-            <div style={{ height: Math.round(((yards ?? 0) / max) * 72) }} />
-            <small><span className="sr-only">Week </span>{week}</small>
-          </li>
-        ))}
-      </ol>
+      <WeekBars height={72} bars={shown.map(({ week, yards }) => ({ week, value: yards }))} />
       {games.length > MAX_BARS && <p>Last {MAX_BARS} of {games.length} games</p>}
     </div>
   );

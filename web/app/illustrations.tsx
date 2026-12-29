@@ -1112,3 +1112,68 @@ export function Football({ x, y }: Placement) {
     </svg>
   );
 }
+
+export function OpenReceiver({
+  x,
+  y,
+  scale = 1,
+  jersey = "#64dc56",
+  trim = "#10864a",
+  highlight = "#bafb7a",
+  deep = "#084634",
+  skin = "#9a5a3a",
+  shade = "#64331f",
+  pants = "#f6fff3",
+}: Placement & PlayerColors) {
+  return (
+    <svg
+      x={x}
+      y={y}
+      width={192 * scale}
+      height={172 * scale}
+      viewBox="0 0 48 43"
+      shapeRendering="crispEdges"
+    >
+      <path
+        fill={pants}
+        d="M26 1h1v1h-1ZM28 1h2v1h-2ZM27 2h3v1h-3ZM25 3h1v1h-1ZM28 3h2v1h-2ZM23 4h3v1h-3ZM29 6h2v1h-2ZM25 7h1v1h-1ZM41 10h1v1h-1ZM40 11h2v1h-2ZM39 12h4v1h-4ZM39 13h3v1h-3ZM39 14h2v1h-2ZM39 15h1v1h-1ZM22 16h2v1h-2ZM26 16h2v1h-2ZM22 17h2v1h-2ZM26 17h2v1h-2ZM22 18h1v1h-1ZM25 18h2v1h-2ZM21 19h6v1h-6ZM25 20h2v1h-2ZM24 21h2v1h-2ZM25 22h1v1h-1ZM22 24h1v1h-1ZM21 25h5v1h-5ZM21 26h7v1h-7ZM21 27h6v1h-6ZM28 27h4v1h-4ZM20 28h8v1h-8ZM30 28h1v1h-1ZM33 28h3v1h-3ZM22 29h15v1h-15ZM25 30h11v1h-11ZM32 31h3v1h-3ZM32 32h3v1h-3ZM32 33h3v1h-3ZM32 34h3v1h-3ZM32 35h3v1h-3ZM32 36h3v1h-3ZM32 37h3v1h-3ZM32 42h7v1h-7Z"
+      />
+      <path
+        fill="#b2c2cb"
+        d="M24 6h2v1h-2ZM42 6h1v1h-1ZM24 7h1v1h-1ZM32 7h2v1h-2ZM40 7h3v1h-3ZM26 8h6v1h-6ZM33 8h1v1h-1ZM39 8h4v1h-4ZM30 9h4v1h-4ZM38 9h4v1h-4ZM29 10h3v1h-3ZM38 10h3v1h-3ZM39 11h1v1h-1ZM43 12h1v1h-1ZM42 13h1v1h-1ZM41 14h2v1h-2ZM40 15h2v1h-2ZM21 18h1v1h-1ZM24 22h1v1h-1ZM18 23h3v1h-3ZM18 24h4v1h-4ZM27 24h1v1h-1ZM18 25h3v1h-3ZM27 25h4v1h-4ZM17 26h4v1h-4ZM28 26h7v1h-7ZM18 27h3v1h-3ZM32 27h4v1h-4ZM18 28h2v1h-2ZM36 28h1v1h-1ZM17 29h5v1h-5ZM16 30h7v1h-7ZM5 31h4v1h-4ZM15 31h7v1h-7ZM35 31h1v1h-1ZM5 32h7v1h-7ZM14 32h6v1h-6ZM35 32h1v1h-1ZM5 33h6v1h-6ZM13 33h6v1h-6ZM35 33h1v1h-1ZM8 34h3v1h-3ZM12 34h6v1h-6ZM35 34h1v1h-1ZM11 35h5v1h-5ZM35 35h1v1h-1ZM13 36h2v1h-2ZM35 36h1v1h-1ZM35 37h1v1h-1Z"
+      />
+      <path
+        fill="#647483"
+        d="M32 10h1v1h-1ZM17 22h1v1h-1ZM17 23h1v1h-1ZM16 24h2v1h-2ZM16 25h2v1h-2ZM17 27h1v1h-1ZM16 28h2v1h-2ZM0 29h1v1h-1ZM5 29h1v1h-1ZM15 29h2v1h-2ZM0 30h1v1h-1ZM5 30h5v1h-5ZM14 30h2v1h-2ZM0 31h1v1h-1ZM9 31h6v1h-6ZM0 32h1v1h-1ZM12 32h2v1h-2ZM0 33h1v1h-1ZM11 33h2v1h-2ZM0 34h1v1h-1ZM11 34h1v1h-1ZM0 35h1v1h-1Z"
+      />
+      <path
+        fill={jersey}
+        d="M24 0h3v1h-3ZM24 1h2v1h-2ZM30 1h1v1h-1ZM23 2h4v1h-4ZM30 2h2v1h-2ZM23 3h2v1h-2ZM26 3h2v1h-2ZM30 3h2v1h-2ZM26 4h2v1h-2ZM23 5h3v1h-3ZM24 11h1v1h-1ZM28 11h4v1h-4ZM24 12h11v1h-11ZM23 13h12v1h-12ZM37 13h1v1h-1ZM23 14h12v1h-12ZM37 14h2v1h-2ZM23 15h4v1h-4ZM28 15h6v1h-6ZM36 15h3v1h-3ZM24 16h2v1h-2ZM34 16h5v1h-5ZM24 17h2v1h-2ZM28 17h1v1h-1ZM35 17h1v1h-1ZM23 18h2v1h-2ZM27 18h2v1h-2ZM27 19h2v1h-2ZM21 20h4v1h-4ZM27 20h1v1h-1ZM22 21h2v1h-2ZM26 21h2v1h-2ZM26 22h2v1h-2ZM32 40h7v1h-7ZM32 41h7v1h-7Z"
+      />
+      <path
+        fill={trim}
+        d="M23 1h1v1h-1ZM22 2h1v1h-1ZM22 3h1v1h-1ZM32 3h1v1h-1ZM22 4h1v1h-1ZM22 5h1v1h-1ZM26 5h1v1h-1ZM23 6h1v1h-1ZM26 6h1v1h-1ZM23 7h1v1h-1ZM26 7h1v1h-1ZM24 8h2v1h-2ZM26 9h2v1h-2ZM23 10h1v1h-1ZM33 10h5v1h-5ZM23 11h1v1h-1ZM32 11h2v1h-2ZM36 11h2v1h-2ZM22 12h2v1h-2ZM36 12h2v1h-2ZM22 13h1v1h-1ZM21 14h2v1h-2ZM21 15h2v1h-2ZM27 15h1v1h-1ZM21 16h1v1h-1ZM28 16h6v1h-6ZM20 17h2v1h-2ZM29 17h2v1h-2ZM33 17h2v1h-2ZM36 17h2v1h-2ZM20 18h1v1h-1ZM29 18h1v1h-1ZM19 19h2v1h-2ZM29 19h1v1h-1ZM19 20h2v1h-2ZM28 20h1v1h-1ZM19 21h3v1h-3ZM28 21h1v1h-1ZM21 22h3v1h-3ZM24 23h4v1h-4ZM26 24h1v1h-1ZM27 27h1v1h-1ZM28 28h2v1h-2ZM31 28h2v1h-2ZM3 29h2v1h-2ZM3 30h2v1h-2ZM3 31h2v1h-2ZM3 32h2v1h-2ZM32 38h4v1h-4ZM32 39h4v1h-4Z"
+      />
+      <path
+        fill={deep}
+        d="M21 3h1v1h-1ZM21 4h1v1h-1ZM21 5h1v1h-1ZM21 6h2v1h-2ZM22 7h1v1h-1ZM23 8h1v1h-1ZM22 9h1v1h-1ZM24 9h2v1h-2ZM21 10h2v1h-2ZM24 10h5v1h-5ZM21 11h2v1h-2ZM25 11h3v1h-3ZM20 12h2v1h-2ZM20 13h2v1h-2ZM20 14h1v1h-1ZM20 15h1v1h-1ZM19 16h2v1h-2ZM19 17h1v1h-1ZM19 18h1v1h-1ZM18 19h1v1h-1ZM18 20h1v1h-1ZM1 29h2v1h-2ZM1 30h2v1h-2ZM1 31h2v1h-2ZM1 32h2v1h-2ZM1 33h2v1h-2ZM1 34h2v1h-2ZM1 35h2v1h-2Z"
+      />
+      <path
+        fill={highlight}
+        d="M27 0h3v1h-3ZM27 1h1v1h-1ZM45 3h2v1h-2ZM44 4h4v1h-4ZM43 5h5v1h-5ZM43 6h4v1h-4ZM43 7h3v1h-3ZM43 8h3v1h-3ZM42 9h4v1h-4ZM42 10h4v1h-4ZM34 11h2v1h-2ZM42 11h3v1h-3ZM35 12h1v1h-1ZM35 13h2v1h-2ZM35 14h2v1h-2ZM34 15h2v1h-2Z"
+      />
+      <path
+        fill="#121a29"
+        d="M28 4h5v1h-5ZM27 5h3v1h-3ZM32 5h1v1h-1ZM27 6h1v1h-1ZM27 7h1v1h-1ZM18 21h1v1h-1ZM18 22h3v1h-3ZM21 23h3v1h-3ZM23 24h3v1h-3ZM26 25h1v1h-1Z"
+      />
+      <path
+        fill={skin}
+        d="M30 5h2v1h-2ZM31 6h1v1h-1ZM29 7h3v1h-3ZM29 9h1v1h-1ZM38 17h1v1h-1Z"
+      />
+      <path
+        fill={shade}
+        d="M28 6h1v1h-1ZM28 7h1v1h-1ZM28 9h1v1h-1ZM38 11h1v1h-1ZM38 12h1v1h-1ZM38 13h1v1h-1ZM39 16h2v1h-2ZM39 17h1v1h-1Z"
+      />
+    </svg>
+  );
+}

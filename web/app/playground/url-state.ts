@@ -1,0 +1,88 @@
+import { teams } from "../teams";
+
+export const LAST_WEEK = 18;
+export const FIRST_SIGNAL_WEEK = 9;
+
+export const positions = [
+  { id: "all", label: "All positions" },
+  { id: "QB", label: "Quarterbacks" },
+  { id: "RB", label: "Running backs" },
+  { id: "WR", label: "Wide receivers" },
+  { id: "TE", label: "Tight ends" },
+];
+
+export type Feature = "stats" | "matchup" | "signals" | "replay";
+
+export type Choice = {
+  feature: Feature;
+  player: string;
+  season: number;
+  week: number;
+  position: string;
+  team: string;
+};
+
+/** The choices each feature uses, in the order they appear in the URL. */
+const fields = {
+  stats: ["player", "season", "week"],
+  matchup: ["player", "season", "week"],
+  signals: ["season", "week", "position", "team"],
+  replay: ["player", "season"],
+} as const satisfies Record<Feature, readonly (keyof Choice)[]>;
+
+export const defaults: Choice = {
+  feature: "matchup",
+  player: "00-0036963",
+  season: 2025,
+  week: 10,
+  position: "WR",
+  team: "all",
+};
+
+export const firstWeek = (feature: Feature) => (feature === "signals" ? FIRST_SIGNAL_WEEK : 1);
+
+/** Moves a week into the range the feature can answer. */
+export const clampWeek = (feature: Feature, week: number) =>
+  Math.min(LAST_WEEK, Math.max(firstWeek(feature), week));
+
+/** Reads a URL. Anything missing or unreadable falls back to the default. */
+export function parse(params: URLSearchParams): Choice {
+  const number = (name: string, pattern: RegExp, fallback: number) => {
+    const value = params.get(name) ?? "";
+    return pattern.test(value) ? Number(value) : fallback;
+  };
+  const wanted = params.get("feature") ?? "";
+  const feature = Object.hasOwn(fields, wanted) ? (wanted as Feature) : defaults.feature;
+  const position = params.get("position") ?? defaults.position;
+  const team = params.get("team") ?? defaults.team;
+
+  return {
+    feature,
+    player: params.get("player") || defaults.player,
+    season: number("season", /^\d{4}$/, defaults.season),
+    week: clampWeek(feature, number("week", /^\d{1,2}$/, feature === "signals" ? 13 : defaults.week)),
+    position: positions.some(({ id }) => id === position) ? position : defaults.position,
+    team: Object.hasOwn(teams, team) ? team : defaults.team,
+  };
+}
+
+/** Keeps choices the current feature doesn't use, so switching tabs doesn't lose them. */
+export const merge = (kept: Choice, url: Choice): Choice => ({
+  ...kept,
+  feature: url.feature,
+  ...Object.fromEntries(fields[url.feature].map((name) => [name, url[name]])),
+});
+
+export function toHref(choice: Choice) {
+  const query = new URLSearchParams({ feature: choice.feature });
+  for (const name of fields[choice.feature]) query.set(name, String(choice[name]));
+  return `/playground?${query}`;
+}
+
+export function toPath({ feature, player, season, week, position, team }: Choice) {
+  if (feature === "signals") {
+    return `/api/signals?season=${season}&week=${week}${position === "all" ? "" : `&position=${position}`}${team === "all" ? "" : `&team=${team}`}`;
+  }
+  const query = feature === "replay" ? `season=${season}&includeActual=true` : `season=${season}&week=${week}`;
+  return `/api/players/${encodeURIComponent(player)}/${feature}?${query}`;
+}

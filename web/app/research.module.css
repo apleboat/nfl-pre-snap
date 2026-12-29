@@ -97,6 +97,20 @@
 .facts dt + dd { grid-area: 1 / 2; color: var(--ink); font: 500 20px/26px var(--mono); }
 .facts > div:first-child dt + dd { color: var(--green); }
 
+/* One bar per week */
+.bars { display: flex; align-items: flex-end; gap: 5px; }
+.bars:empty { display: none; }
+.bars li { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: 3px; min-width: 0; font: 12px/16px var(--mono); }
+.bars li div { width: 100%; background: var(--fill, var(--bar)); }
+.bars small { color: var(--faint); font: 13px/18px "Geist Variable", sans-serif; }
+.bars [data-missing] { color: #8b9a8b; }
+/* Late in the season the bars get narrower than their numbers, so the numbers turn sideways. */
+@container (max-width: 480px) {
+  .bars[data-many] { gap: 3px; }
+  .bars[data-many] li > span { writing-mode: vertical-rl; rotate: 180deg; line-height: 12px; }
+  .bars[data-many] small { font-size: 11px; }
+}
+
 /* Matchup */
 .sides { display: flex; gap: 24px; margin-top: 20px; }
 .scrimmage { flex: 0 0 3px; background: var(--green); }
@@ -104,13 +118,10 @@
 .side h4 { font-size: 15px; font-weight: 550; line-height: 21px; }
 .side strong { display: block; color: var(--green); font: 500 34px/42px var(--mono); letter-spacing: -0.04em; }
 .side p { font-size: 14px; line-height: 20px; }
-.side ol { display: flex; align-items: flex-end; gap: 6px; height: 116px; margin-top: auto; padding-top: 14px; box-sizing: content-box; }
-.side ol:empty { display: none; }
-.side li { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: 4px; min-width: 0; font: 13px/16px var(--mono); }
-.side li div { width: 100%; background: var(--bar); }
-.side small { color: var(--faint); font: 13px/18px "Geist Variable", sans-serif; }
+.side .bars { gap: 6px; height: 116px; margin-top: auto; padding-top: 14px; box-sizing: content-box; }
+.side .bars li { gap: 4px; font-size: 13px; }
 .side[data-defense] strong { color: var(--defense-text); }
-.side[data-defense] li div { background: var(--defense); }
+.side[data-defense] { --fill: var(--defense); }
 
 /* Rising targets */
 .jumps { display: grid; gap: 18px; margin-top: 22px; }
@@ -158,6 +169,15 @@
 .legend li[data-kind="average"] { gap: 10px; padding-left: 0; }
 .legend li[data-kind="average"]::before { width: 18px; height: 3px; }
 
+/* The replay inside a narrower column */
+.compact { padding-top: 12px; }
+.compact .replay { --size: 200px; gap: 5px; }
+.compact .replay li { padding-top: 266px; }
+.compact .replay li::before { top: 265px; right: -5px; }
+.compact .plot { height: 265px; }
+.compact .value { top: calc(237px - var(--top) * var(--size)); font-size: 12px; }
+.compact .legend ul { gap: 8px 20px; }
+
 @media (max-width: 900px) {
   .replay { gap: 4px; }
   .replay li::before { right: -4px; }
@@ -199,8 +219,8 @@
   .sides { gap: 14px; }
   .side h4 { font-size: 14px; }
   .side strong { font-size: 28px; line-height: 36px; }
-  .side ol { gap: 4px; }
-  .side li { font-size: 12px; }
+  .side .bars { gap: 4px; }
+  .side .bars li { font-size: 12px; }
 
   .replay { flex-direction: column; gap: 6px; }
   .replay li { display: grid; grid-template-columns: 20px minmax(0, 250px) 1fr; align-items: center; gap: 10px; flex: none; height: 24px; padding: 0; }
@@ -214,6 +234,13 @@
   .legend, .legend ul { flex-direction: column; align-items: flex-start; }
   .legend li[data-kind="average"] { gap: 17px; padding-left: 8px; }
   .legend li[data-kind="average"]::before { width: 3px; height: 14px; }
+}
+
+@media (max-width: 760px) {
+  .compact .replay { gap: 6px; }
+  .compact .replay li { padding-top: 0; }
+  .compact .plot { height: 24px; }
+  .compact .value { font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

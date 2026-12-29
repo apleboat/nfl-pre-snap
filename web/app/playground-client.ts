@@ -1,27 +1,19 @@
-import { requests } from "./requests";
+import { apiUrl } from "./requests";
 
-export const example = JSON.stringify(
-  [
-    {
-      playerId: "00-0036963",
-      name: "Amon-Ra St. Brown",
-      position: "WR",
-      team: "DET",
-      receivingLogUrl: requests[1].path,
-    },
-  ],
-  null,
-  2,
-);
+export type Run = { running: true } | { body: string; data: unknown } | { error: string };
 
-export async function fetchResponse(url: string) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-  const content = await response.text();
-  const isJson = response.headers.get("content-type")?.includes("json");
-
-  return {
-    body: isJson ? JSON.stringify(JSON.parse(content), null, 2) : content,
-    status: response.ok ? `${response.status} OK` : `HTTP ${response.status}`,
-    ok: response.ok,
-  };
+/** Sends one request, such as "/api/players?name=amon". Problems come back as text a visitor can act on. */
+export async function request(path: string): Promise<Run> {
+  if (!apiUrl) return { error: "This page isn’t connected to an API yet." };
+  try {
+    const response = await fetch(`${apiUrl}${path}`, { signal: AbortSignal.timeout(10_000) });
+    const data = JSON.parse(await response.text());
+    return response.ok
+      ? { body: JSON.stringify(data, null, 2), data }
+      : { error: `The API answered HTTP ${response.status}: ${data.detail ?? "no reason given"}.` };
+  } catch (error) {
+    if (error instanceof SyntaxError) return { error: "The API sent something that isn’t JSON. Try again in a minute." };
+    const slow = error instanceof DOMException && error.name === "TimeoutError";
+    return { error: slow ? "The API took longer than 10 seconds. Try again." : "Couldn’t reach the API. Check that it’s running, then try again." };
+  }
 }

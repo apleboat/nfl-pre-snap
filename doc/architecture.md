@@ -6,7 +6,7 @@ PRESNAP has three parts:
 
 - `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
 - `engine/` (Java, Spring Boot) is a web server. It serves [pregame statistics and trends](walkthrough.md) from PostgreSQL, plus a research page at `http://localhost:8080/` that shows that data.
-- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. In development, the [homepage](homepage.md) at `/dev` calls the engine for matchups, signals and stats, and the playground calls it for player search and receiving logs.
+- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. In development, the [homepage](homepage.md) at `/dev` calls the engine for matchups, signals and stats, and the [playground](playground.md) calls it for player search, matchups, stats, signals and season replays.
 
 Spring connects to PostgreSQL 16 on startup for [Flyway migrations](flyway.md). The pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
@@ -74,7 +74,7 @@ flowchart TD
     Web -->|browser fetch| PC & RC & MC & WC
 ```
 
-The playground component manages UI state. `web/app/playground-client.ts` handles the example response, request timeout and JSON formatting.
+`web/app/playground-client.ts` sends every request from both pages. It handles the timeout, JSON formatting and error messages.
 
 ## Pipeline components
 
@@ -242,9 +242,18 @@ The public homepage at `/` demonstrates how a pregame cutoff keeps later results
 The [homepage walkthrough](homepage.md) covers how to run the page, follow a request and edit each part. `web/app/dev/page.tsx` lists the sections in order.
 
 - **Demo card:** `demo-card.tsx` sends one of three preset requests and stores each answer under its request path. Before a request it shows a saved engine response from `examples/`, labeled Example.
-- **Shared with the playground next:** `site-nav.tsx`, `request-bar.tsx`, `code-tabs.tsx`, `matchup-chart.tsx`, `replay-chart.tsx` and `status-badge.tsx`, styled by `research.module.css`. The current `/playground` does not use them yet.
+- **Shared with the playground:** `site-nav.tsx`, `request-bar.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-chart.tsx`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
 - **Artwork:** `stadium.tsx` and `illustrations.tsx`. Below 1200px, the demo card sits under the players. Phone layouts start at 760px.
 - **API address:** `NEXT_PUBLIC_API_URL`. If you host the page on a new origin, add that origin to `ApiCorsConfiguration` in the engine. An HTTPS page needs an HTTPS API URL.
+
+### Playground
+
+The [playground walkthrough](playground.md) follows a request from the URL to the chart. The code is in `web/app/playground/`.
+
+- **State:** `url-state.ts` keeps the feature and its choices in the URL, so links, reload and Back work.
+- **Requests:** `use-request.ts` ties each answer to the request that asked for it, so a slow answer can't replace a newer one.
+- **Results:** `results.tsx` draws matchup, stats, signals and replay. `teams.ts` holds the team colors, which only the matchup uses.
+- **Not built yet:** Similar matchups and Teammate absence.
 
 ## Stack
 

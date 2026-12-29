@@ -10,8 +10,8 @@ import matchupExample from "./examples/matchup.json";
 import signalsExample from "./examples/signals.json";
 import statsExample from "./examples/stats.json";
 import MatchupChart, { weekRange } from "./matchup-chart";
-import { fetchResponse } from "./playground-client";
-import RequestBar from "./request-bar";
+import { request, type Run } from "./playground-client";
+import RequestBar, { RunButton } from "./request-bar";
 import { apiUrl } from "./requests";
 import StatusBadge from "./status-badge";
 import styles from "./research.module.css";
@@ -47,7 +47,6 @@ const presets = [
 
 type Preset = (typeof presets)[number];
 type View = "result" | "json" | "curl" | "js";
-type Run = { running: true } | { body: string; data: unknown } | { error: string };
 
 const views = [
   { id: "result", label: "Result" },
@@ -55,21 +54,6 @@ const views = [
   { id: "curl", label: "curl" },
   { id: "js", label: "JavaScript", short: "JS" },
 ] as const;
-
-async function request(path: string): Promise<Run> {
-  if (!apiUrl) {
-    return { error: "This page isn’t connected to an API yet. The three presets still show saved examples." };
-  }
-  try {
-    const { body, ok, status } = await fetchResponse(`${apiUrl}${path}`);
-    const data = JSON.parse(body);
-    return ok ? { body, data } : { error: `The API answered ${status}: ${data.detail ?? "no reason given"}.` };
-  } catch (error) {
-    if (error instanceof SyntaxError) return { error: "The API sent something that isn’t JSON. Try again in a minute." };
-    const slow = error instanceof DOMException && error.name === "TimeoutError";
-    return { error: slow ? "The API took longer than 10 seconds. Try again." : "Couldn’t reach the API. Check that it’s running, then try again." };
-  }
-}
 
 /** The three facts beside every result. A null count means the response can't say. */
 function describe(preset: Preset, data: unknown) {
@@ -169,7 +153,9 @@ export default function DemoCard() {
             ))}
           </div>
         </div>
-        <RequestBar path={path} running={Boolean(run && "running" in run)} onRun={send} />
+        <RequestBar path={path}>
+          <RunButton running={Boolean(run && "running" in run)} onRun={send} />
+        </RequestBar>
       </div>
 
       <div className={styles.responseBar}>
@@ -192,7 +178,7 @@ export default function DemoCard() {
         <div className={styles.view}>
           {error && (
             <p role="alert" className={styles.error}>
-              {error}{isExample && apiUrl && " This is still the saved example."}
+              {error}{!apiUrl ? " The three presets still show saved examples." : isExample && " This is still the saved example."}
             </p>
           )}
           {view === "curl" || view === "js" ? (

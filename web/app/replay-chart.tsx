@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { ReplayWeek } from "./api-types";
+import type { ReplayWeek, Yards } from "./api-types";
 import styles from "./research.module.css";
 
 const legend = [
@@ -9,17 +9,30 @@ const legend = [
   ["average", "Average going in"],
 ];
 
-/** One bar per week: what happened, with a line at the average before that game. */
-export default function ReplayChart({ weeks, children }: { weeks: ReplayWeek[]; children?: React.ReactNode }) {
-  const rows = weeks.map(({ week, status, player, actual }) => {
-    const yards = actual.game?.receivingYards ?? null;
+/** What happened each week, next to the average before it. */
+export const replayRows = (weeks: ReplayWeek[], kind: Yards = "receiving") =>
+  weeks.map(({ week, status, player, actual }) => {
+    const yards = actual.game?.[`${kind}Yards`] ?? null;
+    const prior = kind === "receiving" ? player.totals.yardsPerGame : player.trends?.season[kind].yardsPerGame ?? null;
     // The API still returns an average on a bye. With no game there is nothing to compare.
-    const average = yards === null ? null : player.totals.yardsPerGame;
+    const average = yards === null ? null : prior;
     const missing = status === "BYE" ? "bye"
       : actual.status === "NOT_PLAYED_YET" ? "later"
       : actual.status === "DID_NOT_PLAY" ? "out" : "n/a";
     return { week, yards, average, missing };
   });
+
+/** One bar per week: what happened, with a line at the average before that game. */
+export default function ReplayChart({
+  weeks,
+  kind,
+  children,
+}: {
+  weeks: ReplayWeek[];
+  kind?: Yards;
+  children?: React.ReactNode;
+}) {
+  const rows = replayRows(weeks, kind);
   const max = Math.max(1, ...rows.flatMap(({ yards, average }) => [yards ?? 0, average ?? 0]));
 
   return (

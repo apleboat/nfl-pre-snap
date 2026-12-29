@@ -1,6 +1,6 @@
 # Homepage walkthrough
 
-The homepage lets a visitor try PRESNAP before reading about it. The demo card in the hero sends real requests to the engine, and the sections below it explain why the numbers can be trusted. The request bar, code tabs, charts and Example/Live label are separate components, so `/playground` can use the same ones next.
+The homepage lets a visitor try PRESNAP before reading about it. The demo card in the hero sends real requests to the engine, and the sections below it explain why the numbers can be trusted. The request bar, code tabs, charts and Example/Live label are separate components, so the [playground](playground.md) can share them.
 
 It renders at `/dev` during local development. The coming soon page stays at `/`, and production builds redirect `/dev` to it.
 
@@ -30,7 +30,7 @@ Two kinds of components are at work:
 ## 3. Follow one request
 
 1. Pick a preset. `demo-card.tsx` keeps the preset and week as **state**, which is data React remembers between renders. The request path is computed from that state, so the request bar always shows what Run will send.
-2. Press Run. `fetchResponse` in `playground-client.ts` calls the engine and stops waiting after 10 seconds.
+2. Press Run. `request` in `playground-client.ts` calls the engine and stops waiting after 10 seconds.
 3. In the engine, the request goes from a controller to a service to a repository, which reads PostgreSQL. The answer comes back as JSON.
 4. The card saves the answer under the exact path that asked for it, then draws whichever answer matches the current path.
 
