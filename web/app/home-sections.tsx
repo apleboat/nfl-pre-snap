@@ -7,7 +7,10 @@ import replayJson from "./examples/replay.json";
 import {
   EastStand,
   Floodlight,
-  HighPointReceiver,
+  Football,
+  Holder,
+  Kicker,
+  KickTrail,
   LoadedQuarterback,
   NightSky,
   PlayerShadow,
@@ -49,7 +52,7 @@ export function Hero() {
         </div>
       </div>
       <div className={styles.stage}>
-        <Stadium />
+        <Stadium redrawn />
         <DemoCard />
       </div>
     </section>
@@ -280,26 +283,36 @@ export function FinalCall() {
       <svg aria-hidden="true" viewBox="0 0 1440 790">
         <g className={styles.finalSky}>
           <svg x={-330} y={20} width={1440} height={370}><NightSky /></svg>
-          <Floodlight x={1288} y={108} />
-          <Floodlight x={1142} y={244} scale={0.68} />
+          <Floodlight x={1288} y={178} />
+          <Floodlight x={1026} y={364} scale={0.68} />
         </g>
-        <g className={styles.finalWest}><WestStand y={259} /></g>
-        <g className={styles.finalEast}><EastStand x={984} y={259} /></g>
-        <g className={styles.finalTurf}><Turf y={476} /></g>
-        <text className={styles.finalPaint} x={720} y={726} textAnchor="middle">PRESNAP</text>
+        <g className={styles.finalWest}><WestStand y={329} /></g>
+        <g className={styles.finalEast}><EastStand x={984} y={329} /></g>
+        <g className={styles.finalTurf}><Turf y={546} /></g>
         <g className={styles.finalPost}>
-          <svg x={950} y={286} width={168} height={203} viewBox="0 0 996.55 1202.84">
-            <path fill="#80ed65" d="M996.55 716.53 996.55 871.23 608.11 871.23 608.11 1202.84 360.78 1202.84 360.78 871.23 0 871.23 0 716.53 247.33 0 415.8 0 274.89 640.9 723.37 640.9 582.46 0 749.12 0 996.55 716.53Z" />
+          <svg x={1100} y={286} width={160} height={260} viewBox="0 0 40 65" shapeRendering="crispEdges">
+            <path fill="#647483" d="M2 0h1v42h-1ZM39 0h1v42h-1ZM2 44h38v1h-38ZM21 45h1v20h-1Z" />
+            <path fill="#dde6dc" d="M0 0h2v42h-2ZM37 0h2v42h-2ZM0 42h40v2h-40ZM18 45h3v20h-3Z" />
           </svg>
         </g>
-        <g className={styles.finalReceiver}>
-          <PlayerShadow x={1150} y={640} scale={1.1} />
-          <HighPointReceiver x={1160} y={420} />
+        <g className={styles.finalShadows}>
+          <PlayerShadow x={628} y={701} scale={0.9} />
+          <PlayerShadow x={814} y={701} scale={0.9} />
         </g>
+        <g className={styles.finalTrail}><KickTrail x={822} y={338} /></g>
+        <g className={styles.finalKick}>
+          <Holder x={812} y={570} />
+          <Kicker x={600} y={518} />
+        </g>
+        <g className={styles.finalBall}><Football x={1159} y={328} /></g>
       </svg>
       <div className={`page-width ${styles.finalCopy}`}>
         <h2 id="final-title">Ready, set, <br />request.</h2>
-        <p>Your first request takes one line. No key, no sign-up.</p>
+        <p>
+          Your first request takes one line.{" "}
+          <span className={styles.wide}>No key, no sign-up.</span>
+          <span className={styles.narrow}>You don’t need a key or an account.</span>
+        </p>
         <div className={styles.actions}>
           <Link className="action primary" href="/playground">Try the API</Link>
           <Link className="action secondary" href="/docs">Read the docs</Link>

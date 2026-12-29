@@ -8,6 +8,9 @@ import {
   PlayerShadow,
   Quarterback,
   Receiver,
+  ReleaseQuarterback,
+  StrideReceiver,
+  TrailDefender,
   Turf,
   WestStand,
 } from "./illustrations";
@@ -21,7 +24,12 @@ export function Sky() {
   );
 }
 
-export function Stadium() {
+/** `redrawn` uses the new player art. The coming soon page keeps the old art until launch. */
+export function Stadium({ redrawn }: { redrawn?: boolean }) {
+  const [Passer, Cover, Catcher] = redrawn
+    ? [ReleaseQuarterback, TrailDefender, StrideReceiver]
+    : [Quarterback, Defender, Receiver];
+
   // Paper's field starts at y=233. Keep the players aligned with the pass
   // when the console moves below the field on narrow screens.
   return (
@@ -36,15 +44,15 @@ export function Stadium() {
       <g className="players">
         <g className="quarterback">
           <PlayerShadow x={94} y={467} scale={0.85} />
-          <Quarterback x={104} y={322} />
+          <Passer x={104} y={322} />
         </g>
         <g className="defender">
           <PlayerShadow x={1146} y={467} scale={0.85} />
-          <Defender x={1146} y={337} />
+          <Cover x={1146} y={337} />
         </g>
         <g className="receiver">
           <PlayerShadow x={1288} y={467} scale={0.85} />
-          <Receiver x={1279} y={343} />
+          <Catcher x={1279} y={343} />
         </g>
         <g className="pass">
           <PassTrail x={230} y={231} />

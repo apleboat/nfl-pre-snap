@@ -122,7 +122,6 @@
 /* Final call to action. The art is fixed to the bottom and grows with the page. */
 .final { position: relative; isolation: isolate; overflow: clip; min-height: calc(54.86vw + clamp(0px, (1440px - 100vw) * 0.34, 230px)); border-top: 1px solid var(--line); }
 .final > svg { position: absolute; bottom: 0; left: 0; z-index: -1; width: 100%; height: auto; overflow: visible; }
-.finalPaint { fill: #1c4526; font: 280px var(--display); }
 .finalCopy { padding-top: 88px; }
 .finalCopy h2 { font: 64px/62px var(--display); text-transform: uppercase; }
 .finalCopy p { margin: 20px 0 28px; color: var(--soft); font-size: 19px; line-height: 28px; letter-spacing: -0.01em; }
@@ -235,13 +234,14 @@
   .finalCopy .actions { gap: 8px; }
   .finalCopy .actions :global(.action) { flex: 1 1 0; width: auto; }
   .star { flex-basis: 100%; }
-  .finalSky { display: none; }
-  .finalWest { transform: translate(0, -512px) scale(1.477); }
-  .finalEast { transform: translate(-685px, -512px) scale(1.477); }
-  .finalTurf { transform: translate(0, -687px) scale(1.846); }
-  .finalPaint { transform: translate(-40px, -206px) scale(1.055); }
-  .finalPost { transform: translate(-826px, -603px) scale(1.67); }
-  .finalReceiver { transform: translate(-1049px, -716px) scale(1.846); }
+  .finalSky, .finalShadows { display: none; }
+  .finalWest { transform: translate(0, -615px) scale(1.477); }
+  .finalEast { transform: translate(-685px, -615px) scale(1.477); }
+  .finalTurf { transform: translate(0, -816px) scale(1.846); }
+  .finalPost { transform: translate(-554px, -607px) scale(1.477); }
+  .finalTrail { transform: translate(-1051px, -791px) scale(1.899, 2.057); }
+  .finalKick { transform: translate(-1030px, -661px) scale(1.846); }
+  .finalBall { transform: translate(-992px, -720px) scale(1.846); }
 
   .footer { padding: 48px 0 20px; }
   .footer > div:first-child { flex-direction: column; gap: 32px; padding-bottom: 32px; }

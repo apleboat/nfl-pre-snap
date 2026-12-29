@@ -64,7 +64,7 @@ Null and zero mean different things. Week 1 has no earlier games, so its average
 - Presets: the `presets` list in `demo-card.tsx`.
 - API reference rows: `endpointGroups` in `requests.ts`.
 - Homepage layout: `home.module.css`. Shared component styles: `research.module.css`. A **CSS module** keeps its class names private to the files that import it, so the homepage can't restyle `/docs` by accident.
-- Players: `illustrations.tsx` draws them, `stadium.tsx` and `home-sections.tsx` place them.
+- Players: `illustrations.tsx` draws them, `stadium.tsx` and `home-sections.tsx` place them. The hero uses `<Stadium redrawn />` for the new player art. The coming soon page leaves `redrawn` out, so it keeps the old art. At launch, delete the old `Quarterback`, `Defender` and `Receiver` along with that prop.
 
 Then check your work from `web/`:
 
