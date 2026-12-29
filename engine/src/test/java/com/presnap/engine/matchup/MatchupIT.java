@@ -198,4 +198,113 @@ class MatchupIT {
         matchup(19).andExpect(status().isBadRequest());
         mvc.perform(get("/api/players/runner/matchup?season=2019")).andExpect(status().isBadRequest());
     }
+
+    private static final String SIMILAR = "/api/players/runner/similar-matchups?season=2019&week=";
+
+    private void peers() {
+        db.update("UPDATE nfl.player_week SET position='RB',targets=3,target_share=.12,carries=10 WHERE player_id='runner'");
+        db.update("""
+                INSERT INTO nfl.players(gsis_id,pfr_id,display_name,position)
+                SELECT id,id,id,pos FROM (VALUES ('close','HB'),('edge','RB'),('far','RB'),('wrong','WR'),('absent','RB')) x(id,pos)
+                """);
+        // Three games for X1-X3 followed by a move to Green Bay. Week four usage is deliberately extreme.
+        db.update("""
+                INSERT INTO nfl.player_week(player_id,game_id,season,week,season_type,position,team,targets,
+                                            target_share,carries,rushing_yards,receiving_yards)
+                SELECT p.gsis_id,s.game_id,2019,s.week,'REG',p.position,s.away_team,3,.12,
+                       CASE p.gsis_id WHEN 'far' THEN 16 WHEN 'edge' THEN 15 ELSE 10 END,50,10
+                FROM nfl.players p CROSS JOIN nfl.schedules s
+                WHERE p.gsis_id IN ('close','edge','far','wrong','absent') AND s.home_team='DET' AND s.week<=3
+                """);
+        db.update("""
+                INSERT INTO nfl.player_week(player_id,game_id,season,week,season_type,position,team,targets,
+                                            target_share,carries,rushing_yards,receiving_yards)
+                SELECT gsis_id,'2019_4_OAK_GB',2019,4,'REG',position,'GB',20,.8,40,
+                       CASE WHEN gsis_id='edge' THEN 0 ELSE 120 END,
+                       CASE WHEN gsis_id='edge' THEN NULL ELSE 30 END
+                FROM nfl.players WHERE gsis_id IN ('close','edge','far','wrong')
+                """);
+        db.update("""
+                INSERT INTO nfl.snaps(game_id,pfr_player_id,season,week,game_type,team,offense_snaps,offense_pct)
+                SELECT w.game_id,p.pfr_id,2019,w.week,'REG',w.team,40,.70
+                FROM nfl.player_week w JOIN nfl.players p ON p.gsis_id=w.player_id WHERE w.season=2019 AND w.week<=4
+                """);
+        db.update("INSERT INTO nfl.snaps(game_id,pfr_player_id,season,week,game_type,team,offense_snaps,defense_snaps,st_snaps) VALUES ('2019_4_OAK_GB','absent',2019,4,'REG','GB',0,0,0)");
+    }
+
+    @Test
+    void comparesOnlySamePositionAndPairsEachGameWithItsOwnPriorAverage() throws Exception {
+        peers();
+        mvc.perform(get(SIMILAR + 6)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.similarMatchups.defense").value("LV"))
+                .andExpect(jsonPath("$.similarMatchups.playerCount").value(2))
+                .andExpect(jsonPath("$.similarMatchups.games[*].playerId").value(contains("close","edge")))
+                .andExpect(jsonPath("$.similarMatchups.games[0].team").value("GB"))
+                .andExpect(jsonPath("$.similarMatchups.games[0].role.weeks").value(contains(1,2,3)))
+                .andExpect(jsonPath("$.similarMatchups.games[0].role.metrics.carries.value").value(10))
+                .andExpect(jsonPath("$.similarMatchups.games[0].stats.rushingYards.difference").value(70))
+                .andExpect(jsonPath("$.similarMatchups.games[1].stats.rushingYards.value").value(0))
+                .andExpect(jsonPath("$.similarMatchups.summary.rushingYards.gameAverage").value(60))
+                .andExpect(jsonPath("$.similarMatchups.summary.rushingYards.difference").value(10))
+                .andExpect(jsonPath("$.similarMatchups.summary.receivingYards.games").value(1))
+                .andExpect(jsonPath("$.similarMatchups.warnings").value(hasItem(containsString("Small sample"))));
+        db.update("UPDATE nfl.snaps SET offense_pct=NULL WHERE week=1 AND pfr_player_id IN ('edge','close')");
+        matchup(6).andExpect(jsonPath("$.similarMatchups.gameCount").value(0))
+                .andExpect(jsonPath("$.similarMatchups.warnings").value(hasItem(containsString("Insufficient workload"))));
+    }
+
+    @Test
+    void preservesOpponentStatusesAndSelectedWeekTrades() throws Exception {
+        mvc.perform(get(SIMILAR + 5)).andExpect(jsonPath("$.status").value("BYE"))
+                .andExpect(jsonPath("$.similarMatchups").doesNotExist());
+        mvc.perform(get(SIMILAR + 18)).andExpect(status().isNotFound());
+        mvc.perform(get(SIMILAR.replace("runner","unknown") + 6)).andExpect(status().isNotFound());
+        db.update("UPDATE nfl.weekly_rosters SET team='OAK' WHERE week=6");
+        mvc.perform(get(SIMILAR + 6)).andExpect(jsonPath("$.similarMatchups.defense").value("DET"));
+        db.update("DELETE FROM nfl.weekly_rosters WHERE gsis_id='runner'");
+        mvc.perform(get(SIMILAR + 1)).andExpect(jsonPath("$.status").value("TEAM_UNKNOWN"));
+    }
+
+    @Test
+    void keepsBothCutoffsAndAppendsOnlyTheSelectedPlayersReplay() throws Exception {
+        peers();
+        String before = body(SIMILAR + 6);
+        assertThat(before).isEqualTo(body(SIMILAR + "6&includeActual=false")).doesNotContain("\"actual\"");
+        String replay = body(SIMILAR + "6&includeActual=true");
+        assertThat(replay).startsWith(before.substring(0,before.length()-1) + ",\"actual\":{");
+        var json = tools.jackson.databind.json.JsonMapper.builder().build();
+        var expected = json.readTree(before).get("similarMatchups");
+        assertThat(json.readTree(body("/api/players/runner/matchup?season=2019&week=6")).get("similarMatchups"))
+                .isEqualTo(expected);
+        assertThat(json.readTree(body("/api/players/runner/replay?season=2019")).get("weeks").get(5).get("similarMatchups"))
+                .isEqualTo(expected);
+        db.update("""
+                INSERT INTO nfl.player_week(player_id,game_id,season,week,season_type,position,team,carries)
+                VALUES ('close','2019_5_X2_X1',2019,5,'REG','RB','X1',100),
+                       ('edge','2019_6_OAK_DET',2019,6,'REG','RB','DET',100),
+                       ('close','2019_7_MIN_OAK',2019,7,'REG','RB','MIN',100)
+                """);
+        assertThat(body(SIMILAR + 6)).isEqualTo(before);
+        db.update("UPDATE nfl.player_week SET targets=100, rushing_yards=12345 WHERE season=2019 AND week>=6");
+        db.update("UPDATE nfl.schedules SET home_score=777 WHERE week>=6");
+        assertThat(body(SIMILAR + 6)).isEqualTo(before);
+        assertThat(body(SIMILAR + "6&includeActual=true")).isNotEqualTo(replay);
+    }
+
+    @Test
+    void separatesRepeatAppearancesFromDistinctPlayersAndIgnoresSelf() throws Exception {
+        peers();
+        // One peer also faced Oakland in Week 5. Week 4 belongs in that game's baseline.
+        game(5, "GB", "OAK", 21, 10, 200, 120);
+        db.update("UPDATE nfl.player_week SET carries=10, targets=3, target_share=.12 WHERE player_id='close' AND week=4");
+        db.update("""
+                INSERT INTO nfl.player_week(player_id,game_id,season,week,season_type,position,team,carries,rushing_yards)
+                VALUES ('close','2019_5_OAK_GB',2019,5,'REG','RB','GB',11,75),
+                       ('runner','2019_5_OAK_GB',2019,5,'REG','RB','GB',10,65)
+                """);
+        matchup(6).andExpect(jsonPath("$.similarMatchups.playerCount").value(2))
+                .andExpect(jsonPath("$.similarMatchups.gameCount").value(3))
+                .andExpect(jsonPath("$.similarMatchups.games[*].playerId").value(contains("close","close","edge")))
+                .andExpect(jsonPath("$.similarMatchups.games[1].stats.rushingYards.prior.value").value(67.5));
+    }
 }

@@ -16,6 +16,7 @@ public record Matchup(
         Opponent opponent,
         ReceivingLog player,
         DefenseLog defense,
+        SimilarMatchups similarMatchups,
         List<String> warnings) {
 
     public enum Status { SCHEDULED, BYE, TEAM_UNKNOWN }

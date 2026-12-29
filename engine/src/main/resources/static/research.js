@@ -21,7 +21,11 @@ let directoryRequest, statsRequest;
 
 async function get(url, signal) {
   const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error('Request failed (' + response.status + ')');
+  if (!response.ok) {
+    const error = new Error('Request failed (' + response.status + ')');
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 }
 
@@ -150,8 +154,23 @@ async function choose(player, preserve = false) {
   if ($('beforeWeek').value) params.set('beforeWeek', $('beforeWeek').value);
   if (replaying()) params.set('includeActual', 'true');
   try {
-    report = await get('/api/players/' + encodeURIComponent(player.playerId) + '/stats?' + params, signal);
-    if (!report.games.length && !report.actual) {
+    const base = '/api/players/' + encodeURIComponent(player.playerId);
+    const week = $('beforeWeek').value;
+    let matchup;
+    if (week) {
+      params.delete('beforeWeek');
+      params.set('week', week);
+      try {
+        matchup = await get(base + '/matchup?' + params, signal);
+      } catch (error) {
+        // Stats still supports replay of a week missing from the schedule.
+        if (error.status !== 404) throw error;
+      }
+    }
+    const data = matchup ? { ...matchup.player, actual: matchup.actual } : await get(base + '/stats?' + params, signal);
+    if (signal.aborted) return;
+    report = data;
+    if (!report.games.length && !report.actual && !week) {
       return status(
         player.playerName + ' · No appearances in this game window. ' + report.signalStatus,
       );
@@ -160,7 +179,7 @@ async function choose(player, preserve = false) {
     const position = last?.position || player.position;
     $('identity').textContent = [
       position,
-      last?.team || player.team,
+      matchup?.team?.code || last?.team || (!week && player.team),
       report.season,
       $('beforeWeek').selectedOptions[0].text,
     ]
@@ -168,6 +187,7 @@ async function choose(player, preserve = false) {
       .join(' · ');
     $('name').textContent = player.playerName;
     if (!preserve || !$('group').value) $('group').value = defaultGroup(position);
+    renderSimilar(matchup, week);
     renderSignals();
     $('status').textContent = '';
     $('report').hidden = false;
@@ -306,6 +326,62 @@ const replaying = () => $('replay').getAttribute('aria-pressed') === 'true' && !
 
 const metricKey = (name) => name.replace(/[A-Z]/g, (letter) => '_' + letter.toLowerCase());
 const continued = (answer) => answer == null ? 'Unknown' : answer ? 'Continued' : 'Did not continue';
+
+function renderSimilar(matchup, week) {
+  $('similar').hidden = !week;
+  if (!week) return;
+  const data = matchup?.similarMatchups;
+  $('similarTitle').textContent = data ? 'Similar matchups against ' + data.defense : 'Similar matchups';
+  $('similarChoice').hidden = !data?.gameCount;
+  $('similarMethod').hidden = !data || !Object.keys(data.limits).length;
+  $('similarWarnings').textContent = data?.warnings.join(' ') || '';
+  $('similarTable').replaceChildren();
+  if (!data) {
+    $('similarCount').textContent = matchup?.message || 'No regular-season schedule loaded for Week ' + week + '.';
+    return;
+  }
+  const { position, playerCount, gameCount, limits, selectedRole, games, summary } = data;
+  const metrics = Object.keys(limits);
+  const title = (m) => label(metricKey(m));
+  const number = (n, m) => format(n, metricKey(m));
+  const gap = (n, m) => n == null ? '–' : (n > 0 ? '+' : '') +
+    (m.endsWith('Share') ? +(100 * n).toFixed(2) + ' pp' : number(n, m));
+  const name = (g) => escape(g.playerName) + ' · ' + escape(g.team);
+  $('similarCount').textContent = playerCount + ' comparable players · ' + gameCount +
+    ' earlier games · ' + (position || 'Unknown position') + ' · Before Week ' + week;
+  $('similarRule').textContent = 'Each player needs three earlier values per metric. We compare same-position ' +
+    'averages before each game, keeping up to eight games closest on their largest relative gap. Limits are ' +
+    metrics.map((m) => title(m) + ' ' + gap(limits[m], m).replace('+', '±')).join(', ') +
+    '. Parentheses show games with data. A dash means unavailable.';
+  const roleRow = (who, role) => '<tr><td>' + who + '</td>' + metrics.map((m) =>
+    '<td>' + number(role.metrics[m].value, m) + ' (' + role.metrics[m].count + ')</td>').join('') + '</tr>';
+  $('roleTable').innerHTML = '<table><thead><tr><th>Pre-game role</th>' +
+    metrics.map((m) => '<th>' + title(m) + '</th>').join('') + '</tr></thead><tbody>' +
+    roleRow(escape(matchup.playerName), selectedRole) +
+    games.map((g) => roleRow(name(g) + ' · W' + g.week, g.role)).join('') + '</tbody></table>';
+  if (!gameCount) return;
+  const select = $('similarMetric');
+  const previous = select.value;
+  options('similarMetric', Object.keys(summary), null, title);
+  select.value = Object.hasOwn(summary, previous) ? previous :
+    position === 'QB' ? 'passingYards' : ['RB', 'FB'].includes(position) ? 'rushingYards' : 'receivingYards';
+  function drawComparison() {
+    const metric = select.value;
+    const combined = summary[metric];
+    const cells = (prior, game, difference) => '<td>' + number(prior, metric) + '</td><td class="current">' +
+      number(game, metric) + '</td><td>' + gap(difference, metric) + '</td>';
+    $('similarTable').innerHTML = '<table><thead><tr><th>Player · Team</th><th>Week</th>' +
+      '<th>Own prior avg</th><th>vs ' + escape(data.defense) + '</th><th>Difference</th></tr></thead><tbody>' +
+      games.map((g) => {
+        const stat = g.stats[metric];
+        return '<tr><td>' + name(g) + '</td><td>' + g.week + '</td>' +
+          cells(stat.prior.value, stat.value, stat.difference) + '</tr>';
+      }).join('') + '</tbody><tfoot><tr><td>Mean · ' + combined.games + ' paired games</td><td></td>' +
+      cells(combined.priorAverage, combined.gameAverage, combined.difference) + '</tr></tfoot></table>';
+  }
+  select.onchange = drawComparison;
+  drawComparison();
+}
 
 function followUps(actual, onlyPairs = false) {
   const rows = [];

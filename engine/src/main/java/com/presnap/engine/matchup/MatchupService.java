@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -21,8 +22,10 @@ import com.presnap.engine.receiving.Trends;
 class MatchupService {
     private final MatchupRepository repository;
     private final ReceivingLogService playerLogs;
+    private final SimilarMatchupRepository comparisons;
 
-    MatchupService(MatchupRepository repository, ReceivingLogService playerLogs) {
+    MatchupService(MatchupRepository repository, ReceivingLogService playerLogs, SimilarMatchupRepository comparisons) {
+        this.comparisons = comparisons;
         this.repository = repository;
         this.playerLogs = playerLogs;
     }
@@ -36,16 +39,17 @@ class MatchupService {
         var log = playerLogs.getLog(playerId, season, week).orElse(null);
         if (log == null) return Optional.empty();
 
-        return Optional.of(build(log));
+        return Optional.of(build(log, () -> comparisons.forPosition(season, week, log.position())));
     }
 
     List<Matchup> season(String playerId, int season) {
         int last = repository.lastWeek(season);
         if (last == 0) return List.of();
-        return playerLogs.seasonLogs(playerId, season, last).stream().map(this::build).toList();
+        var rows = comparisons.before(season, last);
+        return playerLogs.seasonLogs(playerId, season, last).stream().map(log -> build(log, () -> rows)).toList();
     }
 
-    private Matchup build(ReceivingLog log) {
+    private Matchup build(ReceivingLog log, Supplier<List<SimilarMatchupRepository.Appearance>> rows) {
         String playerId = log.playerId();
         int season = log.season();
         int week = log.cutoffWeek();
@@ -88,9 +92,10 @@ class MatchupService {
         log.warnings().forEach(warning -> warnings.add("Player: " + warning));
         if (defense != null) defense.warnings().forEach(warning -> warnings.add("Defense: " + warning));
 
+        var similar = defense == null ? null : SimilarMatchups.find(playerId, log.position(), week, defense, rows.get());
         return new Matchup(playerId, log.playerName(), season, week, status, message,
                 entry == null ? null : new Matchup.Team(entry.team(), entry.week(), entry.source()),
-                opponent, log, defense, warnings);
+                opponent, log, defense, similar, warnings);
     }
 
     /** Empty when the team has no schedule in that season. */

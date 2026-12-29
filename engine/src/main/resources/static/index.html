@@ -71,6 +71,20 @@
             </div>
             <label>Stat group<select id="group"></select></label>
           </div>
+          <div id="similar" hidden>
+            <div class="row">
+              <h3 id="similarTitle">Similar matchups</h3>
+              <label id="similarChoice">Compare<select id="similarMetric"></select></label>
+            </div>
+            <p id="similarCount"></p>
+            <div class="scroll" id="similarTable" tabindex="0" aria-label="Comparable games and earlier averages"></div>
+            <p id="similarWarnings"></p>
+            <details id="similarMethod">
+              <summary>How players qualify</summary>
+              <p id="similarRule"></p>
+              <div class="scroll" id="roleTable" tabindex="0" aria-label="Workload before each game"></div>
+            </details>
+          </div>
           <h3>Signals</h3>
           <p id="signalsNote"></p>
           <ul id="signals"></ul>

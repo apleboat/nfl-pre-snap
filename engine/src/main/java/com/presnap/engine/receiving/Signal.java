@@ -1,7 +1,9 @@
 package com.presnap.engine.receiving;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -45,6 +47,13 @@ public record Signal(String metric, String direction, double recentAverage, doub
             case "WR", "TE" -> List.of(TARGETS, TARGET_SHARE, SNAP_SHARE);
             default -> List.of();
         };
+    }
+
+    /** Similar roles use the same units as a notable change in usage. */
+    public static Map<String, Double> roleLimits(String position) {
+        var limits = new LinkedHashMap<String, Double>();
+        for (var rule : rules(position)) limits.put(rule.metric(), rule.minimumChange());
+        return limits;
     }
 
     static boolean supported(String position) {
