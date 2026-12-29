@@ -11,7 +11,7 @@
   <body>
     <header>
       <div>
-        <img src="/presnap.svg" alt="PRESNAP" width="140" />
+        <a href="/" aria-label="PRESNAP home"><img src="/presnap.svg" alt="PRESNAP" width="140" /></a>
         <h1>Player research</h1>
         <span>Regular season · nflverse</span>
       </div>
@@ -30,20 +30,21 @@
           <button id="previousWeek" disabled>← Previous week</button>
           <button id="nextWeek">Next week →</button>
         </div>
-        <button id="replay" aria-pressed="false" disabled>Show actual result</button>
+        <button id="replay" aria-pressed="false" hidden>Show actual result</button>
         <details id="directory" open>
           <summary>Find a player <span id="count"></span></summary>
           <input
             id="q"
             type="search"
             aria-label="Search players"
-            placeholder="Search players…"
+            placeholder="Search by name…"
             autocomplete="off"
           />
           <div class="pair">
             <select id="position" aria-label="Position"></select>
             <select id="team" aria-label="Team"></select>
           </div>
+          <button id="resetFilters" hidden>Clear search and filters</button>
           <div id="results" aria-label="Players">Loading players…</div>
         </details>
       </aside>
@@ -146,7 +147,7 @@
             </div>
           </div>
           <div id="stats" role="tabpanel" aria-labelledby="tab-stats" tabindex="0">
-            <div id="summary"></div>
+            <div id="summary" role="group" aria-label="Player stats. Select a stat to chart it."></div>
             <div class="row controls">
               <select aria-label="Chart metric" id="metric"></select>
               <div id="windows" role="group" aria-label="Games used">
@@ -155,8 +156,9 @@
                 <button data-size="5">Last 5</button>
               </div>
             </div>
-            <div id="caption"></div>
+            <div id="caption" aria-live="polite"></div>
             <div class="scroll"><div id="chart"></div></div>
+            <p id="chartHint">Select a week to inspect the game, matchup or replay.</p>
             <p id="notes"></p>
             <div class="row">
               <h3>Game log</h3>
@@ -167,5 +169,19 @@
         </div>
       </section>
     </main>
+    <dialog id="game" aria-labelledby="gameTitle">
+      <form method="dialog">
+        <div class="row">
+          <h2 id="gameTitle"></h2>
+          <button aria-label="Close game" autofocus>Close</button>
+        </div>
+        <p id="gamePlayer"></p>
+        <dl id="gameStats"></dl>
+        <div class="row">
+          <button value="matchup">Pregame matchup</button>
+          <button value="replayPanel">Show replay</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

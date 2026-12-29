@@ -173,7 +173,7 @@ select:hover {
   outline-offset: -3px;
 }
 #results {
-  max-height: max(270px, calc(100dvh - 370px));
+  max-height: max(180px, calc(100dvh - 465px));
   overflow: auto;
   margin: 12px -6px 0;
   scrollbar-width: thin;
@@ -223,18 +223,28 @@ select:hover {
   margin: 22px 0;
   background: var(--surface);
   border-radius: 10px;
-  padding: 16px 0;
-  gap: 0;
+  padding: 5px;
+  gap: 2px;
   overflow: auto;
 }
-#summary div {
+#summary > * {
   flex: 1;
-  padding: 0 14px;
-  border-left: 1px solid var(--line);
+  padding: 11px 10px;
+  border: 0;
+  text-align: left;
+  background: transparent;
+  min-width: max-content;
   white-space: nowrap;
 }
-#summary div:first-child {
-  border: 0;
+#summary button:hover {
+  background: var(--active);
+}
+#summary button[aria-pressed=true] {
+  color: var(--positive);
+  background: var(--accent-soft);
+}
+#summary button[aria-pressed=true] small {
+  color: inherit;
 }
 #summary strong {
   display: block;
@@ -283,7 +293,7 @@ select:hover {
   display: flex;
   position: relative;
   height: 195px;
-  margin: 30px 0 32px;
+  margin: 24px 0 52px;
   border-block: 1px solid var(--line);
   background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 25%;
 }
@@ -443,13 +453,17 @@ tbody tr:hover td {
     font-size: 14px;
     padding-left: 12px;
   }
+}
+@container (max-width: 690px) {
   #summary {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    row-gap: 14px;
+    row-gap: 2px;
   }
-  #summary div {
-    padding: 0 8px;
+  #summary > * {
+    padding: 8px 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
     white-space: normal;
   }
   #chart {
@@ -667,5 +681,100 @@ tbody tr:hover td {
   }
   #views button {
     padding: 11px 4px;
+  }
+}
+
+header a, header img {
+  display: block;
+}
+header a:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: 5px;
+}
+#views {
+  scroll-margin-top: 12px;
+}
+#resetFilters, #log button, #weeklyList button {
+  color: var(--positive);
+  font-weight: 500;
+  font-size: 14px;
+}
+#resetFilters, #log button {
+  border: 0;
+  padding: 5px 3px;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#weeklyList button {
+  margin-bottom: 14px;
+}
+#log td:first-child {
+  padding-block: 4px;
+}
+button.slot {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+}
+.slot .opponent {
+  top: calc(100% + 23px);
+  font-weight: 500;
+  font-size: 11px;
+}
+button.slot:is(:hover, :focus-visible) {
+  background: var(--surface);
+  color: var(--positive);
+}
+button.slot:is(:hover, :focus-visible) i {
+  background: var(--ink);
+}
+#chartHint {
+  color: var(--secondary);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+#game {
+  color: var(--ink);
+  width: min(430px, 94vw);
+  border: 0;
+  border-radius: 14px;
+  padding: clamp(16px, 4vw, 26px);
+}
+#game::backdrop {
+  background: rgb(6 18 23 / 55%);
+}
+#gamePlayer {
+  color: var(--secondary);
+}
+#gameStats {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-block: 18px;
+}
+#gameStats > * {
+  border-bottom: 1px solid var(--line);
+  padding: 6px;
+  margin: 0;
+}
+#gameStats dd {
+  font-weight: 600;
+  text-align: right;
+}
+#gameStats > :nth-child(-n+2) {
+  background: var(--accent-soft);
+}
+#game button[value] {
+  flex: 1;
+  font-weight: 500;
+}
+#game button[value=matchup] {
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (max-width: 760px) {
+  #q, aside select {
+    font-size: 16px;
   }
 }

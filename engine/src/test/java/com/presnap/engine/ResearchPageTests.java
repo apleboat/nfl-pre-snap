@@ -24,6 +24,13 @@ class ResearchPageTests {
     }
 
     @Test
+    void servesHomeLinkAndGameActions() {
+        assertThat(mvc.get().uri("/index.html")).hasStatusOk().bodyText()
+                .contains("<a href=\"/\" aria-label=\"PRESNAP home\"><img src=\"/presnap.svg\"",
+                        "<dialog id=\"game\"", "value=\"matchup\"", "value=\"replayPanel\"");
+    }
+
+    @Test
     void servesMatchingTabsAndResearchPanels() {
         var page = assertThat(mvc.get().uri("/index.html")).hasStatusOk().bodyText();
         for (String id : new String[]{"stats", "signalsView", "weekly", "matchup",

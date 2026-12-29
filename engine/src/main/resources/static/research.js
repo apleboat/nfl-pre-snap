@@ -73,6 +73,7 @@ function selectView(id) {
   syncPanels();
   if (view === 'weekly') loadWeekly(currentPage);
   if (view === 'defense') loadDefense();
+  if (view === 'stats') showLatestGames();
 }
 
 viewTabs.forEach((tab, index) => {
@@ -86,6 +87,12 @@ viewTabs.forEach((tab, index) => {
     viewTabs[next].click();
   };
 });
+
+function openView(id) {
+  selectView(id);
+  $('tab-' + id).focus({ preventScroll: true });
+  $('views').scrollIntoView({ block: 'start' });
+}
 
 function setWeek(week) {
   $('beforeWeek').value = String(week);
@@ -253,6 +260,7 @@ function filter(preferred = selected?.playerId) {
       (!$('team').value || p.team === $('team').value) &&
       normalize(p.playerName).includes(query),
   );
+  $('resetFilters').hidden = !$('q').value && !$('team').value && !$('position').value;
   $('count').textContent = playerCount(matches.length);
   limit = 60;
   $('results').scrollTop = 0;
@@ -260,6 +268,17 @@ function filter(preferred = selected?.playerId) {
   if (!player || player !== selected) choose(player);
   renderList();
 }
+
+$('resetFilters').onclick = () => {
+  $('q').value = $('team').value = $('position').value = '';
+  filter();
+  loadWeekly();
+  $('q').focus();
+};
+
+$('q').onkeydown = (event) => {
+  if (event.key === 'Enter' && matches.length && !event.isComposing) $('results').querySelector('button').click();
+};
 
 function renderList() {
   const list = $('results');
@@ -283,7 +302,7 @@ function renderList() {
       button.setAttribute('aria-current', 'true');
       if (view === 'weekly' || view === 'defense') selectView('stats');
       if (matchMedia('(max-width: 760px)').matches) $('directory').open = false;
-      choose(player);
+      if (player !== selected || !report) choose(player);
     };
     list.append(button);
   }
@@ -463,6 +482,20 @@ async function loadWeekly(page = 0) {
         list.append(result, ...followUps(entry.actual, only));
       }
       block.append(heading, list);
+      const player = roster.find(p => p.playerId === entry.playerId);
+      if (player) {
+        const open = document.createElement('button');
+        open.textContent = 'Research ' + entry.playerName;
+        open.onclick = () => {
+          $('q').value = '';
+          // Weekly filters use the team at the cutoff. The directory can show a later team after a trade.
+          if ($('team').value && $('team').value !== player.team) $('team').value = '';
+          if ($('position').value && $('position').value !== player.position) $('position').value = '';
+          filter(player.playerId);
+          openView('signalsView');
+        };
+        block.append(open);
+      }
       $('weeklyList').append(block);
     }
     $('previousPage').disabled = page === 0;
@@ -697,21 +730,13 @@ function draw() {
   const games = report.games.slice(-size);
   const group = $('group').value;
   const metric = $('metric').value;
-  $('summary').innerHTML =
-    '<div><small>Games</small><strong>' +
-    games.length +
-    '</strong></div>' +
-    groups[group]
-      .slice(0, 5)
-      .map(
-        (key) =>
-          '<div><small>' +
-          label(key) +
-          '</small><strong>' +
-          format(total(games, key), key) +
-          '</strong></div>',
-      )
-      .join('');
+  $('summary').innerHTML = '<div><small>Games</small><strong>' + games.length + '</strong></div>' +
+    groups[group].slice(0, 5).map(key =>
+      '<button data-key="' + key + '" aria-pressed="' + (key === metric) + '">' +
+      '<small>' + label(key) + '</small><strong>' + format(total(games, key), key) + '</strong></button>'
+    ).join('');
+  $('chartHint').hidden = !games.length;
+  $('chart').hidden = !games.length;
   const windowStats = size ? report.trends['last' + size] : report.trends.season;
   const notes = [...windowStats.warnings];
   if (group === 'Receiving') {
@@ -740,11 +765,11 @@ function draw() {
     games
       .map(
         (g) =>
-          '<tr><td>' +
-          g.week +
+          '<tr><td><button data-game="' + g.week + '">' +
+          'W' + g.week +
           ' · ' +
           escape(g.opponent) +
-          '</td>' +
+          '</button></td>' +
           keys
             .map(
               (k) =>
@@ -761,13 +786,47 @@ function draw() {
     '</tbody></table>';
 }
 
+$('summary').onclick = event => {
+  const key = event.target.closest('[data-key]')?.dataset.key;
+  if (!key) return;
+  $('metric').value = key;
+  draw();
+  $('summary').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+};
+
+$('stats').addEventListener('click', event => {
+  const week = Number(event.target.closest('[data-game]')?.dataset.game);
+  if (!week) return;
+  const game = report.games.find(g => g.week === week);
+  const dialog = $('game');
+  dialog.dataset.week = week;
+  dialog.returnValue = '';
+  $('gameTitle').textContent = 'Week ' + week + ' · ' + game.team + ' vs ' + game.opponent;
+  $('gamePlayer').textContent = selected.playerName + ' · ' + report.season;
+  const keys = new Set([$('metric').value, ...groups[$('group').value]]);
+  $('gameStats').innerHTML = [...keys].map(key =>
+    '<dt>' + escape(label(key)) + '</dt><dd>' + escape(format(value(game, key), key)) + '</dd>'
+  ).join('');
+  dialog.showModal();
+});
+
+$('game').onclose = () => {
+  const id = $('game').returnValue;
+  if (!id) return;
+  setReplay(id === 'replayPanel');
+  setWeek($('game').dataset.week);
+  openView(id);
+};
+
 function chart(games, metric) {
   const values = games.map((g) => value(g, metric)).filter(Number.isFinite);
   const avg = values.reduce((a, b) => a + b, 0) / values.length;
-  $('caption').textContent =
-    (values.length
-      ? 'Dashed line · Average ' + format(avg, metric) + ' across ' + values.length + ' games'
-      : 'No recorded values') + '   ·   – indicates a missed week or unavailable data';
+  $('caption').textContent = !games.length
+    ? 'No games played in this window. Try a later week or another season.'
+    : values.length
+      ? 'Dashed line shows the average of ' + format(avg, metric) + ' across ' + values.length +
+        (values.length === 1 ? ' game.' : ' games.') + ' A dash means no recorded value.'
+      : 'No values recorded for this stat. Choose another metric.';
   const low = Math.min(0, ...values),
     high = Math.max(0, ...values);
   const scale = (low < 0 ? 72 : 86) / (high - low || 1);
@@ -776,16 +835,15 @@ function chart(games, metric) {
   let week = (size && games[0]?.week) || 1;
   for (const game of games) {
     while (week < game.week) slots.push({ week: week++ });
-    slots.push({ week: game.week, number: value(game, metric) });
+    slots.push({ week: game.week, game, number: value(game, metric) });
     week = game.week + 1;
   }
   const plot = $('chart');
-  plot.parentElement.scrollLeft = 0;
   plot.style.minWidth =
     slots.length * Math.max(36, ...values.map((n) => format(n, metric).length * 8 + 6)) + 'px';
   plot.innerHTML =
     slots
-      .map(({ week, number }) => {
+      .map(({ week, game, number }) => {
         const height = Math.abs(number || 0) * scale;
         const bottom = baseline - (number < 0 ? height : 0);
         const bar =
@@ -800,7 +858,8 @@ function chart(games, metric) {
               '%)"></i>';
         const offset = number < 0 ? '- 18px' : '+ 3px';
         return (
-          '<div class="slot">' +
+          (game ? '<button class="slot" data-game="' + week + '"><span class="opponent">' +
+            escape(game.opponent) + '</span>' : '<div class="slot">') +
           bar +
           '<b style="bottom:calc(' +
           (baseline + (number || 0) * scale) +
@@ -810,7 +869,7 @@ function chart(games, metric) {
           escape(format(number, metric)) +
           '</b><span>W' +
           week +
-          '</span></div>'
+          '</span>' + (game ? '</button>' : '</div>')
         );
       })
       .join('') +
@@ -818,6 +877,12 @@ function chart(games, metric) {
     baseline +
     '%"></div>' +
     (values.length ? '<div class="average" style="bottom:' + (baseline + avg * scale) + '%"></div>' : '');
+  showLatestGames();
+}
+
+function showLatestGames() {
+  const viewport = $('chart').parentElement;
+  viewport.scrollLeft = viewport.scrollWidth;
 }
 
 options(
@@ -851,8 +916,8 @@ $('beforeWeek').onchange = () => {
   $('previousWeek').disabled = week <= 1;
   $('nextWeek').disabled = week >= 18;
   // A full season has no single game to replay.
-  $('replay').disabled = !$('beforeWeek').value;
-  if ($('replay').disabled) setReplay(false);
+  $('replay').hidden = !week;
+  if (!week) setReplay(false);
   if (selected) choose(selected, true);
 };
 for (const id of ['q', 'position', 'team']) $(id).oninput = () => filter();
