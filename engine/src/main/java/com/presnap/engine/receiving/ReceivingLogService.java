@@ -1,12 +1,16 @@
 package com.presnap.engine.receiving;
 
 import java.util.ArrayList;
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.presnap.engine.matchup.TeammateAbsence;
+import com.presnap.engine.matchup.TeammateRepository;
 import com.presnap.engine.player.PlayerRepository;
 
 @Service
@@ -15,17 +19,26 @@ public class ReceivingLogService {
 
     private final Optional<SignalRepository> signalRepository;
 
-    public ReceivingLogService(PlayerRepository repository, Optional<SignalRepository> signalRepository) {
+    private final Optional<TeammateRepository> teammates;
+
+    public ReceivingLogService(PlayerRepository repository, Optional<SignalRepository> signalRepository,
+                               Optional<TeammateRepository> teammates) {
+        this.teammates = teammates;
         this.signalRepository = signalRepository;
         this.repository = repository;
     }
 
-    public Optional<ReceivingLog> getLog(String playerId, int season, Integer beforeWeek) {
+    public Optional<ReceivingLog> getLog(String playerId, int season, Integer beforeWeek, String without) {
         int cutoff = beforeWeek == null ? 19 : beforeWeek;
         var games = repository.gamesBefore(playerId, season, cutoff);
         var profile = repository.profile(playerId);
         if (games.isEmpty() && profile.isEmpty()) return Optional.empty();
-        return Optional.of(build(playerId, season, beforeWeek, games, profile, null));
+        if (playerId.equals(without))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a different player as the teammate.");
+        if (without != null && repository.profile(without).isEmpty())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown teammate " + without);
+        var evidence = teammates.map(t -> t.history(season, games)).orElse(List.of());
+        return Optional.of(build(playerId, season, beforeWeek, games, profile, null, evidence, without));
     }
 
     // Load the two league-wide inputs once. Each board only receives its own prefix.
@@ -38,13 +51,15 @@ public class ReceivingLogService {
         var source = signalRepository.orElseThrow();
         var data = lastWeek <= 9 ? null : new SeasonData(source.rows(season, lastWeek),
                 source.passes(season, lastWeek, ""));
+        var evidence = teammates.orElseThrow().history(season, games);
         return IntStream.rangeClosed(1, lastWeek).mapToObj(week ->
-                build(id, season, week, games.stream().filter(g -> g.week() < week).toList(), profile, data))
+                build(id, season, week, games.stream().filter(g -> g.week() < week).toList(), profile, data, evidence, null))
                 .toList();
     }
 
     private ReceivingLog build(String playerId, int season, Integer beforeWeek, List<ReceivingLog.Game> games,
-                               Optional<PlayerRepository.Player> profile, SeasonData data) {
+                               Optional<PlayerRepository.Player> profile, SeasonData data,
+                               List<TeammateRepository.Evidence> evidence, String without) {
         int cutoff = beforeWeek == null ? 19 : beforeWeek;
 
         // Never consult a later game for identity, even before the first appearance.
@@ -74,7 +89,8 @@ public class ReceivingLogService {
                 receiving.yardsPerGame(), Trends.average(healthyYards, healthyGames));
         return new ReceivingLog(playerId, name, position, season, beforeWeek, games.size(),
                 IntStream.rangeClosed(cutoff, 18).boxed().toList(), caveats, totals, games,
-                trends, signals(playerId, position, season, cutoff, games, data), trends.season().warnings());
+                trends, signals(playerId, position, season, cutoff, games, data),
+                TeammateAbsence.report(playerId, position, games, evidence, without), trends.season().warnings());
     }
 
     private SignalBoard.Summary signals(String id, String position, int season, int cutoff,

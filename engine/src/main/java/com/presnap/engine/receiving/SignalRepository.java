@@ -17,8 +17,16 @@ class SignalRepository {
     }
 
     record Row(String id, String name, String position, String team, String game, int week,
-               boolean played, boolean absent, Integer snaps, Integer targets, Double targetShare,
+               boolean hasStats, Integer defense, Integer special, Integer snaps, Integer targets, Double targetShare,
                Double snapShare, Integer carries, Integer attempts) {
+        boolean played() {
+            return hasStats || SnapParticipation.from(snaps, defense, special, hasStats) == SnapParticipation.PLAYED;
+        }
+
+        boolean absent() {
+            return SnapParticipation.from(snaps, defense, special, hasStats) == SnapParticipation.DID_NOT_PLAY;
+        }
+
         Signal.Usage usage() {
             return new Signal.Usage(week, targets, targetShare, snapShare, carries, attempts);
         }
@@ -37,8 +45,8 @@ class SignalRepository {
                 SELECT player_id AS id, coalesce(w.player_display_name,s.player,p.display_name,player_id) AS name,
                        coalesce(w.position,s.position,p.position) AS position, coalesce(w.team,s.team) AS team,
                        game_id AS game, coalesce(w.week,s.week) AS week,
-                       w.player_id IS NOT NULL OR greatest(s.offense_snaps,s.defense_snaps,s.st_snaps,0)>0 AS played,
-                       (w.player_id IS NULL AND s.offense_snaps=0 AND s.defense_snaps=0 AND s.st_snaps=0) IS TRUE AS absent,
+                       w.player_id IS NOT NULL AS has_stats,
+                       s.defense_snaps::int AS defense, s.st_snaps::int AS special,
                        s.offense_snaps::int AS snaps,
                        CASE WHEN w.player_id IS NULL THEN 0 ELSE w.targets END AS targets,
                        CASE WHEN w.player_id IS NULL THEN 0 ELSE w.target_share END AS target_share,

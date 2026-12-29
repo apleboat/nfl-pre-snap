@@ -5,19 +5,22 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
-
-import com.presnap.engine.receiving.ReceivingLog;
-import com.presnap.engine.receiving.ReceivingLog.Game;
-import com.presnap.engine.receiving.Signal;
-import com.presnap.engine.receiving.SignalBoard.Player;
-import com.presnap.engine.receiving.SignalBoard.Summary;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import com.presnap.engine.matchup.ActualResult.Status;
 import com.presnap.engine.player.PlayerRepository;
+import com.presnap.engine.receiving.ReceivingLog.Game;
+import com.presnap.engine.receiving.ReceivingLog;
+import com.presnap.engine.receiving.Signal;
+import com.presnap.engine.receiving.SignalBoard.Player;
+import com.presnap.engine.receiving.SignalBoard.Summary;
+import com.presnap.engine.receiving.SnapParticipation;
 
 /** Looks up what happened in one week. Pregame services never call this class. */
 @Service
@@ -27,15 +30,25 @@ public class ReplayService {
     private final MatchupRepository matchups;
     private final ReplayRepository results;
 
-    ReplayService(PlayerRepository players, MatchupRepository matchups, ReplayRepository results) {
+    private final TeammateRepository teammates;
+
+    ReplayService(PlayerRepository players, MatchupRepository matchups, ReplayRepository results,
+                  TeammateRepository teammates) {
+        this.teammates = teammates;
         this.players = players;
         this.matchups = matchups;
         this.results = results;
     }
 
-    public record Request(String id, String name, String position, int week, Summary signals) {
+    public record Request(String id, String name, String position, int week, Summary signals,
+                          TeammateAbsence comparison) {
+        public Request(String id, String name, String position, int week, Summary signals) {
+            this(id, name, position, week, signals, null);
+        }
+
         static Request from(ReceivingLog log) {
-            return new Request(log.playerId(), log.playerName(), log.position(), log.cutoffWeek(), log.signalDetails());
+            return new Request(log.playerId(), log.playerName(), log.position(), log.cutoffWeek(), log.signalDetails(),
+                    log.teammateReport().teammateAbsence());
         }
     }
 
@@ -70,12 +83,26 @@ public class ReplayService {
         var histories = players.histories(List.copyOf(ids), season, cutoff);
         Map<String, List<DefenseLog.Game>> defenses = new HashMap<>();
         Map<Integer, Boolean> scheduled = new HashMap<>();
-        return requests.stream().map(request -> {
+        var games = requests.stream().map(request -> {
             boolean exists = scheduled.computeIfAbsent(request.week(), w -> matchups.weekExists(season, w));
-            var result = lookup(request, season, histories.get(request.id()), exists);
+            return lookup(request, season, histories.get(request.id()), exists);
+        }).toList();
+        boolean needsPeers = requests.stream().anyMatch(r -> r.comparison() != null
+                || !r.signals().teammates().isEmpty() || !r.signals().absences().isEmpty());
+        var evidence = needsPeers ? teammates.evidence(season,
+                games.stream().map(ActualResult::gameId).filter(Objects::nonNull).distinct().toList(),
+                games.stream().map(ActualResult::team).filter(Objects::nonNull).distinct().toList())
+                : List.<TeammateRepository.Evidence>of();
+        var byGame = evidence.stream().collect(Collectors.groupingBy(TeammateRepository.Evidence::gameId));
+        return IntStream.range(0, requests.size()).mapToObj(i -> {
+            var request = requests.get(i);
+            var result = games.get(i);
+            var statuses = byGame.getOrDefault(result.gameId(), List.of()).stream()
+                    .filter(r -> r.onTeam(result.team()))
+                    .collect(Collectors.toMap(TeammateRepository.Evidence::id, TeammateRepository.Evidence::status));
             var defense = result.opponent() == null ? List.<DefenseLog.Game>of()
                     : defenses.computeIfAbsent(result.opponent(), t -> matchups.defenseGamesBefore(t, season, cutoff));
-            return enrich(request, result, histories, defense, season);
+            return enrich(request, result, histories, defense, statuses);
         }).toList();
     }
 
@@ -130,7 +157,7 @@ public class ReplayService {
     }
 
     private ActualResult enrich(Request request, ActualResult result, Map<String, List<Game>> histories,
-                                List<DefenseLog.Game> defense, int season) {
+                                List<DefenseLog.Game> defense, Map<String, SnapParticipation> statuses) {
         var prior = histories.get(request.id()).stream().filter(g -> g.week() < request.week()).toList();
         var comparisons = ReplayComparison.player(request.position(), prior, result.game());
         var box = ReplayComparison.box(result.game());
@@ -138,9 +165,9 @@ public class ReplayService {
                 ReplayOutcomes.outcome(s, ReplayComparison.value(box, s.metric()))).toList();
         var teammates = new ArrayList<ReplayOutcomes.Teammate>();
         for (var t : request.signals().teammates())
-            teammates.add(teammate(t.player(), t.change(), result, histories, season));
+            teammates.add(teammate(t.player(), t.change(), result, histories, statuses));
         for (var a : request.signals().absences())
-            teammates.add(teammate(a.player(), null, result, histories, season));
+            teammates.add(teammate(a.player(), null, result, histories, statuses));
         var pairs = request.signals().connections().stream().map(c -> {
             var qb = c.quarterback();
             var receiver = c.receiver();
@@ -155,10 +182,19 @@ public class ReplayService {
                     "Compared with the earlier targets per game.");
         }).toList();
         var outcomes = new ReplayOutcomes(comparisons, changes, pairs, teammates,
-                result.opponent() == null ? Map.of() : ReplayComparison.defense(defense, request.week()));
+                result.opponent() == null ? Map.of() : ReplayComparison.defense(defense, request.week()),
+                participation(request.comparison(), statuses));
         return new ActualResult(result.status(), result.message(), result.week(), result.team(), result.opponent(),
                 result.venue(), result.gameId(), result.gameday(), result.teamScore(), result.opponentScore(),
                 result.game(), outcomes);
+    }
+
+    private static TeammateAbsence.Outcome participation(TeammateAbsence comparison,
+                                                         Map<String, SnapParticipation> statuses) {
+        if (comparison == null) return null;
+        var peer = comparison.teammate();
+        return new TeammateAbsence.Outcome(peer,
+                statuses.getOrDefault(peer.playerId(), SnapParticipation.PARTICIPATION_UNKNOWN));
     }
 
     private static Game appearance(Player player, ActualResult result, Map<String, List<Game>> histories) {
@@ -169,19 +205,15 @@ public class ReplayService {
     }
 
     private ReplayOutcomes.Teammate teammate(Player player, Signal signal, ActualResult result,
-                                             Map<String, List<Game>> histories, int season) {
+                                             Map<String, List<Game>> histories, Map<String, SnapParticipation> statuses) {
         Game game = appearance(player, result, histories);
-        Status status = game == null ? result.status() : Status.PLAYED;
-        if (game == null && result.gameId() != null) {
-            var team = matchups.teamAsOf(player.playerId(), season, result.week()).map(MatchupRepository.TeamEntry::team)
-                    .orElse(player.team());
-            boolean sameTeam = team != null && result.team().equals(TeamCodes.current(team))
-                    && histories.get(player.playerId()).stream().noneMatch(g -> g.week() == result.week());
-            if (result.teamScore() == null || result.opponentScore() == null) status = Status.NOT_PLAYED_YET;
-            else status = sameTeam && results.result(player.playerId(), result.team(), season, result.week())
-                    .map(ReplayRepository.Result::participationKnown).orElse(false)
-                    ? Status.DID_NOT_PLAY : Status.PARTICIPATION_UNKNOWN;
-        }
+        var participation = statuses.getOrDefault(player.playerId(), SnapParticipation.PARTICIPATION_UNKNOWN);
+        Status status = result.gameId() == null ? result.status() : switch (participation) {
+            case PLAYED -> Status.PLAYED;
+            case DID_NOT_PLAY -> Status.DID_NOT_PLAY;
+            case PARTICIPATION_UNKNOWN -> result.status() == Status.NOT_PLAYED_YET
+                    ? Status.NOT_PLAYED_YET : Status.PARTICIPATION_UNKNOWN;
+        };
         var change = signal == null ? null : ReplayOutcomes.outcome(signal,
                 ReplayComparison.value(ReplayComparison.box(game), signal.metric()));
         return new ReplayOutcomes.Teammate(player, status, change, game == null ? null : game.offenseSnaps());

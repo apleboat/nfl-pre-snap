@@ -30,15 +30,16 @@ class MatchupController {
 
     @GetMapping("/api/players/{playerId}/matchup")
     Replay<Matchup> matchup(@PathVariable String playerId, @RequestParam int season, @RequestParam int week,
+                            @RequestParam(required = false) String without,
                             @RequestParam(defaultValue = "false") boolean includeActual) {
-        var pregame = pregame(playerId, season, week);
+        var pregame = pregame(playerId, season, week, without);
         return new Replay<>(pregame, includeActual
                 ? replays.actual(pregame.player()) : null);
     }
 
-    private Matchup pregame(String playerId, int season, int week) {
+    private Matchup pregame(String playerId, int season, int week, String without) {
         requireWeek(season, week);
-        return service.matchup(playerId, season, week)
+        return service.matchup(playerId, season, week, without)
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Unknown player " + playerId));
     }
 
@@ -49,7 +50,7 @@ class MatchupController {
     @GetMapping("/api/players/{playerId}/similar-matchups")
     Replay<SimilarReport> similar(@PathVariable String playerId, @RequestParam int season, @RequestParam int week,
                                   @RequestParam(defaultValue = "false") boolean includeActual) {
-        var m = pregame(playerId, season, week);
+        var m = pregame(playerId, season, week, null);
         var report = new SimilarReport(playerId, m.playerName(), season, week, m.status(), m.message(),
                 m.team(), m.opponent(), m.similarMatchups(), m.warnings());
         return new Replay<>(report, includeActual ? replays.actual(m.player()) : null);

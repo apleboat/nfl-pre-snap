@@ -543,3 +543,34 @@ tbody tr:hover td {
     max-width: 125px;
   }
 }
+
+#absence {
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+}
+#absence p,
+#peerSuggestions {
+  margin-top: 10px;
+  line-height: 1.5;
+  font-size: 13px;
+  color: var(--secondary);
+}
+#peerSuggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#splitTable:not(:empty) {
+  margin-top: 12px;
+}
+#absence #splitActual:not(:empty) {
+  color: var(--ink);
+  font-weight: 500;
+}
+#absence label {
+  max-width: 100%;
+}
+#without {
+  width: 100%;
+}

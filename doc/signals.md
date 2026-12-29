@@ -47,7 +47,7 @@ The player’s own role comparison spans trades. `changedTeams` warns about mult
 
 Match the same game IDs on that team. For teammate role changes require all three recent games and at least three shared earlier games. Show the exact weeks used. Keep each teammate’s strongest change and show up to three, sorted by absolute change divided by that metric’s minimum. A change of 6 targets scores 2×. These changes happened together. One need not explain the other.
 
-A separate absence note requires at least 20 offensive snaps in at least three earlier games and at least half the earlier current-team games. This identifies repeated participation. All three recent games must explicitly record zero offensive, defensive and special-teams snaps with no box score. Missing reports leave the answer unknown. Explicit zeros are rare in this catalog.
+A separate absence note requires at least 20 offensive snaps in at least three earlier games and at least half the earlier current-team games. This identifies repeated participation. All three recent games must explicitly record zero offensive, defensive and special-teams snaps with no box score. Missing reports leave the answer unknown. Explicit zeros are rare in this catalog. The [teammate absence comparison](teammate-absence.md) uses this evidence across the season and requires a final score before counting a missed game.
 
 ## 5. Inspect quarterback connections
 

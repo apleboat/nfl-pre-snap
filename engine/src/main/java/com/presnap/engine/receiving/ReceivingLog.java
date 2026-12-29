@@ -3,6 +3,9 @@ package com.presnap.engine.receiving;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
+
+import com.presnap.engine.matchup.TeammateAbsence;
 
 /**
  * The response body for GET /api/players/{playerId}/receiving.
@@ -20,7 +23,8 @@ public record ReceivingLog(
         SeasonTotals totals,
         List<Game> games,
         Trends trends,
-        @com.fasterxml.jackson.annotation.JsonUnwrapped SignalBoard.Summary signalDetails,
+        @JsonUnwrapped SignalBoard.Summary signalDetails,
+        @JsonUnwrapped TeammateAbsence.Report teammateReport,
         List<String> warnings) {
 
     /** Season totals, added up from the games below. */

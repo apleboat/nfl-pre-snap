@@ -85,6 +85,19 @@
               <div class="scroll" id="roleTable" tabindex="0" aria-label="Workload before each game"></div>
             </details>
           </div>
+          <div id="absence">
+            <div class="row">
+              <h3>Teammate availability</h3>
+              <label>Compare games with and without<select id="without"></select></label>
+            </div>
+            <div id="peerSuggestions"></div>
+            <div id="splitResult" aria-live="polite">
+              <p id="splitWeeks"></p>
+              <div class="scroll" id="splitTable" tabindex="0" aria-label="Player averages by teammate participation"></div>
+              <p id="splitWarnings"></p>
+              <p id="splitActual"></p>
+            </div>
+          </div>
           <h3>Signals</h3>
           <p id="signalsNote"></p>
           <ul id="signals"></ul>

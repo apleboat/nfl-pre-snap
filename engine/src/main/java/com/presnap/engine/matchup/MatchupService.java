@@ -35,8 +35,8 @@ class MatchupService {
     }
 
     /** Empty when the player is unknown. A bye is a normal answer with no opponent. */
-    Optional<Matchup> matchup(String playerId, int season, int week) {
-        var log = playerLogs.getLog(playerId, season, week).orElse(null);
+    Optional<Matchup> matchup(String playerId, int season, int week, String without) {
+        var log = playerLogs.getLog(playerId, season, week, without).orElse(null);
         if (log == null) return Optional.empty();
 
         return Optional.of(build(log, () -> comparisons.forPosition(season, week, log.position())));

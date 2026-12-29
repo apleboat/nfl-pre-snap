@@ -2,6 +2,9 @@ package com.presnap.engine.matchup;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import com.presnap.engine.receiving.ReceivingLog;
 
 /** The response body for GET /api/players/{playerId}/matchup. */
@@ -18,6 +21,12 @@ public record Matchup(
         DefenseLog defense,
         SimilarMatchups similarMatchups,
         List<String> warnings) {
+
+    @JsonProperty
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public TeammateAbsence teammateAbsence() {
+        return player.teammateReport().teammateAbsence();
+    }
 
     public enum Status { SCHEDULED, BYE, TEAM_UNKNOWN }
 

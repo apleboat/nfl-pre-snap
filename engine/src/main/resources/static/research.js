@@ -17,7 +17,7 @@ let roster = [],
   report,
   limit,
   size = 0;
-let directoryRequest, statsRequest;
+let directoryRequest, statsRequest, splitRequest;
 
 async function get(url, signal) {
   const response = await fetch(url, { signal });
@@ -62,6 +62,7 @@ function rank(player) {
 async function seasonChanged() {
   directoryRequest?.abort();
   statsRequest?.abort();
+  splitRequest?.abort();
   directoryRequest = new AbortController();
   const { signal } = directoryRequest;
   const previous = selected?.playerId;
@@ -143,6 +144,7 @@ function renderList() {
 
 async function choose(player, preserve = false) {
   statsRequest?.abort();
+  splitRequest?.abort();
   statsRequest = new AbortController();
   const { signal } = statsRequest;
   selected = player;
@@ -188,6 +190,7 @@ async function choose(player, preserve = false) {
     $('name').textContent = player.playerName;
     if (!preserve || !$('group').value) $('group').value = defaultGroup(position);
     renderSimilar(matchup, week);
+    renderTeammates(preserve);
     renderSignals();
     $('status').textContent = '';
     $('report').hidden = false;
@@ -326,6 +329,86 @@ const replaying = () => $('replay').getAttribute('aria-pressed') === 'true' && !
 
 const metricKey = (name) => name.replace(/[A-Z]/g, (letter) => '_' + letter.toLowerCase());
 const continued = (answer) => answer == null ? 'Unknown' : answer ? 'Continued' : 'Did not continue';
+
+function renderTeammates(preserve) {
+  const select = $('without');
+  const previous = preserve ? select.value : '';
+  const peers = report.teammateOptions;
+  options('without', [], peers.length ? 'Select teammate' : 'No shared games');
+  for (const peer of peers) select.add(new Option(peer.playerName, peer.playerId));
+  select.disabled = !peers.length;
+  if (peers.some((p) => p.playerId === previous)) select.value = previous;
+  const suggestions = $('peerSuggestions');
+  suggestions.replaceChildren();
+  if (!report.suggestedTeammates.length) {
+    suggestions.textContent = peers.length
+      ? 'No regular teammates with confirmed absences and comparable workloads. Missing snap reports stay unknown.'
+      : 'No earlier appearances with a confirmed teammate in this window.';
+  } else {
+    suggestions.append('Suggested ');
+    for (const s of report.suggestedTeammates) {
+      const button = document.createElement('button');
+      button.textContent = s.teammate.playerName + ' · ' + label(metricKey(s.metric)) +
+        ' · ' + s.missedWeeks.length + ' missed';
+      button.onclick = () => {
+        select.value = s.teammate.playerId;
+        loadSplit();
+      };
+      suggestions.append(button);
+    }
+  }
+  loadSplit();
+}
+
+$('without').onchange = loadSplit;
+
+async function loadSplit() {
+  splitRequest?.abort();
+  const without = $('without').value;
+  $('splitResult').hidden = !without;
+  if (!without) return;
+  splitRequest = new AbortController();
+  const { signal } = splitRequest;
+  $('splitTable').replaceChildren();
+  $('splitWarnings').textContent = $('splitActual').textContent = '';
+  $('splitWeeks').textContent = 'Checking shared games…';
+  const params = new URLSearchParams({ season: report.season, without });
+  const base = '/api/players/' + encodeURIComponent(report.playerId);
+  if (report.cutoffWeek) params.set('week', report.cutoffWeek);
+  if (replaying()) params.set('includeActual', 'true');
+  try {
+    const path = report.cutoffWeek ? '/teammate-absence?' : '/stats?';
+    const data = await get(base + path + params, signal);
+    if (signal.aborted) return;
+    const { teammate, played, didNotPlay, unknownWeeks, difference, warnings } = data.teammateAbsence;
+    const describeWeeks = (group) => group.length ? weeks(group) : 'none';
+    $('splitWeeks').textContent = 'Weeks played · ' + describeWeeks(played.weeks) +
+      '  /  Didn’t play · ' + describeWeeks(didNotPlay.weeks) + '  /  Unknown · ' + describeWeeks(unknownWeeks);
+    const cell = (group, name) => '<td>' + format(group.averages[name], metricKey(name)) +
+      (group.counts[name] < group.gameCount ? ' (' + group.counts[name] + ')' : '') + '</td>';
+    $('splitTable').innerHTML = '<table><thead><tr><th>Per game</th><th>Played (' + played.gameCount +
+      ')</th><th>Didn’t play (' + didNotPlay.gameCount + ')</th><th>Difference</th>' +
+      (data.actual ? '<th>Week ' + data.actual.week + '</th>' : '') + '</tr></thead><tbody>' +
+      Object.entries(difference).map(([name, delta]) => {
+        const key = metricKey(name);
+        const gap = delta == null ? '–' : (delta > 0 ? '+' : '') +
+          (name.endsWith('Share') ? +(delta * 100).toFixed(2) + ' pp' : format(delta, key));
+        const actual = data.actual ? '<td>' + format(data.actual.comparisons[name]?.value, key) + '</td>' : '';
+        return '<tr><td>' + escape(label(key)) + '</td>' + cell(played, name) + cell(didNotPlay, name) +
+          '<td>' + gap + '</td>' + actual + '</tr>';
+      }).join('') + '</tbody></table>';
+    $('splitWarnings').textContent = 'Difference = without minus with. Shares use percentage points. ' +
+      'Counts beside averages show available games. ' + warnings.join(' ');
+    if (data.actual) {
+      const state = data.actual.teammateAbsence.status;
+      const description = state === 'PLAYED' ? 'played' :
+        state === 'DID_NOT_PLAY' ? 'didn’t play' : 'participation unknown';
+      $('splitActual').textContent = 'Week ' + data.actual.week + ' · ' + teammate.playerName + ' · ' + description;
+    }
+  } catch (error) {
+    if (!signal.aborted) $('splitWeeks').textContent = error.message + '. Select another teammate to retry.';
+  }
+}
 
 function renderSimilar(matchup, week) {
   $('similar').hidden = !week;

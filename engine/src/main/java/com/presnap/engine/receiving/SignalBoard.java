@@ -113,8 +113,8 @@ public class SignalBoard {
                     .filter(r -> team.equals(r.team()) && r.played()).toList();
             if (prior.size() < 3) continue;
             if (now.stream().allMatch(Row::absent)) {
-                var regular = prior.stream().filter(r -> r.snaps() != null && r.snaps() >= 20).toList();
-                if (regular.size() >= 3 && regular.size() * 2 >= earlier.size())
+                var regular = prior.stream().filter(r -> SnapParticipation.regularGame(r.snaps())).toList();
+                if (SnapParticipation.regular(regular.size(), earlier.size()))
                     absences.add(new Absence(player(other), weeks(regular), weeks(now)));
             } else if (now.stream().allMatch(Row::played)) {
                 var shared = new ArrayList<>(prior);

@@ -36,7 +36,7 @@ flowchart TD
     subgraph engine["engine/ (Java, Spring Boot), port 8080"]
         P["PingController<br/>GET /api/ping"]
         A["Actuator<br/>GET /actuator/health"]
-        RC["ReceivingLogController<br/>GET /api/players/{id}/stats, trends, receiving"]
+        RC["ReceivingLogController<br/>GET /api/players/{id}/stats, trends, receiving, teammate-absence"]
         PC["PlayerSearchController<br/>GET /api/players?name="]
         PS[PlayerSearchService]
         UI["static/index.html<br/>research page at /"]
@@ -56,6 +56,9 @@ flowchart TD
         RC & MC & WC -->|after pregame, if requested| RP[ReplayService]
         RP --> RR & MR
         RP --> RPR[ReplayRepository] --> NFL
+        RS & RP --> TR[TeammateRepository] --> NFL
+        RS --> TA[TeammateAbsence] --> SP[SnapParticipation]
+        SB & TR --> SP
         RP --> CMP[ReplayComparison and ReplayOutcomes]
     end
 
@@ -97,6 +100,10 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Uses filtered games to calculate totals, averages and caveats |
 | `src/main/java/com/presnap/engine/player/PostgresPlayerRepository.java` | Queries the player directory and joins earlier box scores with appearances |
 | `src/main/java/com/presnap/engine/receiving/Trends.java` | Calculates season, last-three and last-five windows |
+| `src/main/java/com/presnap/engine/receiving/SnapParticipation.java` | Shared snap evidence and regular-use rules for teammate comparisons and signals |
+| `src/main/java/com/presnap/engine/matchup/TeammateRepository.java` | Batch-load membership and snap evidence for a set of regular-season games |
+| `src/main/java/com/presnap/engine/matchup/TeammateAbsence.java` | Group shared appearances, compare known stats and rank [teammate suggestions](teammate-absence.md) |
+| `src/test/java/com/presnap/engine/matchup/TeammateAbsenceTests.java`, `TeammateAbsenceIT.java` | Verify participation rules, group calculations, trade boundaries and replay isolation |
 | `src/main/java/com/presnap/engine/receiving/Signal.java` | Flags notable changes in the last three games with fixed rules. See [player signals](signals.md) |
 | `src/main/java/com/presnap/engine/receiving/SignalRepository.java` | Reads regular-season appearances, explicit zero snaps and recorded passing pairs before the cutoff in two bulk queries |
 | `src/main/java/com/presnap/engine/receiving/SignalBoard.java` | Matches shared games, checks teammate and quarterback context and produces the same pregame summary for stats and matchups |

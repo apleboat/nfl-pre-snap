@@ -44,7 +44,7 @@ The original [signals](signals.md) are unchanged. These additional lists belong 
 
 `game` is null unless the status is `PLAYED`. `message` explains each case in a sentence.
 
-A box score or positive snap count confirms participation. To infer a missed final game from absence, the existing replay rule requires box-score and snap coverage for the game and a snap ID for the player. An incomplete feed can still miss appearances. This is distinct from the stricter explicit-zero rule for pregame absence notes.
+A box score or positive snap count confirms participation. To infer a missed final game from absence, the existing replay rule requires box-score and snap coverage for the game and a snap ID for the player. An incomplete feed can still miss appearances. This inference applies to the selected player. Teammate follow-ups and the [teammate absence comparison](teammate-absence.md) require explicit zero snaps in a final game to report that a teammate didn’t play.
 
 ## 5. Try the API
 
