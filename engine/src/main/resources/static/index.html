@@ -31,26 +31,40 @@
           <button id="nextWeek">Next week →</button>
         </div>
         <button id="replay" aria-pressed="false" disabled>Show actual result</button>
-        <div class="row">
-          <h2>Players</h2>
-          <span id="count"></span>
-        </div>
-        <input
-          id="q"
-          type="search"
-          aria-label="Search players"
-          placeholder="Search players…"
-          autocomplete="off"
-        />
-        <div class="pair">
-          <select id="position" aria-label="Position"></select>
-          <select id="team" aria-label="Team"></select>
-        </div>
-        <div id="results" aria-label="Players">Loading players…</div>
+        <details id="directory" open>
+          <summary>Find a player <span id="count"></span></summary>
+          <input
+            id="q"
+            type="search"
+            aria-label="Search players"
+            placeholder="Search players…"
+            autocomplete="off"
+          />
+          <div class="pair">
+            <select id="position" aria-label="Position"></select>
+            <select id="team" aria-label="Team"></select>
+          </div>
+          <div id="results" aria-label="Players">Loading players…</div>
+        </details>
       </aside>
-      <section id="detail" aria-live="polite">
-        <details id="weekly">
-          <summary>Weekly signals</summary>
+      <section id="detail">
+        <div id="views" role="tablist" aria-label="Research views">
+          <button role="tab" id="tab-stats" aria-controls="stats" aria-selected="true" tabindex="0">Stats & trends</button>
+          <button role="tab" id="tab-signalsView" aria-controls="signalsView" aria-selected="false" tabindex="-1">Signals</button>
+          <button role="tab" id="tab-weekly" aria-controls="weekly" aria-selected="false" tabindex="-1">Weekly signals</button>
+          <button role="tab" id="tab-matchup" aria-controls="matchup" aria-selected="false" tabindex="-1">Matchup</button>
+          <button role="tab" id="tab-defense" aria-controls="defense" aria-selected="false" tabindex="-1">Defense</button>
+          <button role="tab" id="tab-similarView" aria-controls="similarView" aria-selected="false" tabindex="-1">Similar matchups</button>
+          <button role="tab" id="tab-absence" aria-controls="absence" aria-selected="false" tabindex="-1">Teammates</button>
+          <button role="tab" id="tab-replayPanel" aria-controls="replayPanel" aria-selected="false" tabindex="-1">Replay</button>
+        </div>
+        <div id="weekPrompt" hidden>
+          <h2 id="promptTitle"></h2>
+          <p id="promptMessage"></p>
+          <label>Game window<select id="pickWeek"></select></label>
+        </div>
+        <div id="weekly" role="tabpanel" aria-labelledby="tab-weekly" tabindex="0" hidden>
+          <h2>Weekly signals</h2>
           <div class="row">
             <small>Uses the season, game window, team and position filters.</small>
             <button id="pairsOnly" aria-pressed="false">Connections only</button>
@@ -61,31 +75,46 @@
             <button id="previousPage" disabled>Previous</button>
             <button id="nextPage" disabled>Next</button>
           </div>
-        </details>
-        <p id="status">Loading season…</p>
+        </div>
+        <div id="defense" role="tabpanel" aria-labelledby="tab-defense" tabindex="0" hidden>
+          <div class="row">
+            <h2>Team defense</h2>
+            <label>Defense<select id="defenseTeam"></select></label>
+          </div>
+          <div id="defenseLog" aria-live="polite"></div>
+        </div>
+        <p id="status" role="status">Loading season…</p>
         <div id="report" hidden>
           <div class="row">
             <div>
               <div id="identity"></div>
               <h2 id="name"></h2>
             </div>
-            <label>Stat group<select id="group"></select></label>
+            <label id="groupLabel">Stat group<select id="group"></select></label>
           </div>
-          <div id="similar" hidden>
-            <div class="row">
-              <h3 id="similarTitle">Similar matchups</h3>
-              <label id="similarChoice">Compare<select id="similarMetric"></select></label>
+          <div id="matchup" role="tabpanel" aria-labelledby="tab-matchup" tabindex="0" hidden>
+            <h3 id="matchupTitle"></h3>
+            <p id="matchupInfo"></p>
+            <div id="opponentLog"></div>
+            <p id="matchupWarnings"></p>
+          </div>
+          <div id="similarView" role="tabpanel" aria-labelledby="tab-similarView" tabindex="0" hidden>
+            <div id="similar" hidden>
+              <div class="row">
+                <h3 id="similarTitle">Similar matchups</h3>
+                <label id="similarChoice">Compare<select id="similarMetric"></select></label>
+              </div>
+              <p id="similarCount"></p>
+              <div class="scroll" id="similarTable" tabindex="0" aria-label="Comparable games and earlier averages"></div>
+              <p id="similarWarnings"></p>
+              <details id="similarMethod">
+                <summary>How players qualify</summary>
+                <p id="similarRule"></p>
+                <div class="scroll" id="roleTable" tabindex="0" aria-label="Workload before each game"></div>
+              </details>
             </div>
-            <p id="similarCount"></p>
-            <div class="scroll" id="similarTable" tabindex="0" aria-label="Comparable games and earlier averages"></div>
-            <p id="similarWarnings"></p>
-            <details id="similarMethod">
-              <summary>How players qualify</summary>
-              <p id="similarRule"></p>
-              <div class="scroll" id="roleTable" tabindex="0" aria-label="Workload before each game"></div>
-            </details>
           </div>
-          <div id="absence">
+          <div id="absence" role="tabpanel" aria-labelledby="tab-absence" tabindex="0" hidden>
             <div class="row">
               <h3>Teammate availability</h3>
               <label>Compare games with and without<select id="without"></select></label>
@@ -98,32 +127,43 @@
               <p id="splitActual"></p>
             </div>
           </div>
-          <h3>Signals</h3>
-          <p id="signalsNote"></p>
-          <ul id="signals"></ul>
-          <div id="replayView" hidden>
-            <h3 id="replayTitle">Replay</h3>
-            <p id="replayMessage"></p>
-            <ul id="followUps"></ul>
-            <div class="scroll" id="replayTable" tabindex="0" aria-label="Pre-game research and actual result"></div>
+          <div id="signalsView" role="tabpanel" aria-labelledby="tab-signalsView" tabindex="0" hidden>
+            <h3>Player signals</h3>
+            <p id="signalsNote"></p>
+            <ul id="signals"></ul>
           </div>
-          <div id="summary"></div>
-          <div class="row controls">
-            <select aria-label="Chart metric" id="metric"></select>
-            <div id="windows" role="group" aria-label="Games used">
-              <button data-size="0" aria-pressed="true">Season</button>
-              <button data-size="3">Last 3</button>
-              <button data-size="5">Last 5</button>
+          <div id="replayPanel" role="tabpanel" aria-labelledby="tab-replayPanel" tabindex="0" hidden>
+            <div id="replayStart">
+              <p id="replayHint"></p>
+              <button id="showReplay">Show results</button>
+            </div>
+            <div id="seasonReplay" hidden></div>
+            <div id="replayView" hidden>
+              <h3 id="replayTitle">Replay</h3>
+              <p id="replayMessage"></p>
+              <ul id="followUps"></ul>
+              <div class="scroll" id="replayTable" tabindex="0" aria-label="Pre-game research and actual result"></div>
             </div>
           </div>
-          <div id="caption"></div>
-          <div class="scroll"><div id="chart"></div></div>
-          <p id="notes"></p>
-          <div class="row">
-            <h3>Game log</h3>
-            <button id="expand" aria-pressed="false">All columns</button>
+          <div id="stats" role="tabpanel" aria-labelledby="tab-stats" tabindex="0">
+            <div id="summary"></div>
+            <div class="row controls">
+              <select aria-label="Chart metric" id="metric"></select>
+              <div id="windows" role="group" aria-label="Games used">
+                <button data-size="0" aria-pressed="true">Season</button>
+                <button data-size="3">Last 3</button>
+                <button data-size="5">Last 5</button>
+              </div>
+            </div>
+            <div id="caption"></div>
+            <div class="scroll"><div id="chart"></div></div>
+            <p id="notes"></p>
+            <div class="row">
+              <h3>Game log</h3>
+              <button id="expand" aria-pressed="false">All columns</button>
+            </div>
+            <div class="scroll" id="log" tabindex="0" aria-label="Game log"></div>
           </div>
-          <div class="scroll" id="log" tabindex="0" aria-label="Game log"></div>
         </div>
       </section>
     </main>

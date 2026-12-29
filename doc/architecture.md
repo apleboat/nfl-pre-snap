@@ -123,7 +123,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLog.java` | Records for the JSON response |
-| `src/main/resources/static/index.html` | Research page served at `/`: search box, week selector, filtered totals and caveats, yards-by-week chart, game log with snap share. Plain HTML, CSS and JavaScript, no build step |
+| `src/main/resources/static/index.html` | [Player research](research-page.md) at `/` shares one player directory and game window across eight tabs. Plain HTML, CSS and JavaScript, no build step |
 | `src/main/resources/static/css/tokens.css` | Design tokens: the rose/carbon/paper palette plus semantic names (`--bg`, `--ink`, `--accent`, `--data`); a dark theme is defined but off. Load before `style.css` |
 | `src/main/resources/static/css/style.css` | Shared page styles, served at `/css/style.css`; uses only semantic tokens from `tokens.css` |
 | `src/main/resources/static/fonts/` | Font files, served at `/fonts/...`; README shows the `@font-face` rule |

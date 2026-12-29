@@ -24,6 +24,16 @@ class ResearchPageTests {
     }
 
     @Test
+    void servesMatchingTabsAndResearchPanels() {
+        var page = assertThat(mvc.get().uri("/index.html")).hasStatusOk().bodyText();
+        for (String id : new String[]{"stats", "signalsView", "weekly", "matchup",
+                "defense", "similarView", "absence", "replayPanel"}) {
+            page.contains("id=\"tab-" + id + "\" aria-controls=\"" + id + "\"",
+                    "id=\"" + id + "\" role=\"tabpanel\" aria-labelledby=\"tab-" + id + "\"");
+        }
+    }
+
+    @Test
     void servesSharedStylesheet() {
         assertThat(mvc.get().uri("/css/style.css"))
                 .hasStatusOk()

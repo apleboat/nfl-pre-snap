@@ -36,6 +36,152 @@ function options(id, values, placeholder, display = String) {
   for (const item of values) select.add(new Option(display(item), item));
 }
 
+const viewTabs = [...$('views').querySelectorAll('[role=tab]')];
+let view = 'stats';
+let defenseRequest, seasonRequest;
+const weekPrompts = {
+  matchup: 'Choose a week to see the scheduled opponent and its earlier defensive results.',
+  defense: 'Choose a week to review passing yards, rushing yards and points allowed before kickoff.',
+  similarView: 'Choose a week to find players with similar workloads who faced that defense earlier.',
+  weekly: 'Choose Week 9 or later to explore workload changes across the league.',
+};
+
+function syncPanels() {
+  const prompt = !$('beforeWeek').value && weekPrompts[view];
+  const league = view === 'weekly' || view === 'defense';
+  $('weekPrompt').hidden = !prompt;
+  $('report').hidden = !!prompt || league || !report;
+  $('status').hidden = !!prompt || league;
+  $('groupLabel').hidden = view !== 'stats';
+  for (const tab of viewTabs) {
+    const id = tab.getAttribute('aria-controls');
+    const active = id === view;
+    tab.setAttribute('aria-selected', active);
+    tab.tabIndex = active ? 0 : -1;
+    $(id).hidden = !active || !!prompt;
+    if (active && prompt) $('promptTitle').textContent = tab.textContent;
+  }
+  if (prompt) {
+    $('promptMessage').textContent = prompt;
+    const first = view === 'weekly' ? 9 : 1;
+    options('pickWeek', Array.from({ length: 19 - first }, (_, i) => first + i), 'Choose week', n => 'Before Week ' + n);
+  }
+}
+
+function selectView(id) {
+  view = id;
+  syncPanels();
+  if (view === 'weekly') loadWeekly(currentPage);
+  if (view === 'defense') loadDefense();
+}
+
+viewTabs.forEach((tab, index) => {
+  tab.onclick = () => selectView(tab.getAttribute('aria-controls'));
+  tab.onkeydown = (event) => {
+    const n = viewTabs.length;
+    const next = { ArrowLeft: (index + n - 1) % n, ArrowRight: (index + 1) % n, Home: 0, End: n - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    viewTabs[next].focus();
+    viewTabs[next].click();
+  };
+});
+
+function setWeek(week) {
+  $('beforeWeek').value = String(week);
+  $('beforeWeek').dispatchEvent(new Event('change'));
+}
+$('pickWeek').onchange = () => setWeek($('pickWeek').value);
+
+function defenseTable(data) {
+  const values = (row) => ['passingYardsAllowed', 'rushingYardsAllowed', 'pointsAllowed']
+    .map(key => '<td>' + format(row[key]?.perGame ?? (row === data ? null : row[key]), key) + '</td>').join('');
+  return '<p>' + escape(data.team) + ' allowed · ' + data.sampleSize + ' games before Week ' + data.beforeWeek +
+    '</p><div class="scroll" tabindex="0" aria-label="Defense game log"><table><thead><tr>' +
+    '<th>Week · Opp</th><th>Pass yards</th><th>Rush yards</th><th>Points</th></tr></thead><tbody>' +
+    '<tr class="mean"><td>Per game</td>' + values(data) + '</tr>' +
+    data.games.map(g => '<tr><td>' + g.week + ' · ' + escape(g.opponent) + '</td>' + values(g) + '</tr>').join('') +
+    '</tbody></table></div><small>' + escape(data.warnings.join(' ')) + '</small>';
+}
+
+function renderOpponent(matchup) {
+  $('matchupTitle').textContent = matchup?.message || 'No regular-season schedule loaded for this week.';
+  const opponent = matchup?.opponent;
+  $('matchupInfo').textContent = opponent
+    ? [opponent.gameday, opponent.venue.toLowerCase(), 'Week ' + matchup.week].join(' · ') : '';
+  $('opponentLog').innerHTML = matchup?.defense ? defenseTable(matchup.defense) : '';
+  $('matchupWarnings').textContent = matchup?.warnings.filter(w => !w.startsWith('Defense:')).join(' ') || '';
+}
+
+async function loadDefense() {
+  defenseRequest?.abort();
+  const week = $('beforeWeek').value;
+  const team = $('defenseTeam').value;
+  if (view !== 'defense' || !week || !team) return;
+  defenseRequest = new AbortController();
+  const { signal } = defenseRequest;
+  $('defenseLog').textContent = 'Loading defense…';
+  try {
+    const params = new URLSearchParams({ season: $('season').value, beforeWeek: week });
+    const data = await get('/api/teams/' + encodeURIComponent(team) + '/defense?' + params, signal);
+    if (!signal.aborted) $('defenseLog').innerHTML = defenseTable(data);
+  } catch (error) {
+    if (!signal.aborted) $('defenseLog').textContent = 'Defense unavailable for this team and week. Try another selection.';
+  }
+}
+$('defenseTeam').onchange = loadDefense;
+
+function prepareReplay() {
+  $('seasonReplay').hidden = true;
+  $('seasonReplay').replaceChildren();
+  $('replayStart').hidden = !!report.actual;
+  $('showReplay').disabled = false;
+  $('showReplay').textContent = report.cutoffWeek ? 'Show Week ' + report.cutoffWeek + ' result' : 'Show season results';
+  $('replayHint').textContent = report.cutoffWeek
+    ? 'Compare the selected game with the earlier season and last three games.'
+    : 'Review every regular-season week. Select a week in the results for the full comparison.';
+}
+
+$('showReplay').onclick = async () => {
+  if (report.cutoffWeek) return $('replay').click();
+  seasonRequest?.abort();
+  seasonRequest = new AbortController();
+  const { signal } = seasonRequest;
+  $('showReplay').disabled = true;
+  $('replayHint').textContent = 'Loading season results…';
+  try {
+    const params = new URLSearchParams({ season: report.season, includeActual: true });
+    const data = await get('/api/players/' + encodeURIComponent(report.playerId) + '/replay?' + params, signal);
+    if (signal.aborted) return;
+    const metric = report.position === 'QB' ? 'passingYards' :
+      ['RB', 'HB', 'FB'].includes(report.position) ? 'rushingYards' :
+      ['WR', 'TE'].includes(report.position) ? 'receivingYards' : 'offenseSnapShare';
+    const key = metricKey(metric);
+    $('seasonReplay').innerHTML = '<button data-hide>Hide season results</button><h3>Season replay · ' + escape(label(key)) + '</h3>' +
+      '<div class="scroll" tabindex="0" aria-label="Season replay"><table><thead><tr><th>Week</th>' +
+      '<th>Opponent</th><th>Participation</th><th>Prior avg</th><th>Game</th></tr></thead><tbody>' +
+      data.weeks.map(({ week, actual }) => {
+        const stat = actual.comparisons[metric];
+        return '<tr><td><button data-week="' + week + '">Week ' + week + '</button></td><td>' +
+          escape(actual.opponent) + '</td><td>' + escape(actual.status.toLowerCase().replaceAll('_', ' ')) +
+          '</td><td>' + format(stat?.season.average, key) + '</td><td>' + format(stat?.value, key) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    $('replayStart').hidden = true;
+    $('seasonReplay').hidden = false;
+  } catch (error) {
+    if (signal.aborted) return;
+    $('replayHint').textContent = 'Season replay unavailable. Try another player or season.';
+    $('showReplay').disabled = false;
+  }
+};
+$('seasonReplay').onclick = (event) => {
+  if (event.target.closest('[data-hide]')) return prepareReplay();
+  const week = event.target.closest('[data-week]')?.dataset.week;
+  if (!week) return;
+  setReplay(true);
+  setWeek(week);
+};
+
 function status(message) {
   $('report').hidden = true;
   $('status').textContent = message;
@@ -61,6 +207,7 @@ function rank(player) {
 
 async function seasonChanged() {
   directoryRequest?.abort();
+  seasonRequest?.abort();
   statsRequest?.abort();
   splitRequest?.abort();
   directoryRequest = new AbortController();
@@ -80,6 +227,11 @@ async function seasonChanged() {
       options(id, [...items].sort(), id === 'team' ? 'All teams' : 'All positions');
     }
     for (const id of ['q', 'team', 'position']) $(id).disabled = false;
+    const previousDefense = $('defenseTeam').value;
+    const teams = [...new Set(roster.map(p => p.team).filter(Boolean))].sort();
+    options('defenseTeam', teams);
+    if (teams.includes(previousDefense)) $('defenseTeam').value = previousDefense;
+    loadDefense();
     filter(previous);
     loadWeekly();
   } catch (error) {
@@ -87,6 +239,10 @@ async function seasonChanged() {
     $('results').textContent = 'Roster unavailable';
     status(error.message + '. Reload to retry.');
   }
+}
+
+function playerCount(count) {
+  return count.toLocaleString() + (count === 1 ? ' player' : ' players');
 }
 
 function filter(preferred = selected?.playerId) {
@@ -97,7 +253,7 @@ function filter(preferred = selected?.playerId) {
       (!$('team').value || p.team === $('team').value) &&
       normalize(p.playerName).includes(query),
   );
-  $('count').textContent = matches.length.toLocaleString() + ' players';
+  $('count').textContent = playerCount(matches.length);
   limit = 60;
   $('results').scrollTop = 0;
   const player = matches.find((p) => p.playerId === preferred) ?? matches[0];
@@ -125,6 +281,8 @@ function renderList() {
     button.onclick = () => {
       list.querySelector('[aria-current=true]')?.removeAttribute('aria-current');
       button.setAttribute('aria-current', 'true');
+      if (view === 'weekly' || view === 'defense') selectView('stats');
+      if (matchMedia('(max-width: 760px)').matches) $('directory').open = false;
       choose(player);
     };
     list.append(button);
@@ -143,6 +301,7 @@ function renderList() {
 }
 
 async function choose(player, preserve = false) {
+  seasonRequest?.abort();
   statsRequest?.abort();
   splitRequest?.abort();
   statsRequest = new AbortController();
@@ -172,11 +331,6 @@ async function choose(player, preserve = false) {
     const data = matchup ? { ...matchup.player, actual: matchup.actual } : await get(base + '/stats?' + params, signal);
     if (signal.aborted) return;
     report = data;
-    if (!report.games.length && !report.actual && !week) {
-      return status(
-        player.playerName + ' · No appearances in this game window. ' + report.signalStatus,
-      );
-    }
     const last = report.games.at(-1);
     const position = last?.position || player.position;
     $('identity').textContent = [
@@ -189,11 +343,13 @@ async function choose(player, preserve = false) {
       .join(' · ');
     $('name').textContent = player.playerName;
     if (!preserve || !$('group').value) $('group').value = defaultGroup(position);
+    renderOpponent(matchup);
+    prepareReplay();
     renderSimilar(matchup, week);
     renderTeammates(preserve);
     renderSignals();
     $('status').textContent = '';
-    $('report').hidden = false;
+    syncPanels();
     changeGroup(preserve ? $('metric').value : null);
   } catch (error) {
     if (!signal.aborted) status(error.message + '. Select a player to retry.');
@@ -270,7 +426,8 @@ let weeklyRequest;
 let currentPage = 0;
 async function loadWeekly(page = 0) {
   weeklyRequest?.abort();
-  if (!$('weekly').open) return;
+  currentPage = page;
+  if (view !== 'weekly') return;
   weeklyRequest = new AbortController();
   const { signal } = weeklyRequest;
   const week = $('beforeWeek').value;
@@ -291,7 +448,7 @@ async function loadWeekly(page = 0) {
     if (signal.aborted) return;
     currentPage = page;
     $('weekStatus').textContent = data.total
-      ? data.total + ' players · Page ' + (page + 1) + ' of ' + Math.ceil(data.total / data.size) + (data.status.includes('unavailable') ? ' · Connection data unavailable.' : '')
+      ? playerCount(data.total) + ' · Page ' + (page + 1) + ' of ' + Math.ceil(data.total / data.size) + (data.status.includes('unavailable') ? ' · Connection data unavailable.' : '')
       : data.status;
     for (const entry of data.items) {
       const block = document.createElement('details');
@@ -314,7 +471,7 @@ async function loadWeekly(page = 0) {
     if (!signal.aborted) $('weekStatus').textContent = error.message;
   }
 }
-$('weekly').ontoggle = () => loadWeekly();
+
 $('pairsOnly').onclick = (event) => {
   const button = event.currentTarget;
   button.setAttribute('aria-pressed', button.getAttribute('aria-pressed') !== 'true');
@@ -670,26 +827,32 @@ options(
   (n) => 'Before Week ' + n,
 );
 options('group', Object.keys(groups));
+if (matchMedia('(max-width: 760px)').matches) $('directory').open = false;
 $('season').onchange = seasonChanged;
 function stepWeek(offset) {
-  const selector = $('beforeWeek');
-  selector.value = String(Number(selector.value) + offset);
-  selector.dispatchEvent(new Event('change'));
+  setWeek(Number($('beforeWeek').value) + offset);
 }
 $('previousWeek').onclick = () => stepWeek(-1);
 $('nextWeek').onclick = () => stepWeek(1);
+function setReplay(enabled) {
+  $('replay').setAttribute('aria-pressed', enabled);
+  $('replay').textContent = enabled ? 'Hide actual result' : 'Show actual result';
+}
 $('replay').onclick = () => {
-  $('replay').setAttribute('aria-pressed', !replaying());
-  loadWeekly();
+  setReplay(!replaying());
+  if (replaying() && !['weekly', 'absence', 'replayPanel'].includes(view)) selectView('replayPanel');
+  loadWeekly(currentPage);
   if (selected) choose(selected, true);
 };
 $('beforeWeek').onchange = () => {
+  syncPanels();
+  loadDefense();
   const week = Number($('beforeWeek').value);
   $('previousWeek').disabled = week <= 1;
   $('nextWeek').disabled = week >= 18;
   // A full season has no single game to replay.
   $('replay').disabled = !$('beforeWeek').value;
-  if ($('replay').disabled) $('replay').setAttribute('aria-pressed', 'false');
+  if ($('replay').disabled) setReplay(false);
   if (selected) choose(selected, true);
 };
 for (const id of ['q', 'position', 'team']) $(id).oninput = () => filter();
