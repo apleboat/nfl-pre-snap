@@ -23,7 +23,7 @@ export default {
     { type: "section", title: "Data and methodology" },
     { type: "section", small: true, title: "How does the pregame cutoff work?", text: "Set `season` and `beforeWeek` on a research request. PRESNAP uses regular-season games from that season before the week you choose. For example, `beforeWeek=10` uses Weeks 1 through 9. It excludes all of Week 10 and every later week, including games played earlier in Week 10. It also excludes previous seasons and postseason games.\n\nThe player directory and season player list do not apply this cutoff. Use the team recorded on each game, or the team in a matchup response, for historical team information." },
     { type: "section", small: true, title: "Can I get statistics for a full season?", text: "Yes. Player stats support `fullSeason=true`, which uses all loaded regular-season games for that player and season. This view includes the whole season, so it is not a pregame view." },
-    { type: "section", small: true, title: "What happens when a player has a small sample or missed a game?", text: "Responses tell you how many games contributed to a result and describe any limitations. Use `meta.sampleSize` for the number of games, and check `meta.warnings` for details." },
+    { type: "section", small: true, title: "What happens when a player has a small sample or missed a game?", text: "Responses tell you how many games contributed to a result and describe any limitations. Use `sampleSize` for the number of games, and check `warnings` for details." },
     {
       type: "list",
       items: [

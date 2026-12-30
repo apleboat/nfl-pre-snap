@@ -5,7 +5,7 @@ export default {
   lead: "Make your first request in a few minutes. All you need is an API key.",
   blocks: [
     { type: "section", title: "Before you start", text: "[Get a free API key] with your email address. Then save it in the terminal you will use. [Authentication] explains how keys work." },
-    { type: "code", title: "Terminal", code: `export PRESNAP_KEY="your-key"` },
+    { type: "code", title: "Terminal", code: `export PRESNAP_KEY="ps_live_your_key"` },
     { type: "section", title: "1. Find a player", text: "Search by any part of a name. Capitals, accents and punctuation don’t matter, so `amon ra` finds Amon-Ra. Use enough of the name, because `amon` alone also finds every Damon." },
     { type: "request", path: "/players?name=amon%20ra" },
     { type: "code", status: "200 OK", code: `[
@@ -26,9 +26,9 @@ export default {
   "cutoffWeek": 6,
   "sampleSize": 5,
   "trends": {
-    "season": { "receiving": { "yards": 407, "yardsPerGame": 81.4 }, … },
-    "last3":  { "receiving": { "yards": 247, "yardsPerGame": 82.3 }, … },
-    "last5":  { "receiving": { "yards": 407, "yardsPerGame": 81.4 }, … }
+    "season": { "receiving": { "yards": 407, "yardsPerGame": 81.4, … }, … },
+    "last3":  { "receiving": { "yards": 247, "yardsPerGame": 82.3, … }, … },
+    "last5":  { "receiving": { "yards": 407, "yardsPerGame": 81.4, … }, … }
   }, …
 }` },
     { type: "note", title: "He had 45 yards in Week 6", text: "You won’t find that number in this response. [Pregame cutoff] explains why." },

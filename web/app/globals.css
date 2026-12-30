@@ -234,10 +234,9 @@
   --switch-icon: light-dark(#55655a, #8b9a8b);
 }
 
-/* Dark is the default. The coming soon page has no light design. */
+/* Dark is the default. */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="system"] { color-scheme: light dark; }
-:root:has(.always-dark) { color-scheme: dark; }
 
 /* Grass that keeps its mowing stripes in daylight, where the page doesn't continue below the field. */
 .mown {
@@ -396,13 +395,6 @@ section[id] {
   content: "";
 }
 .day-sky i:nth-child(even)::before { background-position-x: 76px; }
-.eyebrow {
-  color: var(--green);
-  font:
-    var(--ui)/var(--ui-line) Silkscreen,
-    monospace;
-  text-transform: uppercase;
-}
 .stadium {
   top: 0;
   transform: translateY(-43.4%);
@@ -488,9 +480,6 @@ section[id] {
   .action { min-height: 44px; }
   .wordmark {
     width: min(42vw, 150px);
-  }
-  .eyebrow {
-    font-size: var(--ui);
   }
   /* Enlarge the players on phones and keep the pass between their hands. */
   .quarterback,

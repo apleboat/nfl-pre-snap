@@ -12,7 +12,7 @@ import privacy from "./content/privacy";
 import roadmap from "./content/roadmap";
 import terms from "./content/terms";
 
-/** Pages of text outside the docs, by address. Unlike the docs, production shows them. */
+/** Pages of text outside the docs, by address. */
 const pages: Record<string, Page> = { faq, roadmap, terms, privacy, "data-credits": dataCredits };
 
 type Props = PageProps<"/[slug]">;

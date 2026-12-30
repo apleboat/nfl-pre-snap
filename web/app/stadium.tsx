@@ -1,13 +1,10 @@
 import {
-  Defender,
   EastStand,
   Floodlight,
   Moon,
   NightSky,
   PassTrail,
   PlayerShadow,
-  Quarterback,
-  Receiver,
   ReleaseQuarterback,
   StrideReceiver,
   Sun,
@@ -26,12 +23,7 @@ export function Sky() {
   );
 }
 
-/** `redrawn` uses the new player art. The coming soon page keeps the old art until launch. */
-export function Stadium({ redrawn }: { redrawn?: boolean }) {
-  const [Passer, Cover, Catcher] = redrawn
-    ? [ReleaseQuarterback, TrailDefender, StrideReceiver]
-    : [Quarterback, Defender, Receiver];
-
+export function Stadium() {
   // Paper's field starts at y=233. Keep the players aligned with the pass
   // when the console moves below the field on narrow screens.
   return (
@@ -46,15 +38,15 @@ export function Stadium({ redrawn }: { redrawn?: boolean }) {
       <g className="players">
         <g className="quarterback">
           <PlayerShadow x={94} y={467} scale={0.85} />
-          <Passer x={104} y={322} />
+          <ReleaseQuarterback x={104} y={322} />
         </g>
         <g className="defender">
           <PlayerShadow x={1146} y={467} scale={0.85} />
-          <Cover x={1146} y={337} />
+          <TrailDefender x={1146} y={337} />
         </g>
         <g className="receiver">
           <PlayerShadow x={1288} y={467} scale={0.85} />
-          <Catcher x={1279} y={343} />
+          <StrideReceiver x={1279} y={343} />
         </g>
         <g className="pass">
           <PassTrail x={230} y={231} />

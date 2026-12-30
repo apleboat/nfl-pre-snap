@@ -31,7 +31,7 @@ export default {
         ["Stat corrections", "By Thursday morning. The league makes most of them Monday to Wednesday."],
       ],
     },
-    { type: "note", title: "Last import: December 26, 2026", text: "Week 16 of the 2026 season was still being played, so its games are incomplete." },
+    { type: "note", title: "Last import: December 30, 2026", text: "It has every game through Week 16 of the 2026 season." },
     { type: "section", title: "Known gaps" },
     {
       type: "table", plain: true,

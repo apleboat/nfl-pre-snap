@@ -27,7 +27,7 @@ export default {
   "playerName": "Amon-Ra St. Brown",
   "sampleSize": 17,
   "totals": { "receivingYards": 1401, … },
-  "games": [ … ]
+  "games": [ … ], …
 }`,
         },
         {
@@ -37,7 +37,7 @@ export default {
           response: `{
   "sampleSize": 5,
   "trends": {
-    "last3": { "receiving": { "yardsPerGame": 82.3 }, … }
+    "last3": { "receiving": { "yardsPerGame": 82.3, … }, … }, …
   }, …
 }`,
         },
@@ -58,7 +58,7 @@ export default {
   "items": [{
     "playerName": "Michael Wilson",
     "team": "ARI", …
-  }, … ]
+  }, … ], …
 }`,
         },
       ],

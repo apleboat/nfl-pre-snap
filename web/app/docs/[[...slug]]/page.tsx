@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import CopyButton from "../../copy-button";
 import BlockView, { Endpoint } from "../blocks";
@@ -30,9 +30,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function DocsPage({ params }: Props) {
-  // Remove this line to release the docs.
-  if (process.env.NODE_ENV !== "development") redirect("/");
-
   const href = address((await params).slug);
   const page = content[href];
   if (!page) notFound();

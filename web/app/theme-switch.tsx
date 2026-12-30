@@ -45,8 +45,6 @@ export default function ThemeSwitch() {
 
   useEffect(() => {
     applyTheme(read(), pageColors);
-    // The coming soon page has no footer and stays dark, so the picked theme leaves with this one.
-    return () => applyTheme(null, pageColors);
   }, [picked]);
 
   return (

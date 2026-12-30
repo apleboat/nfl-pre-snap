@@ -6,7 +6,7 @@ export default {
   blocks: [
     { type: "section", title: "Get a key", text: "[Get a free API key] with your email address. It’s on the Starter plan, and we show it once, so save it right away." },
     { type: "section", title: "Save your key", text: "Keep your key in an environment variable named `PRESNAP_KEY`, and the examples in these docs run as they are." },
-    { type: "code", title: "Terminal", code: `export PRESNAP_KEY="your-key"` },
+    { type: "code", title: "Terminal", code: `export PRESNAP_KEY="ps_live_your_key"` },
     { type: "section", title: "Send a request" },
     { type: "request", path: "/seasons" },
     { type: "section", title: "Keep it private", text: "Call the API from your server. A key in browser code or a public repository can be copied by anyone, and their requests count against your plan.\n\nIf your key gets out, write to [support@presnap.dev]." },

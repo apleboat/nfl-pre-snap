@@ -2,7 +2,7 @@
 
 The homepage, playground and docs share one text scale. The playground puts six live NFL endpoints beside a week picker so you can change the cutoff, compare results and copy the request without losing your place. The two new comparisons reuse the existing Spring API, so you can check the numbers against the response in Code.
 
-Open `/playground` in development or production. The production build still redirects `/dev` and `/docs` to the coming soon page.
+Open `/playground` in development or production.
 
 ## 1. Run it
 

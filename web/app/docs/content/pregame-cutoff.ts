@@ -30,7 +30,7 @@ export default {
     "status": "PLAYED",
     "week": 6,
     "opponent": "KC",
-    "game": { "receivingYards": 45, … }
+    "game": { "receivingYards": 45, … }, …
   }, …
 }` },
     { type: "section", title: "What the cutoff can’t undo", text: "The cutoff removes games. It doesn’t rewind the data files themselves." },

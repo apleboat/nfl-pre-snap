@@ -34,10 +34,10 @@ export default {
       ],
     },
     { type: "section", title: "Games with few snaps", text: "A player who leaves early drags an average down. `healthySnapAvg` averages only the games where he played at least half of the offensive snaps, and `caveats` names the games it skipped." },
-    { type: "code", status: "200 OK", code: `"totals": { "yardsPerGame": 73.7, "healthySnapAvg": 80.4, … },
-"caveats": [
+    { type: "code", status: "200 OK", code: `"caveats": [
   "Week 13: 6% of offensive snaps. Excluded from the 50%+ average only."
-]` },
+],
+"totals": { "yardsPerGame": 73.7, "healthySnapAvg": 80.4, … }` },
     { type: "section", title: "What the numbers can’t tell you", text: "They describe past games. They are not a projection of the next one.\n\nThey don’t account for weather, injuries or a change of coach.\n\n[Weekly signals] need at least 6 games and start at Week 9." },
   ],
 } satisfies Page;
