@@ -10,7 +10,7 @@
 .control:is(:focus-visible, [aria-expanded="true"]) { border-color: var(--green); outline: 1px solid var(--green); outline-offset: 0; }
 .control > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .control svg { flex: none; color: var(--strong); }
-.control[aria-expanded="true"] svg { rotate: 180deg; color: var(--green); }
+.control[aria-expanded="true"] > svg { rotate: 180deg; color: var(--green); }
 
 .menu {
   --row: 40px;

@@ -272,7 +272,7 @@ The [homepage walkthrough](homepage.md) covers how to run the page, follow a req
 - **Demo card:** `demo-card.tsx` sends one of three preset requests and stores each answer under its request path. Before a request it shows a saved engine response from `examples/`, labeled Example.
 - **Top bar:** `site-nav.tsx` has the Research and Resources menus and the full-screen menu for screens up to 960px. The docs have their own header, `docs/docs-header.tsx`. `site-links.ts` lists the playground's endpoints and the pages that the top bar and the footer share.
 - **Shared with the playground:** `site-nav.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-bars.ts`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
-- **On every page:** `site-footer.tsx`, with `theme-switch.tsx` and `system-status.tsx`. Code licenses, Security and Contributing open docs pages.
+- **On every page:** `site-footer.tsx`, with `footer-links.tsx`, `theme-switch.tsx` and `system-status.tsx`. `scroll-top.tsx` in the root layout starts refreshed pages and followed links at the top. The Back button still returns to the earlier spot. Code licenses, Security and Contributing open docs pages.
 - **Text pages:** `[slug]/page.tsx` serves `/faq`, `/roadmap`, `/terms`, `/privacy` and `/data-credits` with the docs blocks. Their words are in `[slug]/content/`. They describe the planned v1 launch. Don't deploy them before the hosted API, keys and plans work.
 - **Light and dark:** every color is a variable with two values in `globals.css`. Dark is the default. `theme.ts` applies a different choice before the first paint. The [light mode and footer walkthrough](light-mode.md) explains both parts.
 - **System status:** the footer reads the engine's `/actuator/health` once, when it comes near the screen. The answer includes the database but no details.
@@ -289,7 +289,7 @@ The [playground walkthrough](playground.md) follows a request from the URL to th
 - **Requests:** `use-request.ts` ties each answer to the request that asked for it, so a slow answer can't replace a newer one.
 - **Results:** `results.tsx` draws all six results. `teams.ts` holds the team colors for the result, its charts and the helmets.
 - **Comparisons:** Similar matchups uses the engine’s ordered games and summaries. Teammate absence looks up options before requesting the selected split and a Stats log for the chart. Unknown weeks stay out of both averages.
-- **Panels:** `player-picker.tsx` searches and remembers recent players in browser storage. `team-list.tsx` shows the chosen player's team as it was before the picked week. The week controls drive automatic requests after a 300ms pause. An observer shows the phone week bar while the main controls are above the viewport. Result and Code share the third panel.
+- **Panels:** `player-picker.tsx` searches and remembers recent players in browser storage. `team-list.tsx` shows the chosen player's team as it was before the picked week. The week controls drive automatic requests after a 300ms pause. An observer shows the phone week bar once the main controls are above the viewport, and hides it when the result is too. Result and Code share the third panel.
 
 ### Docs site
 

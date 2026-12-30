@@ -112,7 +112,7 @@ The keyboard and screen readers use a **range input**, the browser's own slider,
 
 [`chain-crew.tsx`](../web/app/playground/chain-crew.tsx) holds the crew's pixels, exported from the ChainCrew component in Paper. If the art changes there, export it again instead of editing the paths.
 
-"12 weeks used" and "Not used" are painted on the grass, and each one hides when its side is too narrow. On phones the endpoint buttons scroll sideways. An IntersectionObserver watches the week panel as it passes the top of the screen. A fixed 56px bar then offers the same arrows. Replay only needs a season.
+"12 weeks used" and "Not used" are painted on the grass, and each one hides when its side is too narrow. On phones the endpoints and the teammates are dropdowns, so nothing in the box scrolls sideways and the result starts on the first screen. Picking a player from the search closes the phone’s keyboard. An IntersectionObserver watches the week panel as it passes the top of the screen. A fixed 56px bar then offers the same arrows, until the result has passed too. Replay only needs a season.
 
 ## 5. Follow one request
 

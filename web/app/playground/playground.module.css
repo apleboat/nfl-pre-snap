@@ -6,7 +6,7 @@
 .title { position: absolute; inset: 24px 0 auto; }
 .title h1 { font: var(--title)/var(--title-line) var(--display); text-transform: uppercase; }
 .title p { color: var(--soft); }
-.title span:last-child, .sticky { display: none; }
+.sticky { display: none; }
 .stadium { position: absolute; inset: 0 0 auto; z-index: -1; height: calc(var(--horizon) + 110px); overflow: clip; pointer-events: none; }
 .stadium > div { position: absolute; }
 .stadium svg { display: block; flex: none; }
@@ -41,6 +41,8 @@
 .person small { display: block; }
 .fields button:has(.person) { height: 52px; padding-left: 10px; }
 .fields { display: grid; gap: 12px; border-block: 1px solid var(--line); padding: 12px 16px; }
+.compact { display: grid; gap: inherit; }
+.phone { display: none; }
 .fields:has(.roster) { border-bottom: 0; padding-bottom: 8px; }
 .roster { margin: 0 -8px; min-width: 0; }
 .roster > small, .roster button, .chosen { display: flex; align-items: center; gap: 10px; border-radius: 8px; }
@@ -148,21 +150,26 @@
 }
 @media (max-width: 760px) {
   .stand { right: -298px; }
-  .main { --top: 116px; --horizon: 88px; padding-bottom: 48px; }
-  .title { top: 18px; }
-  .title span:first-child, .features strong, .features svg, .features small, .builder a { display: none; }
-  .title span:last-child { display: block; }
+  /* The endpoint, the player, the week and the start of the result share one screen. */
+  .main { --top: 84px; --horizon: 60px; padding-bottom: 40px; }
+  .title { top: 14px; }
+  .title p, .features, .roster, .builder a { display: none; }
   .playground, .right { grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; }
   .builder { position: static; z-index: auto; min-height: 0; }
-  .features { padding: 4px; gap: 4px; display: flex; overflow-x: auto; scrollbar-width: none; }
-  .features button { padding-inline: 12px; flex: none; min-height: 44px; white-space: nowrap; }
-  .fields { border-bottom: 0; }
-  .roster { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: -4px 0 0; }
-  .roster > small { padding: 0 6px 0 0; }
-  .roster > small span, .roster button small { display: none; }
-  .roster button { height: 44px; padding-inline: 12px; width: auto; flex: none; }
-  .week { padding: 16px; }
-  .when, .head { flex-direction: column; align-items: stretch; gap: 12px; }
+  .fields, .fields:has(.roster) { gap: 8px; padding: 12px; border: 0; }
+  /* Each field shows what it holds, so its name is only read aloud. */
+  .fields label, .compact > div > span { position: absolute; clip-path: inset(50%); }
+  .phone { display: grid; }
+  .compact { grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+  .compact button:has(.person) { height: 44px; padding-left: 12px; }
+  .chosen { margin-top: 0; }
+  .week { padding: 12px; }
+  .when strong { display: none; }
+  /* On the narrowest phones the controls move below the text. */
+  .when { flex-wrap: wrap; }
+  .when p { flex: 1 1 84px; text-wrap: balance; font-size: var(--note); line-height: var(--note-line); }
+  .when > div { flex: none; margin-left: auto; }
+  .head { flex-direction: column; align-items: stretch; gap: 12px; }
   .when button[role="combobox"] { height: 44px; }
   .sticky { position: fixed; display: flex; align-items: center; justify-content: space-between; inset: 0 0 auto; z-index: 5; height: 56px; padding-inline: 16px; background: var(--quiet-panel); border-bottom: 1px solid var(--result-edge); }
   .sticky > div:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

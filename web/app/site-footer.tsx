@@ -1,50 +1,11 @@
 import type { CSSProperties } from "react";
-import Link from "next/link";
+import FooterLinks, { FooterLink } from "./footer-links";
 import { Football } from "./illustrations";
 import PresnapLogo from "./presnap-logo";
 import { githubUrl, homePath } from "./requests";
-import { pages, research } from "./site-links";
 import SystemStatus from "./system-status";
 import ThemeSwitch from "./theme-switch";
 import styles from "./site-footer.module.css";
-
-const columns = [
-  {
-    title: "Product",
-    links: [
-      pages.playground,
-      { label: "Get a free API key", href: "/get-key" },
-      pages.docs,
-      pages.reference,
-      pages.quickstart,
-      pages.roadmap,
-    ],
-  },
-  {
-    title: "Research",
-    links: research,
-  },
-  {
-    title: "Data",
-    links: [
-      pages.coverage,
-      pages.sources,
-      { label: "Code licenses", href: "/docs/sources#code-licenses" },
-      pages.faq,
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { label: "GitHub", href: githubUrl },
-      pages.changelog,
-      { label: "Errors", href: "/docs/errors" },
-      pages.limits,
-      pages.contributing,
-      { label: "Security", href: "/docs/security" },
-    ],
-  },
-];
 
 /** Up to four. */
 const legal = [
@@ -53,12 +14,6 @@ const legal = [
   { label: "Data credits", href: "/data-credits" },
   { label: "Report a problem", href: `${githubUrl}/issues/new/choose` },
 ];
-
-function FooterLink({ label, href }: { label: string; href: string }) {
-  return href.startsWith("http")
-    ? <a href={href} target="_blank" rel="noreferrer">{label}</a>
-    : <Link prefetch={false} href={href}>{label}</Link>;
-}
 
 /** Placed from the 50-yard line, with the same column width as the links above it. */
 function Field() {
@@ -78,12 +33,7 @@ export default function SiteFooter() {
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.links}>
-          {columns.map(({ title, links }) => (
-            <nav key={title} aria-label={`Footer: ${title}`}>
-              <h2>{title}</h2>
-              {links.map((link) => <FooterLink key={link.label} {...link} />)}
-            </nav>
-          ))}
+          <FooterLinks />
           <div className={styles.about}>
             <PresnapLogo href={homePath} />
             <p>NFL research with the clock stopped before kickoff.</p>

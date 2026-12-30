@@ -91,6 +91,8 @@ export default function PlayerPicker({ recent, onPick }: {
   function pick(player: Player) {
     onPick(player);
     edit(null);
+    // Closes a phone's keyboard. With a mouse, the field keeps the focus for the next search.
+    if (matchMedia("(pointer: coarse)").matches) input.current?.blur();
   }
 
   function onKeyDown(event: React.KeyboardEvent) {

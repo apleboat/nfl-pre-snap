@@ -131,7 +131,6 @@ function Builder({ calendar }: { calendar?: Calendar }) {
   const [sticky, setSticky] = useState(false);
   const result = useRef<HTMLElement>(null);
   const weekPanel = useRef<HTMLElement>(null);
-  const endpoints = useRef<HTMLElement>(null);
   const lastMove = useRef(0);
   if (query !== lastQuery) {
     setLastQuery(query);
@@ -167,27 +166,22 @@ function Builder({ calendar }: { calendar?: Calendar }) {
         : `Loading ${docs[target.feature].name.toLowerCase()}`);
 
   useEffect(() => {
-    const nav = endpoints.current!;
-    const active = nav.querySelector<HTMLElement>("[aria-current]");
-    if (active && nav.scrollWidth > nav.clientWidth) {
-      nav.scrollLeft +=
-        (active.previousElementSibling?.tagName === "BUTTON"
-          ? active.previousElementSibling
-          : active
-        ).getBoundingClientRect().left -
-        nav.getBoundingClientRect().left -
-        8;
-    }
     const reset = () => {
       lastMove.current = 0;
     };
     window.addEventListener("popstate", reset);
     return () => window.removeEventListener("popstate", reset);
-  }, [feature]);
+  }, []);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setSticky(entry.boundingClientRect.bottom <= 0));
+    // The bar is 56px tall. It shows once the week panel is behind it, and leaves with the result, before the footer.
+    const passed = (element: HTMLElement | null) => element!.getBoundingClientRect().bottom <= 56;
+    const observer = new IntersectionObserver(
+      () => setSticky(passed(weekPanel.current) && !passed(result.current)),
+      { rootMargin: "-56px 0px 0px" },
+    );
     observer.observe(weekPanel.current!);
+    observer.observe(result.current!);
     return () => observer.disconnect();
   }, []);
 
@@ -210,6 +204,8 @@ function Builder({ calendar }: { calendar?: Calendar }) {
     setPicked(person);
     change({ player: person.playerId });
   }
+  const open = (id: Choice["feature"]) => change({ feature: id, week: clampWeek(id, week) });
+  const { label: endpoint, Icon: EndpointIcon } = features.find(({ id }) => id === feature)!;
   const controls = { week, first: firstWeek(feature), onChange: (week: number) => change({ week }) };
   const when = (arrows?: ReactNode, distance = "") => (
     <div className={styles.when}>
@@ -238,13 +234,13 @@ function Builder({ calendar }: { calendar?: Calendar }) {
   return (
     <div className={`page-width ${styles.playground}`}>
       <aside className={styles.builder}>
-        <nav ref={endpoints} aria-label="Endpoints" className={styles.features}>
+        <nav aria-label="Endpoints" className={styles.features}>
           <strong>Endpoints</strong>
           {features.map(({ id, label, description, Icon }) => (
             <button
               key={id}
               aria-current={id === feature ? "page" : undefined}
-              onClick={() => change({ feature: id, week: clampWeek(id, week) })}
+              onClick={() => open(id)}
             >
               <Icon aria-hidden size={16} />
               <span>
@@ -255,20 +251,32 @@ function Builder({ calendar }: { calendar?: Calendar }) {
           ))}
         </nav>
         <div className={styles.fields}>
+          {/* Phones have no room for the list above. */}
+          <div className={`${styles.compact} ${styles.phone}`}>
+            <Dropdown
+              label="Endpoint"
+              value={feature}
+              options={features.map(({ id, label, Icon }) => ({ id, label, icon: <Icon aria-hidden size={16} /> }))}
+              selected={<span className={styles.person}><EndpointIcon aria-hidden size={16} /><span>{endpoint}</span></span>}
+              onChange={(id) => open(id as Choice["feature"])}
+            />
+          </div>
           {signals ? (
             <>
-              <Dropdown
-                label="Position"
-                value={draft.position}
-                options={positionOptions}
-                onChange={(position) => change({ position })}
-              />
-              <Dropdown
-                label="Team"
-                value={draft.team}
-                options={teamOptions}
-                onChange={(team) => change({ team })}
-              />
+              <div className={styles.compact}>
+                <Dropdown
+                  label="Position"
+                  value={draft.position}
+                  options={positionOptions}
+                  onChange={(position) => change({ position })}
+                />
+                <Dropdown
+                  label="Team"
+                  value={draft.team}
+                  options={teamOptions}
+                  onChange={(team) => change({ team })}
+                />
+              </div>
               <small>Signals start at Week {firstWeek(feature)} so there are enough games to compare.</small>
             </>
           ) : (

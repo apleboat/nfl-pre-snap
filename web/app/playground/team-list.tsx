@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { request } from "../playground-client";
+import Dropdown from "../dropdown";
 import TeamHelmet from "../team-helmet";
 import { teamName, type Player } from "./player-picker";
 import type { Choice } from "./url-state";
@@ -19,7 +20,6 @@ export default function TeamList({ choice, current, onPick }: {
   const cutoff = feature === "replay" ? "" : `&week=${week}`;
   const windowKey = `${season}${cutoff}${absence ? ":single" : ""}`;
   const [group, setGroup] = useState<Group>();
-  const list = useRef<HTMLDivElement>(null);
   // Retain a pinned player even when someone clicks one of the three leaders.
   const unassigned = current?.team === "" || current?.team === null;
   const visible = !unassigned && group?.window === windowKey && group.players.some(p => p.playerId === player)
@@ -49,30 +49,30 @@ export default function TeamList({ choice, current, onPick }: {
     return () => { stale = true; };
   }, [visible, windowKey, player, season, cutoff, absence, unassigned]);
 
-  useEffect(() => {
-    const row = list.current;
-    const active = row?.querySelector("button[aria-pressed=true]");
-    if (!row || !active || row.scrollWidth <= row.clientWidth) return;
-    const box = row.getBoundingClientRect();
-    const item = active.getBoundingClientRect();
-    if (item.left < box.left || item.right > box.right) {
-      row.scrollLeft += item.left - box.left - 36;
-    }
-  }, [visible, player]);
-
   const players = visible ?? (current ? [current] : []);
   const selected = players.find(p => p.playerId === player);
   if (!selected) return null;
   const team = teamName(selected.team);
   const helmet = <TeamHelmet code={selected.team ?? ""} />;
-  if (absence) return (
+  const chosen = (
     <div className={styles.chosen}>
       {helmet}
       <span>{selected.name}<small>{[selected.position, team].filter(Boolean).join(", ")}</small></span>
     </div>
   );
-  return (
-    <div className={styles.roster} ref={list} role="group" aria-label={team}>
+  if (absence) return chosen;
+  return <>
+    <div className={`${styles.compact} ${styles.phone}`}>
+      {players.length > 1 ? (
+        <Dropdown
+          label={team} value={player}
+          options={players.map(p => ({ id: p.playerId, label: p.name, code: p.position ?? undefined }))}
+          selected={<span className={styles.person}>{helmet}<span>{selected.name}</span></span>}
+          onChange={id => onPick(players.find(p => p.playerId === id)!)}
+        />
+      ) : chosen}
+    </div>
+    <div className={styles.roster} role="group" aria-label={team}>
       <small>{helmet}{team === "No team" ? team : <span>{team}</span>}</small>
       {players.map(p => (
         <button key={p.playerId} aria-pressed={p.playerId === player}
@@ -81,5 +81,5 @@ export default function TeamList({ choice, current, onPick }: {
         </button>
       ))}
     </div>
-  );
+  </>;
 }
