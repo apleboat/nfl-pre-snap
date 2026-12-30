@@ -41,7 +41,18 @@ The controls update the address as soon as you make a choice. Browser **history*
 
 [`player-picker.tsx`](../web/app/playground/player-picker.tsx) calls `/api/players?name=`. It waits until typing stops for a quarter of a second, so a nine-letter name sends one request and not nine. This is called **debouncing**.
 
-The left panel starts with three Popular players. After a successful lookup, the browser saves the current player and up to three previous players in localStorage. Recent shows those previous players. A blocked storage setting only affects persistence. Signals, Teammate absence and phones hide the list.
+The field only searches. It never shows the chosen player, so nobody mistakes it for a dropdown. Pressing `/` anywhere outside a text field focuses it. When it opens empty, it shows up to three Recent players, which the browser keeps in localStorage. A blocked storage setting only means Recent is forgotten on reload. Matches with a team come first, and the part of the name that matches is bold.
+
+### The team list
+
+[`team-list.tsx`](../web/app/playground/team-list.tsx) shows the chosen player's team below the search, so switching to a teammate takes one click. It makes two requests:
+
+1. `/api/seasons/{season}/players?playerId=...&week=...` returns the team this player was on before the picked week. Search only knows the latest team, which is wrong for a player who was traded later. Jakobi Meyers in 2025 is with Las Vegas in Week 10 and with Jacksonville from Week 11.
+2. `/api/teams/{team}/players?season=...&week=...` returns that team's players, most targets first. The list shows the top four. A chosen player outside the top four goes first, followed by the top three.
+
+Picking someone already in the list keeps the list as it is, so names don't move under the pointer. A new week, season or outside player loads it again. Replay leaves `week` out and counts the whole season. If a request fails, the chosen player still shows and search keeps working. Teammate absence shows only the chosen player, and Signals has no player.
+
+A player without a team gets a plain gray helmet and "No team". The page never says "Free agent", because the data doesn't: every row in `nfl.players` has a `latest_team`, and statuses such as `CUT` stay on players who left the league years ago.
 
 The box is a **combobox**: a text field with a list attached. Focus stays in the text field while the arrow keys move a highlight through the list. `aria-activedescendant` tells screen readers which row is highlighted.
 
@@ -51,7 +62,7 @@ The list itself is [`menu.tsx`](../web/app/menu.tsx). Season, position and team 
 - The menu opens above its field when there is no room below.
 - The list still scrolls natively. The browser's scrollbar is hidden, and the column of blocks next to it is drawn from the scroll position. Dragging the blocks sets that position.
 
-[`team-helmet.tsx`](../web/app/team-helmet.tsx) holds one 13 by 11 pixel drawing and colors it from `teams.ts`, so there are no 32 image files.
+[`team-helmet.tsx`](../web/app/team-helmet.tsx) holds one 13 by 11 pixel drawing and colors it from `teams.ts`, so there are no 32 image files. An empty or unknown team code gets the gray helmet with white tape.
 
 ## 4. Pick a week
 

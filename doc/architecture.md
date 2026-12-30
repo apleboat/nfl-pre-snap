@@ -259,7 +259,7 @@ The [playground walkthrough](playground.md) follows a request from the URL to th
 - **Requests:** `use-request.ts` ties each answer to the request that asked for it, so a slow answer can't replace a newer one.
 - **Results:** `results.tsx` draws all six results. `teams.ts` holds the team colors for the result, its charts and the helmets.
 - **Comparisons:** Similar matchups uses the engine’s ordered games and summaries. Teammate absence looks up options before requesting the selected split and a Stats log for the chart. Unknown weeks stay out of both averages.
-- **Panels:** The sticky endpoint list remembers recent players in browser storage. The week controls drive automatic requests after a 300ms pause. An observer shows the phone week bar while the main controls are above the viewport. Result and Code share the third panel.
+- **Panels:** `player-picker.tsx` searches and remembers recent players in browser storage. `team-list.tsx` shows the chosen player's team as it was before the picked week. The week controls drive automatic requests after a 300ms pause. An observer shows the phone week bar while the main controls are above the viewport. Result and Code share the third panel.
 
 ### Docs site
 

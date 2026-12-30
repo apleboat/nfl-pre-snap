@@ -9,9 +9,10 @@ import { request } from "../playground-client";
 import TeamHelmet from "../team-helmet";
 import { city, teams } from "../teams";
 import CodePanel, { docs } from "./code-panel";
-import PlayerPicker from "./player-picker";
+import PlayerPicker, { type Player } from "./player-picker";
+import TeamList from "./team-list";
 import { Result, playerInfo } from "./results";
-import { clampWeek, defaults, firstWeek, merge, parse, positions, toHref, toPath, type Choice } from "./url-state";
+import { clampWeek, firstWeek, merge, parse, positions, toHref, toPath, type Choice } from "./url-state";
 import { useAnswer } from "./use-request";
 import { EveryWeek, WeekControl, WeekPicker } from "./week-field";
 import styles from "./playground.module.css";
@@ -48,13 +49,6 @@ function useSeasons(selected: number) {
   // Keeps the chosen season selectable while the list loads, or if it can't.
   return seasons.includes(selected) ? seasons : [selected, ...seasons].sort((a, b) => b - a);
 }
-
-type Player = { playerId: string; name: string; team?: string | null; position?: string | null };
-const popular: Player[] = [
-  { playerId: "00-0036900", name: "Ja’Marr Chase", team: "CIN", position: "WR" },
-  { playerId: "00-0036322", name: "Justin Jefferson", team: "MIN", position: "WR" },
-  { playerId: "00-0038559", name: "Michael Wilson", team: "ARI", position: "WR" },
-];
 
 function useRecent(player?: Player) {
   const [recent, setRecent] = useState<Player[]>([]);
@@ -113,7 +107,7 @@ export default function Playground() {
   const [draft, setDraft] = useState(() => parse(params));
   const [lastQuery, setLastQuery] = useState(query);
   const [attempt, setAttempt] = useState(0);
-  const [picked, setPicked] = useState<Player>({ playerId: defaults.player, name: "Amon-Ra St. Brown" });
+  const [picked, setPicked] = useState<Player>();
   const [code, setCode] = useState(false);
   const [sticky, setSticky] = useState(false);
   const result = useRef<HTMLElement>(null);
@@ -130,9 +124,10 @@ export default function Playground() {
   const { answer, pending, notice } = useAnswer(draft, attempt);
   const live = answer && "data" in answer.run ? answer.run : undefined;
   const opened = live && answer ? playerInfo(answer.choice, live.data, answer.stats) : undefined;
-  const recent = useRecent(opened);
+  const selected = picked?.playerId === player ? picked : undefined;
+  const recent = useRecent(selected ?? opened);
   const previous = recent.filter((p) => p.playerId !== player).slice(0, 3);
-  const current = [opened, picked, ...recent].find((p) => p?.playerId === player);
+  const current = selected ?? [opened, ...recent].find((p) => p?.playerId === player);
   const seasons = useSeasons(season);
   const replay = feature === "replay";
   const signals = feature === "signals";
@@ -248,13 +243,10 @@ export default function Playground() {
               <small>Signals start at Week {firstWeek(feature)} so there are enough games to compare.</small>
             </>
           ) : (
-            <PlayerPicker
-              playerId={player}
-              name={current?.name ?? player}
-              team={current?.team}
-              position={current?.position}
-              onPick={pick}
-            />
+            <>
+              <PlayerPicker recent={previous} onPick={pick} />
+              <TeamList choice={draft} current={current} onPick={pick} />
+            </>
           )}
           {feature === "absence" &&
             (options?.length ? (
@@ -275,18 +267,6 @@ export default function Playground() {
               </p>
             ))}
         </div>
-        {!signals && feature !== "absence" && (
-          <div className={styles.recent}>
-            <small>{previous.length ? "Recent" : "Popular"}</small>
-            {(previous.length ? previous : popular).map((p) => (
-              <button key={p.playerId} onClick={() => pick(p)}>
-                {p.team && <TeamHelmet code={p.team} />}
-                {p.name}
-                <small>{p.team}</small>
-              </button>
-            ))}
-          </div>
-        )}
         <a href={doc.href}>
           {doc.name} docs
           <ArrowUpRight size={16} />

@@ -5,14 +5,14 @@ import { Check } from "lucide-react";
 import styles from "./dropdown.module.css";
 
 /** `code` is the short text on the right, such as "WR DET". */
-export type Option = { id: string; label: string; code?: string; icon?: React.ReactNode };
+export type Option = { id: string; label: string; content?: React.ReactNode; code?: string; icon?: React.ReactNode };
 
 const GAP = 7;
 /** One scrollbar block and the space after it. */
 const BLOCK = 11;
 
 /** The list that opens under a field. The field keeps the keyboard focus and says which row is active. */
-export default function Menu({ id, label, options, picked, active, onActive, onPick, children }: {
+export default function Menu({ id, label, options, picked, active, onActive, onPick, heading, children }: {
   id: string;
   label: string;
   options: Option[];
@@ -22,6 +22,7 @@ export default function Menu({ id, label, options, picked, active, onActive, onP
   active: number;
   onActive: (index: number) => void;
   onPick: (index: number) => void;
+  heading?: string;
   /** A message under the rows, or instead of them. */
   children?: React.ReactNode;
 }) {
@@ -81,6 +82,7 @@ export default function Menu({ id, label, options, picked, active, onActive, onP
   return (
     // Keeps focus in the field while the list is clicked, scrolled or dragged.
     <div ref={menu} className={styles.menu} onMouseDown={(event) => event.preventDefault()}>
+      {heading && <small className={styles.heading}>{heading}</small>}
       {/* The field has the focus and the arrow keys, so the list itself isn't a tab stop. */}
       <ul ref={list} id={id} role="listbox" aria-label={label} tabIndex={-1} onScroll={drawBar}>
         {options.map((option, index) => (
@@ -94,7 +96,7 @@ export default function Menu({ id, label, options, picked, active, onActive, onP
             onClick={() => onPick(index)}
           >
             {option.icon}
-            <span>{option.label}</span>
+            <span>{option.content ?? option.label}</span>
             {option.code && <small>{option.code}</small>}
             {option.id === picked && <Check aria-hidden size={17} />}
           </li>

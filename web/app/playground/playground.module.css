@@ -25,9 +25,9 @@
 .builder { position: sticky; top: 12px; align-self: start; display: flex; flex-direction: column; min-height: 638px; z-index: 2; }
 .features { display: grid; gap: 2px; padding: 8px; }
 .features strong { padding: 7px 10px; }
-.features button, .recent button, .builder a { display: flex; align-items: center; gap: 10px; padding-inline: 10px; text-align: left; font-weight: 500; }
-.features button, .recent button { border-radius: 7px; min-height: 46px; outline-offset: -2px; }
-.features button:hover, .recent button:hover, .toggle button:hover { background: #172619; }
+.features button, .builder a { display: flex; align-items: center; gap: 10px; padding-inline: 10px; text-align: left; font-weight: 500; }
+.features button { border-radius: 7px; min-height: 46px; outline-offset: -2px; }
+.features button:hover, .toggle button:hover { background: #172619; }
 .features button[aria-current], .toggle button[aria-pressed="true"] { color: var(--ink); background: #1a251c; font-weight: 600; }
 .features button[aria-current] svg { color: var(--green); }
 .toggle button[aria-pressed="true"] { background: #26332a; }
@@ -37,10 +37,18 @@
 .person small { display: block; }
 .fields button:has(.person) { height: 52px; padding-left: 10px; }
 .fields { display: grid; gap: 12px; border-block: 1px solid var(--line); padding: 12px 16px; }
-.recent { padding: 8px; }
-.recent > small { display: block; padding: 0 10px 5px; }
-.recent button { width: 100%; min-height: 32px; font-weight: 400; }
-.recent button small, .builder a svg:last-child { margin-left: auto; }
+.fields:has(.roster) { border-bottom: 0; padding-bottom: 8px; }
+.roster { margin: 0 -8px; min-width: 0; }
+.roster > small, .roster button, .chosen { display: flex; align-items: center; gap: 10px; border-radius: 8px; }
+.roster > small { flex: none; height: 28px; gap: 8px; padding-inline: 8px; }
+.roster button { height: 32px; padding-inline: 8px; width: 100%; text-align: left; outline-offset: -2px; }
+.roster button:hover { background: #172619; }
+.roster button[aria-pressed="true"], .chosen { background: #1a251c; font-weight: 600; }
+.roster button span, .chosen span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.roster button small, .builder a svg:last-child { margin-left: auto; font-weight: 400; }
+.chosen { height: 44px; padding-inline: 10px; margin-top: -6px; font-weight: 500; }
+.chosen small { display: block; font-weight: 400; }
+.chosen svg { flex: none; }
 .builder a { margin-top: auto; border-top: 1px solid var(--line); height: 44px; padding-inline: 16px; gap: 6px; color: var(--green); }
 .right { display: flex; flex-direction: column; gap: 16px; min-height: 638px; }
 .week { padding: 12px 20px 16px; }
@@ -136,13 +144,17 @@
   .stand { right: -298px; }
   .main { --top: 116px; --horizon: 88px; padding-bottom: 48px; }
   .title { top: 18px; }
-  .title span:first-child, .features strong, .features svg, .features small, .recent, .builder a { display: none; }
+  .title span:first-child, .features strong, .features svg, .features small, .builder a { display: none; }
   .title span:last-child { display: block; }
   .playground, .right { grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; }
   .builder { position: static; z-index: auto; min-height: 0; }
   .features { padding: 4px; gap: 4px; display: flex; overflow-x: auto; scrollbar-width: none; }
   .features button { padding-inline: 12px; flex: none; min-height: 44px; white-space: nowrap; }
   .fields { border-bottom: 0; }
+  .roster { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: -4px 0 0; }
+  .roster > small { padding: 0 6px 0 0; }
+  .roster > small span, .roster button small { display: none; }
+  .roster button { height: 44px; padding-inline: 12px; width: auto; flex: none; }
   .week { padding: 16px; }
   .when, .head { flex-direction: column; align-items: stretch; gap: 12px; }
   .when button[role="combobox"] { height: 44px; }

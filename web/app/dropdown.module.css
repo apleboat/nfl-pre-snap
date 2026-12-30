@@ -12,11 +12,6 @@
 .control svg { flex: none; color: #d3dcd2; }
 .control[aria-expanded="true"] svg { rotate: 180deg; color: var(--green); }
 
-/* The player search is a text box, with its icon on top. */
-input.control { font-size: var(--typed); padding-right: 44px; text-overflow: ellipsis; }
-.icon { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; color: #d3dcd2; }
-span.icon { pointer-events: none; }
-
 .menu {
   --row: 40px;
   position: absolute; top: calc(100% + 7px); right: 0; left: 0; z-index: 2; overflow: clip;
@@ -62,7 +57,28 @@ span.icon { pointer-events: none; }
   .message svg { animation: none; }
 }
 
-.identity { display: flex; position: absolute; top: 0; left: 10px; height: 52px; align-items: center; pointer-events: none; }
-.identity small { position: absolute; left: 34px; top: 27px; white-space: nowrap; }
-.identity + input.control { height: 52px; padding: 0 26px 16px 44px; font-weight: 500; }
-input.control + .icon { height: 100%; width: 30px; }
+/* Player search has its own geometry. Other dropdowns share the menu behavior. */
+.search.field { gap: 6px; }
+.search.field label { color: var(--ink); font-weight: 600; }
+.search input { height: 36px; padding: 0 36px 0 34px; caret-color: var(--green); font-size: var(--typed); }
+.search input::placeholder { color: var(--muted); }
+.search input[aria-expanded="true"] { outline: none; }
+.search .box > svg, .search kbd, .icon { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search .box > svg { left: 11px; pointer-events: none; }
+.search kbd { right: 9px; width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: var(--note); line-height: var(--note-line); pointer-events: none; }
+.icon { right: 0; height: 100%; width: 34px; display: grid; place-items: center; }
+.search .menu { --row: 44px; width: 320px; right: auto; top: calc(100% + 6px); background: #0e150f; border-radius: 10px; box-shadow: 0 18px 48px #0009; }
+.search .menu[data-above] { top: auto; bottom: calc(100% + 6px); }
+.search .menu ul { gap: 0; max-height: calc(4 * var(--row) + 12px); }
+.search .menu li { gap: 12px; padding: 0 10px; color: #d3dcd2; border-radius: 6px; }
+.search .menu li[data-active] { background: #1a251c; }
+.search .menu strong { font-weight: 600; color: var(--ink); }
+.search .menu small { display: block; font: inherit; font-size: var(--note); font-weight: 400; line-height: var(--note-line); }
+.heading { padding: 12px 16px 0; }
+.search .message { padding: 16px; min-height: 56px; color: var(--muted); overflow-wrap: anywhere; }
+.search .message span:has(small) { color: var(--ink); font-weight: 500; }
+@media (max-width: 760px) {
+  .search input { height: 44px; padding-left: 36px; }
+  .search kbd { display: none; }
+  .search .menu { --row: 52px; width: 100%; }
+}
