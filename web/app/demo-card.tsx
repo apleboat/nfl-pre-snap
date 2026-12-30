@@ -24,7 +24,7 @@ const presets = [
     label: "Amon-Ra before Week 6",
     about: "Amon-Ra St. Brown, DET",
     week: 6,
-    path: (week: number) => `/api/players/00-0036963/matchup?season=2025&week=${week}`,
+    path: (week: number) => `/api/v1/players/00-0036963/matchup?season=2025&week=${week}`,
     example: matchupExample as unknown,
   },
   {
@@ -32,7 +32,7 @@ const presets = [
     label: "Who’s getting more work in Week 13",
     about: "All wide receivers",
     week: 13,
-    path: (week: number) => `/api/signals?season=2025&week=${week}&position=WR`,
+    path: (week: number) => `/api/v1/signals?season=2025&week=${week}&position=WR`,
     example: signalsExample as unknown,
   },
   {
@@ -40,7 +40,7 @@ const presets = [
     label: "Was the research right?",
     about: "Michael Wilson, ARI",
     week: 13,
-    path: (week: number) => `/api/players/00-0038559/stats?season=2025&week=${week}&includeActual=true`,
+    path: (week: number) => `/api/v1/players/00-0038559/stats?season=2025&week=${week}&includeActual=true`,
     example: statsExample as unknown,
   },
 ] as const;

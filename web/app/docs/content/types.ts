@@ -11,7 +11,7 @@ export type Block =
   | { type: "section"; title: string; text?: string; small?: boolean }
   | { type: "text"; text: string }
   | { type: "list"; items: string[]; ordered?: boolean }
-  /** One request, shown in every language. The path starts after /v1. */
+  /** One request, shown in every language. The path starts after /api/v1. */
   | { type: "request"; path: string; base?: string }
   /** A response with its status, a file or output with a title, or the same code in several languages. */
   | { type: "code"; code: string; title?: string; status?: string }
@@ -26,7 +26,7 @@ export type Block =
       plain?: boolean;
     }
   | { type: "fields"; fields: { name: string; type: string; rule?: string; text: string }[] }
-  /** The address of a second request on an API page. The path starts after /v1. */
+  /** The address of a second request on an API page. The path starts after /api/v1. */
   | { type: "endpoint"; path: string }
   /** Rows that open and close. Each row is [field, type, what it is], and `where` shows while a row is closed. */
   | { type: "objects"; objects: { name: string; where: string; text?: string; rows: string[][] }[] }
@@ -48,6 +48,6 @@ export type Page = {
   title: string;
   lead: string;
   blocks: Block[];
-  /** For API pages: the path after /v1, and the form that sends a real request. */
+  /** For API pages: the path after /api/v1, and the form that sends a real request. */
   api?: { path: string; fields: Field[]; example: string };
 };

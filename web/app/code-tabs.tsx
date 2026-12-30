@@ -1,28 +1,31 @@
 import { Fragment } from "react";
-import { apiUrl } from "./requests";
+import { publicApi } from "./requests";
 import styles from "./research.module.css";
 
-/** Copyable code for one request, such as "/api/players?name=amon%20ra". */
+/** Copyable code for one request, such as "/api/v1/players?name=amon%20ra". */
 export function samples(path: string) {
-  const base = apiUrl || "https://presnap.dev";
   const [route, query = ""] = path.split("?");
   const params = [...new URLSearchParams(query)]
     .map(([key, value]) => `"${key}": ${/^\d+$/.test(value) ? value : JSON.stringify(value)}`)
     .join(", ");
 
   return {
-    curl: `curl "${base}${path}"`,
+    curl: `curl "${publicApi}${path}" \\
+  -H "X-API-Key: $PRESNAP_KEY"`,
     js: `const url = new URL(
   "${route}",
-  "${base}"
+  "${publicApi}"
 );
 url.search = "${query}";
-const res = await fetch(url);
+const res = await fetch(url, {
+  headers: { "X-API-Key": process.env.PRESNAP_KEY },
+});
 const data = await res.json();`,
-    python: `import requests
+    python: `import os, requests
 data = requests.get(
-  "${base}${route}",
+  "${publicApi}${route}",
   params={${params}},
+  headers={"X-API-Key": os.environ["PRESNAP_KEY"]},
   timeout=10,
 ).json()`,
   };

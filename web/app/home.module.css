@@ -128,7 +128,6 @@
 .questions details[open] summary svg:first-of-type, .questions details:not([open]) summary svg:last-of-type { display: none; }
 .questions details[open] summary svg { color: var(--green); }
 .questions p { padding: 2px 48px 24px 0; color: var(--soft); line-height: var(--ui-line); }
-.questions p[data-reserve] { padding-bottom: 50px; }
 
 /* Final call to action. The art is fixed to the bottom and grows with the page. */
 .final { position: relative; isolation: isolate; overflow: clip; min-height: calc(54.86vw + clamp(0px, (1440px - 100vw) * 0.34, 230px)); border-top: 1px solid var(--line); }

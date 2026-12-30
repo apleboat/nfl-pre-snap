@@ -277,7 +277,8 @@ The [docs site walkthrough](docs-site.md) follows a page from its address to the
 - **Words:** one file per page in `content/`, made of blocks. No layout code.
 - **Pages:** `nav.ts` is the only list of pages. `[[...slug]]/page.tsx` serves all of them.
 - **Drawing:** `blocks.tsx`, `figures.tsx`, `code-block.tsx` and `examples.tsx`. `objects.tsx` draws the rows that open and close on the Objects page.
-- **Try it:** `try-it.tsx` sends a real request to `NEXT_PUBLIC_API_URL`. Sample code shows the planned `https://api.presnap.dev/v1`.
+- **Try it:** `try-it.tsx` sends a real request to `NEXT_PUBLIC_API_URL`. Sample code shows the planned `https://api.presnap.dev/api/v1` and an `X-API-Key` header.
+- **API address:** the site writes every path as `/api/v1/...`. The engine still answers under `/api`, so `liveUrl` in `requests.ts` removes `v1` before sending. Delete that step when the engine moves.
 - **Search and copy:** `search-dialog.tsx` and `markdown.ts` read the same content files.
 
 ## Stack

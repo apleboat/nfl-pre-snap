@@ -59,7 +59,8 @@ export default {
       type: "fields",
       fields: [
         { name: "season", type: "integer", rule: "Default 2025", text: "The regular season to read." },
-        { name: "beforeWeek", type: "integer", rule: "Optional", text: "Uses only games before this week, 1 to 18. Leave it out for the whole season. `week` works too." },
+        { name: "beforeWeek", type: "integer", rule: "Optional", text: "Uses only games before this week, 1 to 18. `week` works too." },
+        { name: "fullSeason", type: "boolean", rule: "Default false", text: "Uses every regular-season game in the season. This is not a pregame view." },
         { name: "without", type: "string", rule: "Optional", text: "A teammate’s player ID. Adds a comparison of games with and without them." },
         { name: "includeActual", type: "boolean", rule: "Default false", text: "Adds what happened that week in a separate `actual` section. Needs `beforeWeek`." },
       ],

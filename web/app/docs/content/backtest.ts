@@ -11,16 +11,18 @@ export default {
     },
     { type: "section", title: "1. Get the season", text: "[Season replay] returns every week with the averages from before it. `includeActual=true` adds the result." },
     { type: "code", code: {
-      TypeScript: `const base = "https://api.presnap.dev/v1";
+      TypeScript: `const base = "https://api.presnap.dev/api/v1";
 const res = await fetch(
-  base + "/players/00-0036963/replay?season=2025&includeActual=true"
+  base + "/players/00-0036963/replay?season=2025&includeActual=true",
+  { headers: { "X-API-Key": process.env.PRESNAP_KEY! } }
 );
 const replay = await res.json();`,
-      Python: `import requests
+      Python: `import os, requests
 
-base = "https://api.presnap.dev/v1"
+base = "https://api.presnap.dev/api/v1"
 res = requests.get(
-    base + "/players/00-0036963/replay?season=2025&includeActual=true"
+    base + "/players/00-0036963/replay?season=2025&includeActual=true",
+    headers={"X-API-Key": os.environ["PRESNAP_KEY"]}
 )
 replay = res.json()`,
     } },

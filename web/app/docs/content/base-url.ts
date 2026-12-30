@@ -5,8 +5,8 @@ export default {
   lead: "Every request starts with the same address. The version is part of it, so your code keeps working when the API changes.",
   blocks: [
     { type: "section", title: "Base URL" },
-    { type: "code", title: "Base URL", code: "https://api.presnap.dev/v1" },
-    { type: "text", text: "All endpoints use `GET` over HTTPS and answer in JSON. Paths in these docs start after `v1`, so `/players` means the full address below." },
+    { type: "code", title: "Base URL", code: "https://api.presnap.dev/api/v1" },
+    { type: "text", text: "All endpoints use `GET` over HTTPS and answer in JSON. Paths in these docs start after `/api/v1`, so `/players` means the full address below." },
     { type: "request", path: "/players?name=amon%20ra" },
     { type: "section", title: "What can change in v1", text: "These can happen at any time. Write code that ignores fields it doesn’t know." },
     {
@@ -32,6 +32,6 @@ export default {
         ["Making a parameter required", "Requests that worked start to fail"],
       ],
     },
-    { type: "section", title: "When a new version arrives", text: "It gets its own address, such as `/v2`. v1 stays up for at least 6 months after that, and the [Changelog] shows the end date and what to change." },
+    { type: "section", title: "When a new version arrives", text: "It gets its own address, such as `/api/v2`. v1 stays supported for 3 months after v2 ships, and the [Changelog] shows the end date and what to change." },
   ],
 } satisfies Page;

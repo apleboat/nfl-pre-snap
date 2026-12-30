@@ -74,7 +74,7 @@ export default function PlayerPicker({ recent, onPick }: {
     if (!ready) return;
     let outdated = false;
     const timer = setTimeout(async () => {
-      const run = await request(`/api/players?name=${encodeURIComponent(text)}`);
+      const run = await request(`/api/v1/players?name=${encodeURIComponent(text)}`);
       if (outdated || "running" in run) return;
       if ("error" in run) setAnswer({ text, error: run.error });
       else {

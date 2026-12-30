@@ -502,7 +502,7 @@ function absenceView(report: Absence, stats?: Stats): View {
 }
 
 function SignalChart({ player, season, week }: { player: SignalPlayer; season: number; week: number }) {
-  const log = useRequest(`/api/players/${player.playerId}/stats?season=${season}&week=${week}`);
+  const log = useRequest(`/api/v1/players/${player.playerId}/stats?season=${season}&week=${week}`);
   const { metric, recentWeeks, earlierWeeks, recentValues } = player.signals[0];
   const { name, share } = metrics[metric];
   if ("running" in log)

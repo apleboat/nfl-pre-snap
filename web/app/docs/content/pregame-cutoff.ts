@@ -18,7 +18,7 @@ export default {
         ["beforeWeek=6", { wide: "1 to 5", phone: "Weeks 1 to 5" }, "5 games, 81.4 yards a game"],
         ["beforeWeek=10", { wide: "1 to 9", phone: "Weeks 1 to 9" }, "8 games, 79.4 yards a game. Week 8 was a bye."],
         ["beforeWeek=1", { wide: "None", phone: "No weeks" }, { wide: "No games. The average is `null`, never 0.", phone: "The average is `null`, never 0." }],
-        ["Nothing", { wide: "1 to 18", phone: "Weeks 1 to 18" }, "The whole regular season"],
+        ["fullSeason=true", { wide: "1 to 18", phone: "Weeks 1 to 18" }, "The whole regular season. Only on [Player stats]."],
       ],
     },
     { type: "section", title: "Why Week 6 never sees Week 6", text: "Say you test an idea on last season. If Week 6 averages already include the Week 6 game, your test has read the answer and will look better than it is. Season pages have this problem, because they show the season as it ended.\n\nPRESNAP removes the game before it does any math. You can check: the `games` array lists every week behind the answer." },

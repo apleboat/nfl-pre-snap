@@ -1,12 +1,12 @@
-import { apiUrl } from "./requests";
+import { apiUrl, liveUrl } from "./requests";
 
 export type Run = { running: true } | { body: string; data: unknown } | { error: string };
 
-/** Sends one request, such as "/api/players?name=amon%20ra". Problems come back as text a visitor can act on. */
+/** Sends one request, such as "/api/v1/players?name=amon%20ra". Problems come back as text a visitor can act on. */
 export async function request(path: string): Promise<Run> {
   if (!apiUrl) return { error: "This page isn’t connected to an API yet." };
   try {
-    const response = await fetch(`${apiUrl}${path}`, { signal: AbortSignal.timeout(10_000) });
+    const response = await fetch(liveUrl(path), { signal: AbortSignal.timeout(10_000) });
     const data = JSON.parse(await response.text());
     return response.ok
       ? { body: JSON.stringify(data, null, 2), data }

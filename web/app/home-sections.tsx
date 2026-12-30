@@ -46,7 +46,7 @@ export function Hero() {
         </h1>
         <p>
           Player trends, matchups, and role changes using only games played
-          before the week you pick. Free JSON API, no key.
+          before the week you pick. A JSON API with a free plan.
         </p>
         <div className={styles.actions}>
           <Link className="action primary" href="/playground">
@@ -262,8 +262,7 @@ export function DataCoverage() {
 
 const questions = [
   { question: "Is it live data?", answer: "No. Stats arrive after games are played, and the league can correct them later." },
-  // The extra room is reserved for a request limit, once there is one.
-  { question: "Is it free?", answer: "Yes. You don’t need a key or an account.", reserve: true },
+  { question: "Is it free?", answer: "Yes, for personal use. The free plan starts at 5,000 requests a month with an API key. You can try the playground without a key. Paid plans allow commercial use and more requests." },
   { question: "Does it give betting picks?", answer: "No. It shows what happened before a week. It doesn’t predict results or suggest bets." },
   { question: "Where does the data come from?", answer: "nflverse, a public collection of NFL data. The API uses its box scores, plays, snap counts and schedules." },
 ];
@@ -273,10 +272,10 @@ export function Questions() {
     <section className={`page-width ${styles.section} ${styles.questions}`} id="questions" aria-labelledby="questions-title">
       <h2 id="questions-title">Questions</h2>
       <div>
-        {questions.map(({ question, answer, reserve }, index) => (
+        {questions.map(({ question, answer }, index) => (
           <details key={question} open={index < 2}>
             <summary>{question}<Plus aria-hidden size={20} /><Minus aria-hidden size={20} /></summary>
-            <p data-reserve={reserve}>{answer}</p>
+            <p>{answer}</p>
           </details>
         ))}
       </div>
@@ -320,9 +319,7 @@ export function FinalCall() {
       <div className={`page-width ${styles.finalCopy}`}>
         <h2 id="final-title">Ready, set, <br />request.</h2>
         <p>
-          Your first request takes one line.{" "}
-          <span className={styles.wide}>No key, no sign-up.</span>
-          <span className={styles.narrow}>You don’t need a key or an account.</span>
+          Try it in the playground without a key, then use yours to build.
         </p>
         <div className={styles.actions}>
           <Link className="action primary" href="/playground">Try the API</Link>

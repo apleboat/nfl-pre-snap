@@ -5,7 +5,7 @@ import { Loader, Play } from "lucide-react";
 import Dropdown from "../dropdown";
 import { outline } from "../outline";
 import { explain } from "../playground-client";
-import { apiUrl } from "../requests";
+import { apiUrl, liveUrl } from "../requests";
 import CodeBlock from "./code-block";
 import type { Page } from "./content/types";
 import { fillPath, requestCode } from "./request-code";
@@ -56,8 +56,7 @@ export default function TryIt({ path, fields, example }: NonNullable<Page["api"]
     setProblem(undefined);
     try {
       if (!apiUrl) throw new Error("This page isn’t connected to an API yet.");
-      // The examples show /v1, but the API still answers under /api.
-      const response = await fetch(`${apiUrl}/api${filled}`, { signal: AbortSignal.timeout(10_000) });
+      const response = await fetch(liveUrl(`/api/v1${filled}`), { signal: AbortSignal.timeout(10_000) });
       const data = JSON.parse(await response.text());
       setAnswer({
         status: `${response.status} ${names[response.status] ?? response.statusText}`.trim(),
@@ -77,7 +76,7 @@ export default function TryIt({ path, fields, example }: NonNullable<Page["api"]
   return (
     <section aria-label="Try it" className={styles.tryIt}>
       <form onSubmit={send} noValidate>
-        <div className={styles.title}><h2>Try it</h2><span>No key needed</span></div>
+        <div className={styles.title}><h2>Try it</h2><span>No key needed here</span></div>
         <div className={styles.values}>
           {fields.map(({ name, options, toggle, placeholder }) => {
             const error = problem?.field === name ? problem.text : undefined;

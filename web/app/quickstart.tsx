@@ -11,9 +11,9 @@ const languages = [
   { id: "python", label: "Python" },
 ] as const;
 
-const matchup = "/api/players/00-0036963/matchup?season=2025&week=6";
+const matchup = "/api/v1/players/00-0036963/matchup?season=2025&week=6";
 const steps = [
-  { title: "Find a player", detail: "Search by full or partial name.", path: "/api/players?name=amon%20ra" },
+  { title: "Find a player", detail: "Search by full or partial name.", path: "/api/v1/players?name=amon%20ra" },
   { title: "Get their matchup", detail: "Use the player ID, and pick a week.", path: matchup },
   { title: "Check what happened", detail: "Add includeActual to see the result.", path: `${matchup}&includeActual=true` },
 ];

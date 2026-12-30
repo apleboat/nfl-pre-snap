@@ -29,14 +29,14 @@ export default function TeamList({ choice, current, onPick }: {
     if (visible || unassigned) return;
     let stale = false;
     async function load() {
-      const directory = await request(`/api/seasons/${season}/players?playerId=${encodeURIComponent(player)}${cutoff}`);
+      const directory = await request(`/api/v1/seasons/${season}/players?playerId=${encodeURIComponent(player)}${cutoff}`);
       if (stale || !("data" in directory)) return;
       const entry = (directory.data as Entry[]).find(p => p.playerId === player);
       if (!entry) return;
       const chosen: Player = { playerId: player, name: entry.playerName, team: entry.team, position: entry.position };
       let players = [chosen];
       if (!absence && entry.team) {
-        const run = await request(`/api/teams/${encodeURIComponent(entry.team)}/players?season=${season}${cutoff}`);
+        const run = await request(`/api/v1/teams/${encodeURIComponent(entry.team)}/players?season=${season}${cutoff}`);
         if (stale) return;
         if ("data" in run) {
           const leaders = (run.data as Player[]).slice(0, 4);

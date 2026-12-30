@@ -9,12 +9,13 @@ export default {
       type: "figure", name: "receiver-card",
       text: "The first card shows Amon-Ra St. Brown in Week 10 at WAS: 79.4 yards a game in 8 games, and bars for his last 5 games. Week 4, 70. Week 5, 100. Week 6, 45. Week 7, 86. Week 9, 97. The second card shows him in Week 1 at GB and says “No games yet”.",
     },
-    { type: "section", title: "1. Load the matchup", text: "[Matchup] has the opponent, the average and every earlier game, so one request is enough." },
-    { type: "code", title: "receiver.js", code: `const base = "https://api.presnap.dev/v1";
+    { type: "section", title: "1. Load the matchup", text: "[Matchup] has the opponent, the average and every earlier game, so one request is enough. This file runs on your server, which keeps your key out of the browser." },
+    { type: "code", title: "receiver.js", code: `const base = "https://api.presnap.dev/api/v1";
 
 export async function getReceiver(id, season, week) {
   const res = await fetch(
-    \`\${base}/players/\${id}/matchup?season=\${season}&week=\${week}\`
+    \`\${base}/players/\${id}/matchup?season=\${season}&week=\${week}\`,
+    { headers: { "X-API-Key": process.env.PRESNAP_KEY } }
   );
   if (!res.ok) throw new Error(\`PRESNAP answered \${res.status}\`);
   return res.json();
@@ -56,7 +57,7 @@ export async function getReceiver(id, season, week) {
 .bars { display: flex; align-items: end; gap: 8px; margin-top: 20px; }
 .bars div { display: grid; flex: 1; text-align: center; }
 .bars i { background: #2a9fe3; border-radius: 2px; }` },
-    { type: "section", title: "4. Put it on a page", text: "This is a Next.js page. In another app, call `getReceiver` where you load data and pass the answer to the card." },
+    { type: "section", title: "4. Put it on a page", text: "This is a Next.js page. In another app, call `getReceiver` on your server and pass the answer to the card." },
     { type: "code", title: "page.jsx", code: `import { getReceiver } from "./receiver";
 import { ReceiverCard } from "./receiver-card";
 import "./receiver.css";

@@ -98,6 +98,11 @@ export type Tab = (typeof tabs)[number];
 const others: Record<string, string> = {
   "rate limit": "/docs/rate-limits",
   "Data credits": "/data-credits",
+  "FAQ": "/faq",
+  playground: "/playground",
+  "your key": "/docs/authentication",
+  "run locally": "/docs/run-locally",
+  "run it locally": "/docs/run-locally",
   "Data Credits": "/data-credits",
   "Privacy Policy": "/privacy",
   "Terms of Use": "/terms",

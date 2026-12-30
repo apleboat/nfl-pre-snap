@@ -2,10 +2,10 @@ import type { Page } from "./types";
 
 export default {
   title: "PRESNAP docs",
-  lead: "Find a player, pick a week and get only the games played before it. Your first request takes under a minute.",
+  lead: "Find a player, pick a week and get only the games played before it. Your first request takes a few minutes.",
   blocks: [
     { type: "section", title: "What PRESNAP is", text: "PRESNAP is an NFL research API for developers, analysts and anyone testing an idea about football. It covers player stats and team defense from 1999 on, and snap counts from 2013. Choose a week and every answer uses only the games played before that week, so your research never sees a result it could not have known. Each response also lists the games it used, so you can check the math yourself." },
-    { type: "section", title: "Try a task", text: "Pick a task and copy the request. They all run as they are." },
+    { type: "section", title: "Try a task", text: "Pick a task and copy the request. They run as they are once [your key] is saved." },
     {
       type: "examples",
       tasks: [
@@ -22,7 +22,7 @@ export default {
         {
           title: "Get a receiving log",
           about: "Every game, plus season totals",
-          path: "/players/00-0036963/receiving?season=2025",
+          path: "/players/00-0036963/receiving?season=2025&fullSeason=true",
           response: `{
   "playerName": "Amon-Ra St. Brown",
   "sampleSize": 17,

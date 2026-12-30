@@ -2,12 +2,14 @@ import type { Page } from "./types";
 
 export default {
   title: "Authentication",
-  lead: "No key needed. Send a request and you get an answer.",
+  lead: "Requests to the hosted API need a key. Send it in the `X-API-Key` header.",
   blocks: [
-    { type: "section", title: "Send a request", text: "There is no account to create, no header to add and nothing to keep secret." },
+    { type: "section", title: "Save your key", text: "Every plan has a key, including the free Starter plan. Keep yours in an environment variable named `PRESNAP_KEY`, and the examples in these docs run as they are." },
+    { type: "code", title: "Terminal", code: `export PRESNAP_KEY="your-key"` },
+    { type: "section", title: "Send a request" },
     { type: "request", path: "/seasons" },
-    { type: "section", title: "Fair use", text: "Without keys, limits are counted by IP address. People on the same network share one allowance. [Rate limits] has the numbers." },
-    { type: "section", title: "If keys are added later", text: "This page and the [Changelog] will say so before anything changes for you." },
-    { type: "note", title: "Working on a server?", text: "One server is one IP address, so all its visitors share a single allowance. Save answers you use often." },
+    { type: "section", title: "Keep it private", text: "Call the API from your server. A key in browser code or a public repository can be copied by anyone, and their requests count against your plan.\n\nIf your key gets out, write to [support@presnap.dev]." },
+    { type: "section", title: "What works without a key", text: "The [playground] and the Try it forms in these docs don’t need one. Neither does a copy you [run locally]." },
+    { type: "note", title: "Plans", text: "Your plan sets how many requests you can send. [Rate limits] has the numbers, and the [FAQ] has the prices." },
   ],
 } satisfies Page;

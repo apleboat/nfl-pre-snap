@@ -47,7 +47,7 @@ type Calendar = { seasons: number[]; current?: { season: number; week: number } 
 function useCalendar() {
   const [calendar, setCalendar] = useState<Calendar>();
   useEffect(() => {
-    Promise.all([request("/api/seasons"), request("/api/seasons/current")]).then(([list, now]) => {
+    Promise.all([request("/api/v1/seasons"), request("/api/v1/seasons/current")]).then(([list, now]) => {
       const current = "data" in now ? (now.data as { season: number | null; week: number | null }) : undefined;
       setCalendar({
         seasons: "data" in list ? (list.data as number[]) : [],
@@ -94,7 +94,7 @@ function TeammateLabel({ teammate, team }: { teammate: Absence["teammateOptions"
   const { playerId, playerName } = teammate;
   useEffect(() => {
     let stale = false;
-    request(`/api/players?name=${encodeURIComponent(playerName)}`).then((run) => {
+    request(`/api/v1/players?name=${encodeURIComponent(playerName)}`).then((run) => {
       if (!stale && "data" in run) {
         const match = (run.data as Player[]).find((p) => p.playerId === playerId);
         setPosition(match?.position ?? undefined);

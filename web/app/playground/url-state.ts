@@ -98,10 +98,10 @@ export function toHref(choice: Choice) {
 
 export function toPath({ feature, player, season, week, position, team, without }: Choice) {
   if (feature === "signals") {
-    return `/api/signals?season=${season}&week=${week}${position === "all" ? "" : `&position=${position}`}${team === "all" ? "" : `&team=${team}`}`;
+    return `/api/v1/signals?season=${season}&week=${week}${position === "all" ? "" : `&position=${position}`}${team === "all" ? "" : `&team=${team}`}`;
   }
   const query = feature === "replay" ? `season=${season}&includeActual=true` : `season=${season}&week=${week}`;
   const endpoint = feature === "similar" ? "similar-matchups" : feature === "absence" ? "teammate-absence" : feature;
   const extra = feature === "absence" && without ? `&without=${encodeURIComponent(without)}` : "";
-  return `/api/players/${encodeURIComponent(player)}/${endpoint}?${query}${extra}`;
+  return `/api/v1/players/${encodeURIComponent(player)}/${endpoint}?${query}${extra}`;
 }
