@@ -1,20 +1,30 @@
 package com.presnap.engine;
 
+import java.util.List;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
 @Configuration
-public class ApiCorsConfiguration implements WebMvcConfigurer {
+public class ApiCorsConfiguration {
 
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/api/**")
-                .allowedOrigins(
-                        "http://localhost:3000",
-                        "http://localhost:3002",
-                        "http://127.0.0.1:3002",
-                        "http://localhost:5173")
-                .allowedMethods("GET");
+    /** A filter, because Spring MVC's own CORS settings don't reach the health check. */
+    @Bean
+    CorsFilter corsFilter() {
+        var website = new CorsConfiguration();
+        website.setAllowedOrigins(List.of(
+                "http://localhost:3000",
+                "http://localhost:3002",
+                "http://127.0.0.1:3002",
+                "http://localhost:5173"));
+        website.setAllowedMethods(List.of("GET"));
+        website.setMaxAge(1800L);
+
+        var paths = new UrlBasedCorsConfigurationSource();
+        paths.registerCorsConfiguration("/api/**", website);
+        paths.registerCorsConfiguration("/actuator/health", website);
+        return new CorsFilter(paths);
     }
 }
