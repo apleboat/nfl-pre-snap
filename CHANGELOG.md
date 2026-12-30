@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Player stats and matchup requests read less data, which makes late-season weeks faster. Responses are unchanged.
+
 ## [1.0.0] - 2026-12-31
 
 ### Added

@@ -25,6 +25,7 @@ In [the migration directory](../engine/src/main/resources/db/migration/):
 4. V4 checks additional team references including play defenses and advanced statistics.
 5. V5 adds `public.catalog_imports` to record the latest successful load of each dataset separately from the source tables.
 6. V6 adds `public.api_keys` and `public.api_key_monthly_usage` for [API keys](api-keys.md).
+7. V7 adds two indexes for player requests: one team's passes in a season (`offense_plays`) and one team's weekly roster (`weekly_roster_team`). Without them, PostgreSQL read every team's rows to find one team's.
 
 ```mermaid
 flowchart LR
