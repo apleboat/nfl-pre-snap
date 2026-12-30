@@ -33,6 +33,10 @@ const fields = {
   replay: ["player", "season"],
 } as const satisfies Record<Feature, readonly (keyof Choice)[]>;
 
+/** Where the playground opens when the URL doesn't name a season or a week. */
+export type Start = { season: number; week?: number };
+
+/** `season` is only used if the API can't say which seasons it has. */
 export const defaults: Choice = {
   feature: "matchup",
   player: "00-0036963",
@@ -49,12 +53,20 @@ export const firstWeek = (feature: Feature) => (feature === "signals" ? FIRST_SI
 export const clampWeek = (feature: Feature, week: number) =>
   Math.min(LAST_WEEK, Math.max(firstWeek(feature), week));
 
-/** Reads a URL. Anything missing or unreadable falls back to the default. */
-export function parse(params: URLSearchParams): Choice {
-  const number = (name: string, pattern: RegExp, fallback: number) => {
+/** The season and week in a URL, where it names readable ones. */
+export function named(params: URLSearchParams) {
+  const read = (name: string, pattern: RegExp) => {
     const value = params.get(name) ?? "";
-    return pattern.test(value) ? Number(value) : fallback;
+    return pattern.test(value) ? Number(value) : undefined;
   };
+  return { season: read("season", /^\d{4}$/), week: read("week", /^\d{1,2}$/) };
+}
+
+/** Reads a URL. Anything missing or unreadable falls back to `start`, then to the default. */
+export function parse(params: URLSearchParams, start?: Start): Choice {
+  const { season = start?.season ?? defaults.season, week } = named(params);
+  // The week being played now is only a good place to open in its own season.
+  const opening = season === start?.season ? start.week : undefined;
   const wanted = params.get("feature") ?? "";
   const feature = Object.hasOwn(fields, wanted) ? (wanted as Feature) : defaults.feature;
   const position = params.get("position") ?? defaults.position;
@@ -64,8 +76,8 @@ export function parse(params: URLSearchParams): Choice {
     feature,
     without: params.get("without") ?? "",
     player: params.get("player") || defaults.player,
-    season: number("season", /^\d{4}$/, defaults.season),
-    week: clampWeek(feature, number("week", /^\d{1,2}$/, feature === "signals" ? 13 : defaults.week)),
+    season,
+    week: clampWeek(feature, week ?? opening ?? (feature === "signals" ? 13 : defaults.week)),
     position: positions.some(({ id }) => id === position) ? position : defaults.position,
     team: Object.hasOwn(teams, team) ? team : defaults.team,
   };

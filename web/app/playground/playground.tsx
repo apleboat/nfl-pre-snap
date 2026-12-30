@@ -12,7 +12,9 @@ import CodePanel, { docs } from "./code-panel";
 import PlayerPicker, { type Player } from "./player-picker";
 import TeamList from "./team-list";
 import { Result, playerInfo } from "./results";
-import { clampWeek, firstWeek, merge, parse, positions, toHref, toPath, type Choice } from "./url-state";
+import {
+  clampWeek, defaults, firstWeek, merge, named, parse, positions, toHref, toPath, type Choice, type Start,
+} from "./url-state";
 import { useAnswer } from "./use-request";
 import { EveryWeek, WeekControl, WeekPicker } from "./week-field";
 import styles from "./playground.module.css";
@@ -39,26 +41,27 @@ const teamOptions = [
 ];
 const positionOptions = positions.map(({ id, label }) => ({ id, label, code: id === "all" ? undefined : id }));
 
-function useSeasons(selected: number) {
-  const [seasons, setSeasons] = useState<number[]>([]);
+type Calendar = { seasons: number[]; current?: { season: number; week: number } };
+
+/** The seasons with data, newest first, and the week being played now. Undefined until both requests have answered. */
+function useCalendar() {
+  const [calendar, setCalendar] = useState<Calendar>();
   useEffect(() => {
-    request("/api/seasons").then((run) => {
-      if ("data" in run) setSeasons(run.data as number[]);
+    Promise.all([request("/api/seasons"), request("/api/seasons/current")]).then(([list, now]) => {
+      const current = "data" in now ? (now.data as { season: number | null; week: number | null }) : undefined;
+      setCalendar({
+        seasons: "data" in list ? (list.data as number[]) : [],
+        current: current?.season && current.week ? { season: current.season, week: current.week } : undefined,
+      });
     });
   }, []);
-  // Keeps the chosen season selectable while the list loads, or if it can't.
-  return seasons.includes(selected) ? seasons : [selected, ...seasons].sort((a, b) => b - a);
+  return calendar;
 }
 
-/** The week being played now, or undefined in a finished season. */
-function useCurrentWeek(season: number) {
-  const [current, setCurrent] = useState<{ season: number | null; week: number | null }>();
-  useEffect(() => {
-    request("/api/seasons/current").then((run) => {
-      if ("data" in run) setCurrent(run.data as typeof current);
-    });
-  }, []);
-  return current?.season === season ? (current.week ?? undefined) : undefined;
+/** The season being played, or the newest one with data between seasons and before the first games are in. */
+function startFrom({ seasons, current }: Calendar): Start {
+  if (current && (!seasons.length || seasons.includes(current.season))) return current;
+  return { season: seasons[0] ?? defaults.season };
 }
 
 function useRecent(player?: Player) {
@@ -112,10 +115,22 @@ function TeammateLabel({ teammate, team }: { teammate: Absence["teammateOptions"
   );
 }
 
+/** Waits for the season and week to open on, unless the URL names both. */
 export default function Playground() {
   const params = useSearchParams();
+  const calendar = useCalendar();
+  const { season, week } = named(params);
+  if (!calendar && (season === undefined || week === undefined)) {
+    return <p role="status" className={`page-width ${styles.opening}`}>Finding the current week</p>;
+  }
+  return <Builder calendar={calendar} />;
+}
+
+function Builder({ calendar }: { calendar?: Calendar }) {
+  const params = useSearchParams();
   const query = params.toString();
-  const [draft, setDraft] = useState(() => parse(params));
+  const start = calendar && startFrom(calendar);
+  const [draft, setDraft] = useState(() => parse(params, start));
   const [lastQuery, setLastQuery] = useState(query);
   const [attempt, setAttempt] = useState(0);
   const [picked, setPicked] = useState<Player>();
@@ -127,7 +142,7 @@ export default function Playground() {
   const lastMove = useRef(0);
   if (query !== lastQuery) {
     setLastQuery(query);
-    const next = merge(draft, parse(params));
+    const next = merge(draft, parse(params, start));
     if (toHref(next) !== toHref(draft)) setDraft(next);
   }
 
@@ -139,8 +154,11 @@ export default function Playground() {
   const recent = useRecent(selected ?? opened);
   const previous = recent.filter((p) => p.playerId !== player).slice(0, 3);
   const current = selected ?? [opened, ...recent].find((p) => p?.playerId === player);
-  const seasons = useSeasons(season);
-  const currentWeek = useCurrentWeek(season);
+  // Keeps the chosen season selectable while the list loads, or if it can't.
+  const listed = calendar?.seasons ?? [];
+  const seasons = listed.includes(season) ? listed : [season, ...listed].sort((a, b) => b - a);
+  // A finished season has no current week.
+  const currentWeek = calendar?.current?.season === season ? calendar.current.week : undefined;
   const replay = feature === "replay";
   const signals = feature === "signals";
   const doc = docs[feature];

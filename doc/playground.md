@@ -80,13 +80,21 @@ The season in progress has one more marker. A white "This week" tag stands on a 
 
 The page can't know the current week by itself, so it asks once:
 
-1. `useCurrentWeek` in [`playground.tsx`](../web/app/playground/playground.tsx) requests `/api/seasons/current`, which answers `{"season": 2026, "week": 17}`.
+1. `useCalendar` in [`playground.tsx`](../web/app/playground/playground.tsx) requests the season list and `/api/seasons/current`, which answers `{"season": 2026, "week": 17}`.
 2. [`SeasonDirectoryController`](../engine/src/main/java/com/presnap/engine/player/SeasonDirectoryController.java) finds the next regular-season game in `nfl.schedules`, counting games today in US Eastern time, and returns its week. Week 17 therefore starts the day after Week 16's last game and lasts through its own last game. If no game is within seven days, the season is over or hasn't started, and both values are null.
 3. If the answer is for the season you picked, `WeekPicker` gets it as `current`. For any other season, or if the request fails, `current` is undefined and the picker works as it does for a finished season.
 
 `tagAt` in `week-field.tsx` works out from the field's width whether the tag fits beside the sign. If it doesn't, which is common on phones, the text at the top says it instead, like "1 week back. Data through Week 15". The tag is also a button, so Tab and Enter reach it.
 
 To try it, open [Week 12 of 2026](http://localhost:3000/playground?feature=stats&player=00-0036963&season=2026&week=12) and click the tag. Then switch the season to 2025, and the tag and brown weeks disappear.
+
+### Where the playground opens
+
+A URL that names a season always gets that season. Without one, `startFrom` in `playground.tsx` picks the season being played and its current week, so a plain `/playground` opened on Week 17 of 2026 at the end of December 2026. A URL that names the current season but no week opens on the current week too. Signals still can't start before Week 9.
+
+Two cases use the newest season in `/api/seasons` instead, at the usual opening week (10, or 13 for Signals): the months between seasons, and the first days of a new season, when the schedule is known but no games have been loaded. The page waits for these answers before it asks for anything else, so it never shows one season and then jumps to another. If neither request works, it falls back to the season in `defaults` in `url-state.ts`, and the result shows the error.
+
+The examples on the homepage are saved 2025 answers, so they keep their season.
 
 ### How the crew moves
 

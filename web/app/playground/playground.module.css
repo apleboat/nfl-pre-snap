@@ -20,6 +20,9 @@
 .quarterback svg:first-child { top: 72px; right: 26px; width: 82px; }
 .quarterback svg:last-child { top: 0; right: 38px; width: 60px; }
 
+/* Holds the footer down while the season loads. The text only shows on a slow connection. */
+.opening { min-height: 640px; padding-top: 24px; color: var(--soft); animation: opening 1ms 400ms both; }
+@keyframes opening { from { opacity: 0; } }
 .playground { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 16px; }
 .playground small { color: var(--muted); font-size: var(--note); line-height: var(--note-line); }
 .builder, .week, .result { border: 1px solid var(--line); border-radius: 12px; background: var(--quiet-panel); }
