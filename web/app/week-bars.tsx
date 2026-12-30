@@ -50,6 +50,7 @@ export default function WeekBars({
   unit = " yards",
   season,
   rows,
+  card,
 }: {
   bars: WeekBar[];
   /** One average for every week. */
@@ -60,6 +61,8 @@ export default function WeekBars({
   season?: boolean;
   /** Turns the columns into rows on phones. */
   rows?: boolean;
+  /** Shows the picked week in a card in a narrow chart too, instead of a line above it. */
+  card?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -103,8 +106,8 @@ export default function WeekBars({
     const column = list.current?.children[next] as HTMLElement | undefined;
     if (!column) return;
     setIndex(next);
-    // The card is 188px wide and goes on the right of its week when it fits there.
-    setSide(column.offsetLeft + column.offsetWidth + 200 <= list.current!.offsetWidth ? "right" : "left");
+    // The card goes on the right of its week when it fits there. Its width is --card in the CSS.
+    setSide(column.offsetLeft + column.offsetWidth + (card ? 162 : 200) <= list.current!.offsetWidth ? "right" : "left");
   }
 
   function move(event: KeyboardEvent) {
@@ -125,10 +128,11 @@ export default function WeekBars({
       data-season={season}
       data-tight={tight || undefined}
       data-rows={rows}
+      data-card={card || undefined}
       data-open={open || undefined}
       style={{ "--count": bars.length, "--index": picked } as CSSProperties}
     >
-      {tight && (
+      {tight && !card && (
         <div aria-hidden className={styles.readout}>
           <p><strong>{result}</strong>{title}</p>
           {before && <span>{mark}{before}</span>}
@@ -173,7 +177,7 @@ export default function WeekBars({
             onBlur={() => setSide(null)}
           />
         )}
-        {season && open && (
+        {(season || (card && tight)) && open && (
           <div aria-hidden className={styles.details} data-side={side} data-half={picked < bars.length / 2 ? "first" : "last"}>
             {title}
             <strong>{result}</strong>

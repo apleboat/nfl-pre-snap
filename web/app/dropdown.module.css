@@ -14,13 +14,14 @@
 
 .menu {
   --row: 40px;
-  position: absolute; top: calc(100% + 7px); right: 0; left: 0; z-index: 2; overflow: clip;
+  /* A narrow field can place its menu somewhere wider. */
+  position: absolute; top: var(--menu-top, calc(100% + 7px)); right: var(--menu-right, 0); left: var(--menu-left, 0); z-index: 2; width: var(--menu-width, auto); overflow: clip;
   border: 1px solid var(--field-edge); border-radius: 8px; background: var(--menu); box-shadow: 0 16px 40px var(--menu-shadow);
 }
 .menu[data-above] { top: auto; bottom: calc(100% + 7px); }
 /* Six and a half rows, so the cut-off one shows there is more. */
 .menu ul {
-  position: relative; display: grid; gap: 2px; max-height: calc(6.5 * var(--row) + 18px); padding: 6px;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; max-height: min(6.5 * var(--row) + 18px, var(--menu-room, 100svh)); padding: 6px;
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
 }
 .menu ul:empty { display: none; }
@@ -83,3 +84,19 @@
   .search kbd { display: none; }
   .search .menu { --row: 52px; width: 100%; }
 }
+
+/* On phones the search is part of the player field's own menu, so its list needs no box. */
+.search[data-inline] label { position: absolute; clip-path: inset(50%); }
+.search[data-inline] input { height: 44px; padding-left: 38px; }
+.search[data-inline] input:focus-visible { outline: 0; }
+.search[data-inline] .menu { --row: 44px; position: relative; inset: auto; width: auto; border: 0; box-shadow: none; background: none; }
+.search[data-inline] .menu ul { gap: 2px; max-height: calc(4 * var(--row) + 14px); padding: 2px 0 0; }
+.search[data-inline] .menu ul:has(+ .scrollbar:not([hidden])) { padding-right: 13px; }
+.search[data-inline] .menu li { gap: 11px; padding: 0 8px; border-radius: 5px; }
+.search[data-inline] .menu li small { display: inline; font: var(--note)/20px var(--mono); }
+.search[data-inline] .heading { display: block; padding: 8px 8px 2px; font: inherit; font-size: var(--note); line-height: var(--note-line); }
+.search[data-inline] .message { min-height: 0; padding: 12px 8px; }
+.search[data-inline] .menu, .search[data-inline] .box { overflow: visible; }
+.search[data-inline] .box { position: relative; }
+.search[data-inline] .box > svg, .search[data-inline] .icon { top: 22px; }
+.search[data-inline] .icon { width: 44px; height: 44px; }

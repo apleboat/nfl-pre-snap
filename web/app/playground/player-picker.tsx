@@ -11,6 +11,8 @@ import { request } from "../playground-client";
 export type Player = { playerId: string; name: string; position?: string | null; team?: string | null };
 type Answer = { text: string; players: Player[] } | { text: string; error: string };
 
+export const lastName = (name: string) => name.split(" ").slice(1).join(" ") || name;
+
 export function teamName(team?: string | null) {
   return team && Object.hasOwn(teams, team) ? city(team) : "No team";
 }
@@ -29,9 +31,14 @@ function highlight(name: string, query: string) {
   return <>{letters.slice(0, from)}<strong>{letters.slice(from, to)}</strong>{letters.slice(to)}</>;
 }
 
-export default function PlayerPicker({ recent, onPick }: {
+export default function PlayerPicker({ recent, onPick, inline, onFocus, children }: {
   recent: Player[];
   onPick: (player: Player) => void;
+  /** Lists the matches below the search instead of over the page, in one line each. */
+  inline?: boolean;
+  onFocus?: () => void;
+  /** Shows while nobody is searching. */
+  children?: React.ReactNode;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -114,7 +121,7 @@ export default function PlayerPicker({ recent, onPick }: {
   }
 
   return (
-    <div className={`${styles.field} ${styles.search}`}>
+    <div className={`${styles.field} ${styles.search}`} data-inline={inline}>
       <label htmlFor={id}>Player</label>
       <div className={styles.box}
         onBlur={(event) => {
@@ -136,7 +143,7 @@ export default function PlayerPicker({ recent, onPick }: {
           aria-activedescendant={open && players[active] ? `${id}-list-${active}` : undefined}
           autoComplete="off" spellCheck={false} className={styles.control}
           value={typed ?? ""}
-          onFocus={() => { if (!open) edit(""); }} onClick={() => { if (!open) edit(""); }}
+          onFocus={() => { if (!open) edit(""); onFocus?.(); }} onClick={() => { if (!open) edit(""); }}
           onChange={(event) => edit(event.target.value)}
           onKeyDown={onKeyDown}
         />
@@ -152,7 +159,9 @@ export default function PlayerPicker({ recent, onPick }: {
             id={`${id}-list`} label="Players" heading={!text && players.length ? "Recent" : undefined}
             options={players.map(({ playerId, name, position, team }) => ({
               id: playerId, label: name, icon: <TeamHelmet code={team ?? ""} />,
-              content: <>{highlight(name, text)}<small>{[position, teamName(team)].filter(Boolean).join(", ")}</small></>,
+              ...(inline
+                ? { content: <>{highlight(name, text)}<span className="sr-only">, {teamName(team)}</span></>, code: position ?? undefined }
+                : { content: <>{highlight(name, text)}<small>{[position, teamName(team)].filter(Boolean).join(", ")}</small></> }),
             }))}
             active={active} onActive={setActive} onPick={(index) => pick(players[index])}
           >
@@ -162,6 +171,7 @@ export default function PlayerPicker({ recent, onPick }: {
             </div>}
           </Menu>
         )}
+        {!open && children}
         <p role="status" className="sr-only">
           {open && (message ? [message, hint].join(" ") : `${players.length} ${players.length === 1 ? "player" : "players"}`)}
         </p>

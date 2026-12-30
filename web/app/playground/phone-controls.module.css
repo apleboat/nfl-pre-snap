@@ -1,0 +1,94 @@
+/* Two rows of 44px fields, 131px in all. Everything here is only on phones. */
+.controls {
+  position: sticky; top: 0; z-index: 5; height: 131px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--quiet-panel);
+}
+.controls[data-stuck] {
+  margin-inline: calc(-1 * var(--edge)); padding-inline: calc(var(--edge) - 12px);
+  border-width: 1px 0; border-color: transparent transparent var(--result-edge); border-radius: 0;
+}
+/* Menus are placed against their row, so they stay inside the screen however narrow their field is. */
+.row { position: relative; display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 8px; padding: 10px 12px; }
+.row + .row::before { position: absolute; inset: 0 0 auto; height: 1px; background: var(--line); content: ""; }
+.row + .row { padding-top: 11px; }
+.controls[data-stuck] .row + .row::before { inset-inline: calc(12px - var(--edge)); }
+.row[data-feature] { grid-template-columns: minmax(0, 53fr) minmax(0, 47fr); }
+.row[data-feature="absence"] { grid-template-columns: 98px minmax(0, 1fr) minmax(0, 1fr); }
+.row[data-feature="signals"] { grid-template-columns: 100px 76px minmax(0, 1fr); }
+
+/* Each field shows what it holds, so its name is only read aloud. */
+.endpoint, .position, .team, .teammate, .season { min-width: 0; --menu-top: 61px; }
+.row > :not(.player, .week) > div { grid-template-columns: minmax(0, 1fr); }
+.row > :not(.player, .week) > div > span:first-child { position: absolute; clip-path: inset(50%); }
+.row > :not(.player, .week) > div > div { position: static; }
+.row :is(button[role="combobox"], .player > button) { padding: 0 10px 0 12px; gap: 2px; }
+.row :is(button[role="combobox"], .player > button) > svg { width: 16px; }
+.endpoint { --menu-right: auto; --menu-left: 12px; --menu-width: 232px; }
+.position { --menu-right: auto; --menu-left: 120px; --menu-width: min(216px, 100% - 132px); }
+.team { --menu-left: auto; --menu-right: 12px; --menu-width: 236px; }
+.teammate { --menu-left: auto; --menu-right: 12px; --menu-width: 240px; }
+/* The list of seasons is long, and starts lower on the screen. */
+.season { --menu-top: 62px; --menu-right: auto; --menu-left: 12px; --menu-width: 150px; --menu-room: calc(100svh - 290px); }
+.docs {
+  display: flex; align-items: center; justify-content: space-between; height: 45px; margin: 0 6px; padding-inline: 8px;
+  border-top: 1px solid var(--line); color: var(--strong); outline-offset: -3px;
+}
+/* A teammate field with nothing to choose from */
+.teammate > p { display: flex; align-items: center; height: 44px; padding-inline: 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
+.teammate > p > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.person { display: flex; align-items: center; gap: 8px; }
+.person > span { overflow: hidden; text-overflow: ellipsis; }
+.person svg { flex: none; width: 19.5px; height: auto; }
+
+.popup {
+  position: absolute; top: 61px; right: 12px; left: 12px; z-index: 2; padding: 6px;
+  border: 1px solid var(--field-edge); border-radius: 8px; background: var(--menu); box-shadow: 0 16px 40px var(--menu-shadow);
+}
+.rows { display: grid; gap: 2px; padding-top: 2px; }
+.rows > small { padding: 6px 8px 2px; color: var(--muted); font-size: var(--note); line-height: var(--note-line); }
+.rows button { display: flex; align-items: center; gap: 11px; height: 44px; padding-inline: 8px; border-radius: 5px; text-align: left; outline-offset: -2px; }
+.rows button svg { flex: none; }
+.rows button span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rows button small { color: var(--muted); font: var(--note)/20px var(--mono); }
+.rows button[aria-pressed="true"] { background: var(--selected); color: var(--green); font-weight: 500; }
+
+/* The week */
+.week { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; height: 44px; border: 1px solid var(--field-edge); border-radius: 8px; background: var(--input); }
+.week[data-open] { border-color: var(--green); outline: 1px solid var(--green); }
+.week > button { position: relative; display: grid; place-items: center; outline-offset: -2px; }
+.week > button:disabled { color: var(--unused); }
+.stripes { position: absolute; inset: 0; display: flex; }
+.stripes span { flex: 1; background: var(--week-unused-even); }
+.stripes span:nth-child(odd) { background: var(--week-unused); }
+.stripes [data-used] { background: var(--week-used-even); }
+.stripes [data-used]:nth-child(odd) { background: var(--week-used); }
+.field { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.field:hover { color: inherit; }
+.field > i { position: absolute; top: 0; bottom: 0; left: max(0px, (var(--week) - 1) / 18 * 100% - 1px); width: 3px; background: var(--marker); }
+.field > i[data-now] { left: calc((var(--now) - 1) / 18 * 100% - 1px); background: var(--ink); }
+.field > b {
+  position: absolute; top: 7px; left: clamp(0px, (var(--week) - 1) / 18 * 100% - 34px, 100% - 68px); width: 68px; height: 28px;
+  border-bottom: 2px solid var(--marker-shade); background: var(--marker); color: #1b0e06; font-weight: 700; line-height: 26px;
+}
+.week .popup { top: 62px; right: -1px; left: -1px; padding: 12px 15px 14px; }
+.week .popup p { display: flex; gap: 4px; color: var(--muted); }
+.week .popup strong { margin-right: auto; color: var(--ink); font-weight: 600; }
+.controls[data-stuck] .week .popup { right: 12px; left: 12px; }
+.every { position: relative; display: grid; place-items: center; height: 44px; border: 1px solid var(--field-edge); border-radius: 8px; overflow: clip; font-weight: 600; }
+.every > span:last-child { position: relative; }
+
+/* The narrowest phones */
+@media (max-width: 350px) {
+  .row[data-feature="absence"] { grid-template-columns: 82px minmax(0, 47fr) minmax(0, 53fr); }
+  .row[data-feature="signals"] { grid-template-columns: 80px 62px minmax(0, 1fr); }
+  .row :is(button[role="combobox"], .player > button) { padding: 0 6px 0 8px; gap: 1px; font-size: 13px; }
+  .row :is(button[role="combobox"], .player > button) > svg { width: 14px; }
+  .player > button .person svg { display: none; }
+  .position { --menu-left: auto; --menu-right: 12px; --menu-width: 216px; }
+}
+
+@media (forced-colors: active) {
+  .field > i { background: Highlight; }
+  .field > b { border: 1px solid; }
+}

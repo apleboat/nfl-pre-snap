@@ -59,6 +59,7 @@ flowchart TD
         RP --> RR & MR
         RP --> RPR[ReplayRepository] --> NFL
         RS & RP --> TR[TeammateRepository] --> NFL
+        RS --> BW[ByeWeekRepository] --> NFL
         RS --> TA[TeammateAbsence] --> SP[SnapParticipation]
         SB & TR --> SP
         RP --> CMP[ReplayComparison and ReplayOutcomes]
@@ -117,9 +118,10 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/player/PostgresPlayerRepository.java` | Queries the player directory and joins earlier box scores with appearances |
 | `src/main/java/com/presnap/engine/receiving/Trends.java` | Calculates season, last-three and last-five windows |
 | `src/main/java/com/presnap/engine/receiving/SnapParticipation.java` | Shared snap evidence and regular-use rules for teammate comparisons and signals |
+| `src/main/java/com/presnap/engine/matchup/ByeWeekRepository.java` | Reads which teams play each week, so a bye is not mistaken for a missed game |
 | `src/main/java/com/presnap/engine/matchup/TeammateRepository.java` | Batch-load membership and snap evidence for a set of regular-season games |
 | `src/main/java/com/presnap/engine/matchup/TeammateAbsence.java` | Group shared appearances, compare known stats and rank [teammate suggestions](teammate-absence.md) |
-| `src/test/java/com/presnap/engine/matchup/TeammateAbsenceTests.java`, `TeammateAbsenceIT.java` | Verify participation rules, group calculations, trade boundaries and replay isolation |
+| `src/test/java/com/presnap/engine/matchup/TeammateAbsenceTests.java`, `TeammateAbsenceIT.java` | Verify participation rules, bye weeks, group calculations, trade boundaries and replay isolation |
 | `src/main/java/com/presnap/engine/receiving/Signal.java` | Flags notable changes in the last three games with fixed rules. See [player signals](signals.md) |
 | `src/main/java/com/presnap/engine/receiving/SignalRepository.java` | Reads regular-season appearances, explicit zero snaps and recorded passing pairs before the cutoff in two bulk queries |
 | `src/main/java/com/presnap/engine/receiving/SignalBoard.java` | Matches shared games, checks teammate and quarterback context and produces the same pregame summary for stats and matchups |
@@ -289,7 +291,8 @@ The [playground walkthrough](playground.md) follows a request from the URL to th
 - **Requests:** `use-request.ts` ties each answer to the request that asked for it, so a slow answer can't replace a newer one.
 - **Results:** `results.tsx` draws all six results. `teams.ts` holds the team colors for the result, its charts and the helmets.
 - **Comparisons:** Similar matchups uses the engine’s ordered games and summaries. Teammate absence looks up options before requesting the selected split and a Stats log for the chart. Unknown weeks stay out of both averages.
-- **Panels:** `player-picker.tsx` searches and remembers recent players in browser storage. `team-list.tsx` shows the chosen player's team as it was before the picked week. The week controls drive automatic requests after a 300ms pause. An observer shows the phone week bar once the main controls are above the viewport, and hides it when the result is too. Result and Code share the third panel.
+- **Panels:** `player-picker.tsx` searches and remembers recent players in browser storage. `team-list.tsx` shows the chosen player's team as it was before the picked week. The week controls drive automatic requests after a 300ms pause. Result and Code share the third panel.
+- **Phones:** At 760px and narrower `phone-controls.tsx` replaces the sidebar and the week panel with two rows that stick to the top of the screen. It shares the state and requests of `playground.tsx`. `results.tsx` then shows one part of a result at a time, with `tabs.tsx` to switch. `use-phone.ts` tells the components which layout is on.
 
 ### Docs site
 
