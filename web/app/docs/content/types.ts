@@ -10,6 +10,7 @@ export type Block =
   /** A heading. It also shows in the "On this page" list. */
   | { type: "section"; title: string; text?: string }
   | { type: "text"; text: string }
+  | { type: "list"; items: string[]; ordered?: boolean }
   /** One request, shown in every language. The path starts after /v1. */
   | { type: "request"; path: string; base?: string }
   /** A response with its status, a file or output with a title, or the same code in several languages. */

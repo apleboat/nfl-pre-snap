@@ -17,7 +17,7 @@ export default {
       ],
     },
     { type: "section", title: "1. Get the code" },
-    { type: "code", title: "Terminal", code: `git clone https://github.com/ryukk15/nfl-pre-snap.git
+    { type: "code", title: "Terminal", code: `git clone https://github.com/apleboat/nfl-pre-snap.git
 cd nfl-pre-snap` },
     { type: "section", title: "2. Start it" },
     { type: "code", title: "Terminal", code: "docker compose up" },

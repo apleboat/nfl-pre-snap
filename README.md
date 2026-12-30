@@ -143,3 +143,9 @@ Run the relevant checks from the repository root. The pipeline uses uv and Pytho
 ```
 
 For a change to the cutoff, add a case to [ReceivingLogControllerTests](engine/src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java). Include the request and expected result in the change description. Update the architecture guide when component responsibilities change.
+
+## Contributing and licenses
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a bug or send a change. Report security problems privately, as described in [SECURITY.md](SECURITY.md). [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
+
+The server code is licensed under [AGPL-3.0](LICENSE), and code samples and SDKs under [MIT](LICENSE-MIT). The data comes from nflverse and has its own licenses. See [DATA_NOTICE.md](DATA_NOTICE.md) for the sources and how to credit them.

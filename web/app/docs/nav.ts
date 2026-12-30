@@ -41,6 +41,15 @@ export const tabs = [
           { name: "Sources and licenses", href: "/docs/sources" },
         ],
       },
+      {
+        title: "Project",
+        pages: [
+          { name: "Data notice", href: "/docs/data-notice" },
+          { name: "Contributing", href: "/docs/contributing" },
+          { name: "Code of conduct", href: "/docs/code-of-conduct" },
+          { name: "Security", href: "/docs/security" },
+        ],
+      },
     ],
   },
   {
@@ -89,7 +98,23 @@ export type Tab = (typeof tabs)[number];
 /** Names in [brackets] that aren't page names. */
 const others: Record<string, string> = {
   "rate limit": "/docs/rate-limits",
-  GitHub: "https://github.com/ryukk15/nfl-pre-snap/issues",
+  GitHub: "https://github.com/apleboat/nfl-pre-snap/issues",
+  "AGPL-3.0": "https://github.com/apleboat/nfl-pre-snap/blob/main/LICENSE",
+  MIT: "https://github.com/apleboat/nfl-pre-snap/blob/main/LICENSE-MIT",
+  README: "https://github.com/apleboat/nfl-pre-snap/blob/main/README.md",
+  "pipeline README": "https://github.com/apleboat/nfl-pre-snap/blob/main/pipeline/README.md",
+  "apleboat/nfl-pre-snap": "https://github.com/apleboat/nfl-pre-snap",
+  "existing issues": "https://github.com/apleboat/nfl-pre-snap/issues",
+  "open a new issue": "https://github.com/apleboat/nfl-pre-snap/issues/new/choose",
+  "support@presnap.dev": "mailto:support@presnap.dev",
+  "security@presnap.dev": "mailto:security@presnap.dev",
+  nflverse: "https://nflverse.com/",
+  "nflverse data and licensing": "https://nflverse.com/data.html#licensing",
+  "Contributor Covenant": "https://www.contributor-covenant.org",
+  "contributor-covenant.org": "https://www.contributor-covenant.org/version/2/1/code_of_conduct.html",
+  "contributor-covenant.org/faq": "https://www.contributor-covenant.org/faq",
+  "contributor-covenant.org/translations": "https://www.contributor-covenant.org/translations",
+  "Mozilla’s code of conduct enforcement ladder": "https://github.com/mozilla/diversity",
   "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
 };
 

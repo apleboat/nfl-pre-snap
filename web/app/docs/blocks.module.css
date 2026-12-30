@@ -6,10 +6,14 @@
 .section h2 { font-size: var(--medium); font-weight: 600; line-height: var(--medium-line); letter-spacing: -0.025em; scroll-margin-top: 32px; }
 .section p { max-width: 680px; color: var(--soft); font-size: var(--lead); line-height: var(--lead-line); }
 
-:is(.section, .table, .fields, .note, .changes) code { color: var(--ink); font-size: var(--ui); overflow-wrap: anywhere; }
-:is(.section, .changes) code { font-size: var(--secondary); letter-spacing: -0.02em; }
-:is(.section, .table, .fields, .note, .changes) a { color: var(--green); font-weight: 500; }
-:is(.section, .table, .fields, .note, .changes) a:hover { text-decoration: underline; text-underline-offset: 4px; }
+:is(.section, .list, .table, .fields, .note, .changes) code { color: var(--ink); font-size: var(--ui); overflow-wrap: anywhere; }
+:is(.section, .list, .changes) code { font-size: var(--secondary); letter-spacing: -0.02em; }
+:is(.section, .list, .table, .fields, .note, .changes) a { color: var(--green); font-weight: 500; }
+:is(.section, .list, .table, .fields, .note, .changes) a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.list { display: flex; flex-direction: column; gap: 8px; max-width: 680px; padding-left: 24px; color: var(--soft); font-size: var(--lead); line-height: var(--lead-line); list-style: disc; }
+ol.list { list-style: decimal; }
+.list li::marker { color: var(--muted); }
 
 /* Code */
 .code { min-width: 0; overflow: clip; border: 1px solid var(--card-edge); border-radius: 10px; background: var(--panel); }

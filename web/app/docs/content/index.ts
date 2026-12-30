@@ -3,8 +3,11 @@ import backtest from "./backtest";
 import baseUrl from "./base-url";
 import changelog from "./changelog";
 import chartLast5Games from "./chart-last-5-games";
+import codeOfConduct from "./code-of-conduct";
+import contributing from "./contributing";
 import coverage from "./coverage";
 import dataModel from "./data-model";
+import dataNotice from "./data-notice";
 import errors from "./errors";
 import introduction from "./introduction";
 import matchup from "./matchup";
@@ -21,6 +24,7 @@ import searchPlayers from "./search-players";
 import seasonList from "./season-list";
 import seasonPlayers from "./season-players";
 import seasonReplay from "./season-replay";
+import security from "./security";
 import similarMatchups from "./similar-matchups";
 import sources from "./sources";
 import teamDefense from "./team-defense";
@@ -46,6 +50,10 @@ export const content: Record<string, Page> = {
   "/docs/rate-limits": rateLimits,
   "/docs/coverage": coverage,
   "/docs/sources": sources,
+  "/docs/data-notice": dataNotice,
+  "/docs/contributing": contributing,
+  "/docs/code-of-conduct": codeOfConduct,
+  "/docs/security": security,
   "/docs/api/search-players": searchPlayers,
   "/docs/api/player-stats": playerStats,
   "/docs/api/matchup": matchup,

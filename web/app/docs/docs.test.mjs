@@ -19,7 +19,7 @@ test("Previous and Next stay inside a tab", () => {
   assert.equal(neighbors("/docs").previous, undefined);
   assert.equal(neighbors("/docs/data-model").next.name, "Receiver card in React");
   assert.equal(neighbors("/docs/backtest").next.name, "Errors");
-  assert.equal(neighbors("/docs/sources").next, undefined);
+  assert.equal(neighbors("/docs/security").next, undefined);
 });
 
 test("links find their page and misspelled ones fail", () => {

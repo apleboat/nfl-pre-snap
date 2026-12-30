@@ -32,6 +32,7 @@ export function blockToMarkdown(block: Block): string {
   switch (block.type) {
     case "section": return `## ${block.title}${block.text ? `\n\n${links(block.text)}` : ""}`;
     case "text": return links(block.text);
+    case "list": return block.items.map((item, index) => `${block.ordered ? `${index + 1}.` : "-"} ${links(item)}`).join("\n");
     case "request": return allLanguages(requestCode(block.path, { base: block.base }));
     case "code":
       if (typeof block.code !== "string") return allLanguages(block.code);

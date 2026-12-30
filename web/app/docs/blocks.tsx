@@ -40,6 +40,10 @@ export default function BlockView({ block }: { block: Block }) {
       );
     case "text":
       return <div className={styles.section}><Paragraphs text={block.text} /></div>;
+    case "list": {
+      const List = block.ordered ? "ol" : "ul";
+      return <List className={styles.list}>{block.items.map((item) => <li key={item}><RichText text={item} /></li>)}</List>;
+    }
     case "request":
       return <CodeBlock code={requestCode(block.path, { base: block.base })} />;
     case "code":

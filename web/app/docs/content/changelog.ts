@@ -6,6 +6,14 @@ export default {
   blocks: [
     {
       type: "changes",
+      date: "December 31, 2026",
+      items: [
+        { tag: "New", title: "Automatic data updates", text: "New games and stat corrections are imported on a schedule. [Coverage and freshness] says when nflverse publishes them." },
+        { tag: "New", title: "Open source", text: "The server code is under [AGPL-3.0] and the code samples are under [MIT]. The data has its own licenses, listed in [Sources and licenses]." },
+      ],
+    },
+    {
+      type: "changes",
       date: "December 29, 2026",
       items: [
         { tag: "New", title: "Teammate absence", text: "Compare a player’s games with and without a teammate. Add `without` to a Player stats or Matchup request." },

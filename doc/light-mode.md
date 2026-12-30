@@ -1,6 +1,6 @@
 # Light mode and footer walkthrough
 
-Visitors can read the site in light, dark or the theme their device uses. It starts in dark. The switch for it is in the new footer, which also links to every endpoint and says whether the API is working. The two were built together because the footer holds the switch. Later pages get both themes by using the same color variables, and a new page such as Privacy policy needs one line to appear in the footer.
+Visitors can read the site in light, dark or the theme their device uses. It starts in dark. The switch for it is in the new footer, which also links to every endpoint and says whether the API is working. The two were built together because the footer holds the switch. Later pages get both themes by using the same color variables, and a new page needs one line to appear in the footer.
 
 The coming soon page at `/` has no light design, so it is always dark.
 
@@ -69,7 +69,7 @@ React would normally warn that the page no longer matches what the server sent. 
 
 **Container query units** (`cqw`) make this possible. `100cqw` is the width of the footer, and every part inside it can use that number.
 
-To add a legal page, add its line to `legal` in `site-footer.tsx`, above Report a problem.
+The `legal` row in `site-footer.tsx` holds up to four links and is full. To add a page such as Privacy policy, move one of them to `columns` first.
 
 ## 7. Ask the engine how it is
 

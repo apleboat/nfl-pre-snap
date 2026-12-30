@@ -44,6 +44,9 @@ To add a page:
 3. Add its name to `nav.ts`.
 
 `nav.ts` is the only list of pages. The sidebar, phone menu, search, links and previous/next buttons all read it.
+
+The **Project** pages repeat the Markdown files in the repository root: `DATA_NOTICE.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`. GitHub shows the files and the site shows the pages, so change both.
+
 ## 4. Pick a language once
 
 `use-language.ts` saves the chosen language in **localStorage**, a small store the browser keeps for each site. Every code sample listens to it, so choosing Python changes all of them, on every page and after a reload.

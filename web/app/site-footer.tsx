@@ -43,13 +43,17 @@ const columns = [
       { label: "Changelog", href: "/docs/changelog" },
       { label: "Errors", href: "/docs/errors" },
       { label: "Rate limits", href: "/docs/rate-limits" },
+      { label: "Contributing", href: "/docs/contributing" },
     ],
   },
 ];
 
-/** Up to four. When a page exists, add its line above Report a problem: Terms of service, Privacy policy, Data credits. */
+/** Up to four. To add Terms of service or Privacy policy, move one of these to a column above. */
 const legal = [
-  { label: "Report a problem", href: `${githubUrl}/issues/new` },
+  { label: "Data credits", href: "/docs/data-notice" },
+  { label: "Code licenses", href: "/docs/sources#code-licenses" },
+  { label: "Security", href: "/docs/security" },
+  { label: "Report a problem", href: `${githubUrl}/issues/new/choose` },
 ];
 
 function FooterLink({ label, href }: { label: string; href: string }) {
@@ -97,7 +101,7 @@ export default function SiteFooter() {
           ))}
           <div>
             <p>© 2026 PRESNAP. Data from nflverse.</p>
-            <p>PRESNAP is not affiliated with or endorsed by the NFL or its teams.</p>
+            <p>PRESNAP is not affiliated with, endorsed by or sponsored by the NFL, its teams or nflverse.</p>
           </div>
         </div>
         <Field />

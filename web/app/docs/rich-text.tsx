@@ -10,6 +10,6 @@ export default function RichText({ text }: { text: string }) {
     const href = linkTo(inside);
     return href.startsWith("/")
       ? <Link key={index} href={href}>{inside}</Link>
-      : <a key={index} href={href} target="_blank" rel="noreferrer">{inside}</a>;
+      : <a key={index} href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer">{inside}</a>;
   });
 }
