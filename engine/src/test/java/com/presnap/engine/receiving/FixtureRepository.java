@@ -1,5 +1,6 @@
 package com.presnap.engine.receiving;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -16,7 +17,7 @@ class FixtureRepository implements PlayerRepository {
 
     public List<Player> players() {
         return rows.stream().map(r -> new Player(r.playerId(), r.playerName(), r.position(), r.team()))
-                .distinct().toList();
+                .distinct().sorted(Comparator.comparing(Player::playerName)).toList();
     }
 
     public Optional<Player> profile(String id) {

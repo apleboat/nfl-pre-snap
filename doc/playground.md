@@ -41,7 +41,7 @@ The controls update the address as soon as you make a choice. Browser **history*
 
 [`player-picker.tsx`](../web/app/playground/player-picker.tsx) calls `/api/players?name=`. It waits until typing stops for a quarter of a second, so a nine-letter name sends one request and not nine. This is called **debouncing**.
 
-The field only searches. It never shows the chosen player, so nobody mistakes it for a dropdown. Pressing `/` anywhere outside a text field focuses it. When it opens empty, it shows up to three Recent players, which the browser keeps in localStorage. A blocked storage setting only means Recent is forgotten on reload. Matches with a team come first, and the part of the name that matches is bold.
+The field only searches. It never shows the chosen player, so nobody mistakes it for a dropdown. Pressing `/` anywhere outside a text field focuses it. When it opens empty, it shows up to three Recent players, which the browser keeps in localStorage. A blocked storage setting only means Recent is forgotten on reload. The engine sorts matches by the last season each player was in the league, newest first, and then by name. So "josh allen" lists Buffalo's quarterback before a center who left years ago. The part of the name that matches is bold.
 
 ### The team list
 

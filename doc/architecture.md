@@ -122,7 +122,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/test/java/com/presnap/engine/matchup/ReplayComparisonTests.java`, `ReplayIT.java` | Test comparison rules, attendance statuses and season replay isolation |
 | `src/main/java/com/presnap/engine/matchup/Replay.java`, `ActualResult.java` | Put the finished pregame response and the actual result side by side in the JSON |
 | `src/main/java/com/presnap/engine/matchup/TeamCodes.java` | Maps old and alternate team codes to the current one |
-| `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players (empty list if none, every player if no name) |
+| `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players, most recent last season first and then by name (empty list if none, every player if no name) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLog.java` | Records for the JSON response |

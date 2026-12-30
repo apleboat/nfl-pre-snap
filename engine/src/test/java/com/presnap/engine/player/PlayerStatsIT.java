@@ -60,6 +60,19 @@ class PlayerStatsIT {
     }
 
     @Test
+    void searchPutsRecentlyActivePlayersFirst() throws Exception {
+        db.update("""
+                INSERT INTO nfl.players(gsis_id,display_name,last_season) VALUES
+                    ('order-1','Zyxorder Adams',1999), ('order-2','Zyxorder Baker',2025),
+                    ('order-3','Zyxorder Clark',2026), ('order-4','Zyxorder Aaron',NULL),
+                    ('order-5','Zyxorder Allen',2025)
+                """);
+        mvc.perform(get("/api/players?name=zyxorder")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].playerId").value(
+                        org.hamcrest.Matchers.contains("order-3", "order-5", "order-2", "order-1", "order-4")));
+    }
+
+    @Test
     void exposesSeasonDirectoryAndPositionSpecificBoxScores() throws Exception {
         db.update("UPDATE nfl.player_week SET def_sacks=1.5, fg_made=2, pt_yards=180, passing_epa=-3.2 WHERE player_id='stats-test' AND week=1");
         mvc.perform(get("/api/seasons")).andExpect(jsonPath("$[0]").value(2023));

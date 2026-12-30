@@ -1,7 +1,6 @@
 package com.presnap.engine.player;
 
 import java.text.Normalizer;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -19,14 +18,13 @@ public class PlayerSearchService {
     }
 
     /**
-     * Players whose name contains the query, sorted by name.
+     * Players whose name contains the query, most recently active first, then by name.
      * A missing or blank query returns every player.
      */
     public List<PlayerSummary> search(String query) {
         String needle = normalize(query == null ? "" : query);
         return repository.players().stream()
                 .filter(row -> needle.isEmpty() || normalize(row.playerName()).contains(needle))
-                .sorted(Comparator.comparing(row -> row.playerName()))
                 .map(row -> new PlayerSummary(
                         row.playerId(),
                         row.playerName(),

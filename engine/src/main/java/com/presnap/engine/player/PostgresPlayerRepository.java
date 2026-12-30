@@ -29,7 +29,9 @@ class PostgresPlayerRepository implements PlayerRepository {
             """;
 
     public List<Player> players() {
-        return jdbc.sql(DIRECTORY).query(Player.class).list();
+        return jdbc.sql(DIRECTORY + """
+                ORDER BY last_season DESC NULLS LAST, coalesce(display_name, gsis_id) COLLATE "C"
+                """).query(Player.class).list();
     }
 
     public Optional<Player> profile(String playerId) {
