@@ -10,18 +10,21 @@ const PAGE = 6;
 const PAUSE = 700;
 
 /** Replaces the browser's own select. Arrow keys move, Enter picks, Escape closes and letters jump to a match. */
-export default function Dropdown({ label, value, options, selected, onChange }: {
+export default function Dropdown({ label, value, options, selected, onChange, children }: {
   label: string;
   value: string;
   options: Option[];
   selected?: React.ReactNode;
   onChange: (id: string) => void;
+  /** A link under the options. */
+  children?: React.ReactNode;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const chosen = Math.max(0, options.findIndex((option) => option.id === value));
   const [active, setActive] = useState(chosen);
   const typed = useRef({ text: "", at: 0 });
+  const box = useRef<HTMLDivElement>(null);
 
   function show(index = chosen) {
     setActive(index);
@@ -63,7 +66,7 @@ export default function Dropdown({ label, value, options, selected, onChange }: 
     else if (key === "Enter" || key === " ") {
       if (open) pick(active);
       else show();
-    } else if (key === "Escape" && open) setOpen(false);
+    }
     else if (key in moves && !open) show(key === "Home" || key === "End" ? moves[key] : chosen);
     else if (key in moves) setActive(moves[key]);
     else return;
@@ -73,7 +76,17 @@ export default function Dropdown({ label, value, options, selected, onChange }: 
   return (
     <div className={styles.field}>
       <span id={`${id}-label`}>{label}</span>
-      <div className={styles.box}>
+      <div
+        ref={box}
+        className={styles.box}
+        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !open) return;
+          event.preventDefault();
+          box.current!.querySelector("button")!.focus();
+          setOpen(false);
+        }}
+      >
         <button
           type="button"
           role="combobox"
@@ -85,7 +98,6 @@ export default function Dropdown({ label, value, options, selected, onChange }: 
           className={styles.control}
           // Safari doesn't focus a button on click, and the keys need the focus here.
           onClick={(event) => { event.currentTarget.focus(); if (open) setOpen(false); else show(); }}
-          onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
         >
           <span>{selected ?? options[chosen]?.label ?? value}</span>
@@ -95,7 +107,9 @@ export default function Dropdown({ label, value, options, selected, onChange }: 
           <Menu
             id={`${id}-list`} label={label} options={options} picked={value}
             active={active} onActive={setActive} onPick={pick}
-          />
+          >
+            {children}
+          </Menu>
         )}
       </div>
     </div>

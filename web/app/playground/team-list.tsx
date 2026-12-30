@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { request } from "../playground-client";
 import TeamHelmet from "../team-helmet";
 import { teamName, type Player } from "./player-picker";
@@ -8,18 +8,16 @@ import styles from "./playground.module.css";
 type Group = { window: string; players: Player[] };
 type Entry = Omit<Player, "name"> & { playerName: string };
 
-// The search result's latest team can differ from the one before a historical cutoff.
-export default function TeamList({ choice, current, onPick }: {
-  choice: Choice;
-  current?: Player;
-  onPick: (player: Player) => void;
-}) {
+/**
+ * The chosen player, and their team's leaders unless the endpoint is about one player.
+ * The search result's latest team can differ from the one before a historical cutoff.
+ */
+export function useRoster(choice: Choice, current?: Player) {
   const { player, season, week, feature } = choice;
   const absence = feature === "absence";
   const cutoff = feature === "replay" ? "" : `&week=${week}`;
   const windowKey = `${season}${cutoff}${absence ? ":single" : ""}`;
   const [group, setGroup] = useState<Group>();
-  const list = useRef<HTMLDivElement>(null);
   // Retain a pinned player even when someone clicks one of the three leaders.
   const unassigned = current?.team === "" || current?.team === null;
   const visible = !unassigned && group?.window === windowKey && group.players.some(p => p.playerId === player)
@@ -45,34 +43,33 @@ export default function TeamList({ choice, current, onPick }: {
       }
       setGroup({ window: windowKey, players });
     }
-    void load();
-    return () => { stale = true; };
-  }, [visible, windowKey, player, season, cutoff, absence, unassigned]);
-
-  useEffect(() => {
-    const row = list.current;
-    const active = row?.querySelector("button[aria-pressed=true]");
-    if (!row || !active || row.scrollWidth <= row.clientWidth) return;
-    const box = row.getBoundingClientRect();
-    const item = active.getBoundingClientRect();
-    if (item.left < box.left || item.right > box.right) {
-      row.scrollLeft += item.left - box.left - 36;
-    }
-  }, [visible, player]);
+    // Quick week changes only ask for the last one, so they don't use up the visitor's request limit.
+    const timer = setTimeout(load, group ? 300 : 0);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [visible, group, windowKey, player, season, cutoff, absence, unassigned]);
 
   const players = visible ?? (current ? [current] : []);
-  const selected = players.find(p => p.playerId === player);
+  return { players, selected: players.find(p => p.playerId === player) };
+}
+
+export default function TeamList({ choice, current, onPick }: {
+  choice: Choice;
+  current?: Player;
+  onPick: (player: Player) => void;
+}) {
+  const { players, selected } = useRoster(choice, current);
   if (!selected) return null;
+  const { player } = choice;
   const team = teamName(selected.team);
   const helmet = <TeamHelmet code={selected.team ?? ""} />;
-  if (absence) return (
+  if (choice.feature === "absence") return (
     <div className={styles.chosen}>
       {helmet}
       <span>{selected.name}<small>{[selected.position, team].filter(Boolean).join(", ")}</small></span>
     </div>
   );
   return (
-    <div className={styles.roster} ref={list} role="group" aria-label={team}>
+    <div className={styles.roster} role="group" aria-label={team}>
       <small>{helmet}{team === "No team" ? team : <span>{team}</span>}</small>
       {players.map(p => (
         <button key={p.playerId} aria-pressed={p.playerId === player}

@@ -48,7 +48,7 @@ A roster entry alone does not establish participation. `unknownWeeks` stays out 
 
 ## 5. Pick teammates to investigate
 
-Without `without`, the response includes `suggestedTeammates` and `teammateOptions`. The first list has at most five entries. The second supplies the manual picker, including teammates with unknown participation.
+Without `without`, the response includes `suggestedTeammates` and `teammateOptions`. The first list has at most five entries. The second supplies the manual picker, including teammates with unknown participation. Each teammate has a `position` from their latest shared game, or null when no source lists one.
 
 Require at least one confirmed absence. Apply the existing regular-use test to games in which the teammate was available and played. They need at least 20 offensive snaps in at least three games and in at least half the games they played alongside the selected player. Unknown games never count toward either group.
 

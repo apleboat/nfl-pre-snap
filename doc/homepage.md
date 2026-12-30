@@ -84,7 +84,7 @@ At 1440×800, the card should end at y = 728. Switch between all presets and res
 - API reference rows: `endpointGroups` in `requests.ts`.
 - Colors: the variables in `globals.css`. Each has a light and a dark value.
 - Top bar links: `items` in `site-nav.tsx`. Addresses it shares with the footer are in `site-links.ts`.
-- Footer links: `columns` and `legal` in `site-footer.tsx`.
+- Footer links: `columns` in `footer-links.tsx` and `legal` in `site-footer.tsx`.
 - Homepage layout: `home.module.css`. Shared component styles: `research.module.css`. A **CSS module** keeps its class names private to the files that import it, so the homepage can't restyle `/docs` by accident.
 - Players: `illustrations.tsx` draws them, `stadium.tsx` and `home-sections.tsx` place them, and `hero-stadium.module.css` places the wide hero. Every height there counts from `--field`, the top of the grass.
 

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `byeWeeks` in player stats and matchup responses lists earlier weeks the player missed because the team was off.
+- `position` on each teammate in `teammateOptions`, `suggestedTeammates` and `teammateAbsence`.
+
 ### Changed
 
 - Player stats and matchup requests read less data, which makes late-season weeks faster. Responses are unchanged.

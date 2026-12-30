@@ -30,6 +30,7 @@ export type PlayerLog = {
   sampleSize: number;
   totals: { yardsPerGame: number | null };
   games: Game[];
+  byeWeeks?: number[]; // Missing from engines before this field.
   trends: { season: Trend; last3: Trend; last5: Trend };
 };
 
@@ -108,7 +109,7 @@ export type SeasonReplay = { season: number; weeks: (ReplayWeek & { playerName: 
 
 type Nullable = number | null;
 type Values = Record<string, Nullable>;
-type Teammate = { playerId: string; playerName: string };
+type Teammate = { playerId: string; playerName: string; position?: string | null };
 type Group = { gameCount: number; weeks: number[]; averages: Values };
 
 export type Absence = {

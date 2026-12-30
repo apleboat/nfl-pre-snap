@@ -19,6 +19,7 @@ public record ReceivingLog(
         Integer cutoffWeek,
         int sampleSize,
         List<Integer> excludedFutureWeeks,
+        List<Integer> byeWeeks,
         List<String> caveats,
         SeasonTotals totals,
         List<Game> games,

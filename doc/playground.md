@@ -112,7 +112,7 @@ The keyboard and screen readers use a **range input**, the browser's own slider,
 
 [`chain-crew.tsx`](../web/app/playground/chain-crew.tsx) holds the crew's pixels, exported from the ChainCrew component in Paper. If the art changes there, export it again instead of editing the paths.
 
-"12 weeks used" and "Not used" are painted on the grass, and each one hides when its side is too narrow. On phones the endpoint buttons scroll sideways. An IntersectionObserver watches the week panel as it passes the top of the screen. A fixed 56px bar then offers the same arrows. Replay only needs a season.
+"12 weeks used" and "Not used" are painted on the grass, and each one hides when its side is too narrow. Replay only needs a season. Phones show a small field first, which opens this one; see [On a phone](#8-on-a-phone).
 
 ## 5. Follow one request
 
@@ -147,11 +147,13 @@ Every weekly chart is one component, [`week-bars.tsx`](../web/app/week-bars.tsx)
 | Stats, Matchup | One average for the whole chart | Team color |
 | Teammate absence, Signals | None, so the bar fills the column | The key explains it |
 
-A null average draws no block. A real zero is a 2px bar with `0` above it. "n/a" on a player's chart means no game that week. The stats response doesn't say whether that was a bye or a missed game, so the page doesn't guess.
+A null average draws no block. A real zero is a 2px bar with `0` above it. On a player's chart, "bye" means the team was off, from `byeWeeks` in the stats response. "n/a" means the team may have played without the player. Around a trade the engine only calls a week a bye when both teams were off.
+
+Games a teammate missed are orange. A team whose own bars are close to orange, such as Cincinnati, gets yellow instead. `outColors` in `teams.ts` compares the colors for each theme.
 
 In a replay, pointing at a week or tapping it opens a card with the opponent, the yards and the average before the game. The keyboard gets one **slider**, a control with one Tab stop whose value changes with the arrow keys. Left and right move a week, Home and End jump to the ends, and Escape closes the card. Screen readers also get a sentence for every week.
 
-A chart with more than 12 weeks in 400px or less has no room for numbers. It hides them and keeps a line above the chart for the picked week, starting with the latest one played. Tapping another week changes the line, and its space is always reserved, so nothing moves.
+A chart with more than 12 weeks in 400px or less has no room for numbers, so it hides them. On the homepage and in a narrow desktop column, a line above the chart shows the picked week, starting with the latest one played. Its space is always reserved, so nothing moves. On the phone playground, tapping a week opens the same card as in a replay.
 
 `code-panel.tsx` shows the request as curl, JavaScript or Python next to the response. Its docs link opens the [docs site](docs-site.md) for Stats and Matchup. The other four endpoints go to the files in `doc/` on GitHub until the docs site covers them. It shortens long lists in the JSON, because a season replay is over 800 KB. Copy still gives the full response.
 
@@ -165,7 +167,23 @@ CSS receives the colors as variables. An unknown team sets none, so the matchup 
 
 The listed `side` and `chart` are for dark mode. `daylight` works out the light ones with one rule for every team; see [Light mode and footer](light-mode.md#3-work-out-32-light-teams).
 
-## 8. Try the comparisons
+## 8. On a phone
+
+A result only makes sense next to the choices that made it, so at 760px and narrower both fit on one screen. The page is still the same page: the same address, state and requests. Only the layout changes.
+
+[`use-phone.ts`](../web/app/playground/use-phone.ts) asks the browser whether the phone layout is on. `playground.tsx` then draws [`phone-controls.tsx`](../web/app/playground/phone-controls.tsx) instead of the sidebar and the week panel. It hands over the season, position, team and teammate dropdowns it already has, so a field can't behave differently in the two layouts.
+
+**The controls** are two rows. The first says what to look at, the second says when. The player field opens a panel with the search and the team list. The week field has arrows on both sides, and pressing it or dragging along it opens the full field with the chain crew. In the season being played, a white line marks the current week.
+
+**Sticking** is done by CSS. `position: sticky` keeps an element at the top of the screen for as long as its parent is visible. The parent here is the box around the controls and the result, so the rows leave together with the result and never cover the footer. It's one element before and after scrolling, which is why an open menu and half-typed text survive. A small IntersectionObserver only notices that it's stuck, to stretch it to the full width.
+
+**Nothing jumps.** The rows have a fixed height and the last result keeps its place while the next one loads. One case needs help: a result can become so much shorter that it ends above the screen. A `useLayoutEffect`, which runs before the browser draws, then scrolls back to the top of the result.
+
+**The result** comes from the same functions in `results.tsx`. Each returns a headline, the colored band with the main numbers, and a list of parts. Desktop shows the parts side by side. A phone shows one, with a tab for each in [`tabs.tsx`](../web/app/playground/tabs.tsx). They are real tabs: one Tab stop, arrow keys to move, and a screen reader says which one is open. Switching sends no request, and a new week keeps the tab you were on. The headlines are shorter, but they're built from the same data.
+
+To try it, open the browser's device toolbar at 390 by 664 and open [the matchup](http://localhost:3000/playground?feature=matchup&player=00-0036963&season=2025&week=10). Switch to Yards allowed, scroll down and press the next arrow a few times. The page stays where it is and so does the tab.
+
+## 9. Try the comparisons
 
 - Open [similar receivers](http://localhost:3000/playground?feature=similar&player=00-0036963&season=2025&week=13). Switch to Targets and Catches. Check the same names stay in order. Try Week 2 for no qualifying matches.
 - Open [Pittman in 2023](http://localhost:3000/playground?feature=absence&player=00-0036252&season=2023&week=12). Check the suggested teammate and compare the yellow bar with the weeks in `didNotPlay`.
@@ -173,11 +191,11 @@ The listed `side` and `chart` are for dark mode. `daylight` works out the light 
 - Open [St. Brown’s 2025 replay](http://localhost:3000/playground?feature=replay&player=00-0036963&season=2025). Point at Week 12, then press Tab until the chart has the focus ring and use the arrow keys. Week 1 has no block, Week 8 is a bye and Week 13 is 0 yards. Narrow the window to a phone and tap a week.
 - Click Next week several times quickly on Stats, then press Back. Check that Back returns to the original week. Use the range input’s Home key for Week 1.
 
-## 9. Change something
+## 10. Change something
 
-- A new feature: add its choices to `fields` and its path to `toPath` in `url-state.ts`, a tab in `playground.tsx`, and a component in `results.tsx`.
+- A new feature: add its choices to `fields` and its path to `toPath` in `url-state.ts`, an entry in `features` in `site-links.ts`, and a view in `results.tsx`.
 - Positions in the signals filter: `positions` in `url-state.ts`.
-- Layout: `playground.module.css`. Chart colors are the `--bar-…` variables in `globals.css`, each with a light and a dark value. Crowded bars use **container queries**, which react to the width of their own chart instead of the whole window.
+- Layout: `playground.module.css`, and `phone-controls.module.css` for the phone's two rows. Chart colors are the `--bar-…` variables in `globals.css`, each with a light and a dark value. Crowded bars use **container queries**, which react to the width of their own chart instead of the whole window.
 - The stadium behind the title: `Stadium` in `page.tsx`. Each piece is placed on its own, so wide screens get more field without larger art.
 
 Then check your work from `web/`:
