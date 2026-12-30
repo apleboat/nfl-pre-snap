@@ -1,128 +1,180 @@
 ![PRESNAP: NFL pregame research API](doc/banner.png)
 
-# PRESNAP
+<h1 align="center">PRESNAP</h1>
 
-[![Checks](https://github.com/apleboat/nfl-pre-snap/actions/workflows/checks.yml/badge.svg)](https://github.com/apleboat/nfl-pre-snap/actions/workflows/checks.yml)
+<p align="center">
+  <a href="https://github.com/apleboat/nfl-pre-snap/actions/workflows/checks.yml"><img src="https://github.com/apleboat/nfl-pre-snap/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-AGPL--3.0%20%2F%20MIT-blue" alt="License: AGPL-3.0 / MIT"></a>
+  <a href="https://presnap.dev/docs"><img src="https://img.shields.io/badge/API-v1-brightgreen" alt="API: v1"></a>
+</p>
 
-What could you have known about an NFL receiver before kickoff? PRESNAP lets you choose a week and inspect the games behind a player's averages. The Spring Boot API and research page query PostgreSQL for [nflverse](https://github.com/nflverse/nflverse-data) receiving, rushing and passing stats across seasons.
+<p align="center">
+  <a href="https://presnap.dev">Website</a> ·
+  <a href="https://presnap.dev/docs">Docs</a> ·
+  <a href="https://presnap.dev/playground">Playground</a> ·
+  <a href="https://presnap.dev/get-key">Get a Free API Key</a> ·
+  <a href="https://presnap.dev/roadmap">Roadmap</a>
+</p>
 
-## Start locally with Docker
+PRESNAP is a point-in-time NFL pregame research API: query historical player stats, trends, defensive matchups and signals using only information available before kickoff, with zero future-data leakage.
+
+**Two ways to use PRESNAP**
+
+- **Hosted API:** call `https://api.presnap.dev/api/v1` with a [free Starter key](https://presnap.dev/get-key), for personal and non-commercial use.
+- **Self-hosting:** run the API, database and data import on your machine with one `docker compose up`. [Set it up](#self-hosting-with-docker).
+
+## Quickstart
+
+[Get a free API key](https://presnap.dev/get-key), then ask what was known about Amon-Ra St. Brown before Week 10:
+
+```sh
+curl "https://api.presnap.dev/api/v1/players/00-0036963/stats?beforeWeek=10" \
+  -H "X-API-Key: ps_live_your_key"
+```
+
+<details>
+<summary>JavaScript and Python</summary>
+
+**JavaScript**
+
+```js
+const res = await fetch(
+  "https://api.presnap.dev/api/v1/players/00-0036963/stats?beforeWeek=10",
+  { headers: { "X-API-Key": "ps_live_your_key" } }
+);
+const data = await res.json();
+console.log(data.totals.yardsPerGame);
+```
+
+**Python**
+
+```python
+import requests
+
+res = requests.get(
+    "https://api.presnap.dev/api/v1/players/00-0036963/stats",
+    params={"beforeWeek": 10},
+    headers={"X-API-Key": "ps_live_your_key"},
+    timeout=10,
+)
+data = res.json()
+print(data["totals"]["yardsPerGame"])
+```
+
+</details>
+
+The response, trimmed:
+
+```json
+{
+  "playerName": "Amon-Ra St. Brown",
+  "season": 2025,
+  "cutoffWeek": 10,
+  "sampleSize": 8,
+  "totals": { "games": 8, "receivingYards": 635, "yardsPerGame": 79.4 },
+  "trends": {
+    "last3": {
+      "sampleSize": 3,
+      "weeks": [6, 7, 9],
+      "warnings": ["Small sample: fewer than 4 games."]
+    }
+  },
+  "warnings": []
+}
+```
+
+`beforeWeek=10` comes back as `cutoffWeek` and limits the answer to Weeks 1–9. `season` defaults to 2025.<br>
+Detroit had a bye in Week 8, so `sampleSize` is 8, not 9: 635 yards over 8 games is 79.4 per game.
+
+## Why PRESNAP
+
+- **Strict cutoffs.** `beforeWeek=10` reads Weeks 1–9 of that season. Week 10, later games and full-season totals stay out.
+- **Real zeros.** A game with snaps and no production counts as zero. A bye or missed game is left out, not averaged in as zero.
+- **Visible uncertainty.** Research responses carry `sampleSize` and `warnings`. With no earlier games, averages are `null`, not 0.
+- **Research beyond box scores.** Get defensive matchups, rule-based signals, similar-receiver comps and teammate-absence splits. Add `includeActual=true` to compare the pregame view with what happened.
+- **Automated refreshes.** A scheduler loads new and corrected [nflverse](https://github.com/nflverse/nflverse-data) data into PostgreSQL after each game window.
+
+## API endpoints
+
+All endpoints are `GET` requests under `https://api.presnap.dev`. The [docs](https://presnap.dev/docs) cover parameters, response fields, [errors](https://presnap.dev/docs/errors) and [rate limits](https://presnap.dev/docs/rate-limits).
+
+| Endpoint | What it returns |
+| --- | --- |
+| [`/api/v1/players`](https://presnap.dev/docs/api/search-players) | Players matching a name |
+| [`/api/v1/players/{playerId}/stats`](https://presnap.dev/docs/api/player-stats) | Game log, totals, and last-3 and last-5 trends |
+| [`/api/v1/players/{playerId}/matchup`](https://presnap.dev/docs/api/matchup) | A player against the defense they are scheduled to face |
+| [`/api/v1/players/{playerId}/similar-matchups`](https://presnap.dev/docs/api/similar-matchups) | How players with similar workloads did against that defense |
+| [`/api/v1/players/{playerId}/teammate-absence`](https://presnap.dev/docs/api/teammate-absence) | Splits with and without a teammate |
+| [`/api/v1/players/{playerId}/replay`](https://presnap.dev/docs/api/season-replay) | A season rebuilt week by week from earlier games only |
+| [`/api/v1/teams/{team}/defense`](https://presnap.dev/docs/api/team-defense) | What a defense allowed before a given week |
+| [`/api/v1/signals`](https://presnap.dev/docs/api/weekly-signals) | Players whose role changed recently, from Week 9 on |
+| [`/api/v1/seasons`](https://presnap.dev/docs/api/seasons) | Seasons with data |
+| [`/api/v1/seasons/{season}/players`](https://presnap.dev/docs/api/season-players) | Players listed in a season |
+
+## Self-hosting with Docker
 
 ### What you need
 
-- [Docker](https://docs.docker.com/get-started/get-docker/) running, with Docker Compose. Docker Desktop includes both. On Windows, run the commands in WSL.
-- About 6.5 GB of disk space for the database, 500 MB for the downloaded files and 2 GB for the Docker images. Have 10 GB free to be safe.
-- At least 4 GB of memory available to Docker. The import uses a little over 2 GB at its peak.
+- [Docker](https://docs.docker.com/get-started/get-docker/) running, with Docker Compose. On Windows, use WSL.
+- About 10 GB of free disk space and 4 GB of memory available to Docker.
 - An internet connection for the first run.
 
 On Linux, if `id -u` does not print 1000, read [the note on file ownership](doc/deployment.md#step-2-run-the-importer-without-root) first.
 
 ### Start
 
-From the repository root run one command.
-
 ```sh
+git clone https://github.com/apleboat/nfl-pre-snap.git
+cd nfl-pre-snap
 docker compose up
 ```
 
-**The first run takes longer.** It builds the images, downloads the NFL data and loads about 6.9 million rows. Loading takes a couple of minutes on a recent laptop. Building and downloading depend on your connection. Later starts skip all of this. If the first run is interrupted, run the same command again and it continues from the first unfinished table.
-
-### Know when the import is finished
-
-The page opens before all the data is ready, so early results can be incomplete. Wait for this line:
+The first run builds the images and loads about 6.9 million rows. Results are incomplete until the log shows a line like this:
 
 ```text
 Catalog ready: 26 datasets in 109.2s
 ```
 
-You can also check from another terminal. The import is finished when `ingest` shows `Exited (0)`. Any other exit number means it failed, and `docker compose logs ingest` shows why.
+Then open the [research page](http://localhost:8080/) or call the API. No key is needed locally.
 
 ```sh
-docker compose ps -a ingest
+curl "http://localhost:8080/api/v1/players/00-0036963/stats?beforeWeek=10"
 ```
 
-Then open [the research page](http://localhost:8080/). PostgreSQL listens on localhost port 5432. If a port is busy, set another one, for example `PRESNAP_PORT=8081 PRESNAP_DB_PORT=5433 docker compose up`.
+If a port is busy, set another: `PRESNAP_PORT=8081 PRESNAP_DB_PORT=5433 docker compose up`. If the import stops, run `docker compose up` again to resume it. [How the import works](doc/bootstrap.md) covers progress checks and recovery.
 
 ### Refresh the data
 
-Restarting does not fetch new stats. With the stack running and the first import finished, run this from the repository root. It updates the current season.
+With the stack running and the first import finished, update the current season:
 
 ```sh
 scripts/refresh-data.sh
 ```
 
-Add `--season 2025` for another season, `--all` for every season, or `--dry-run` to test the download and load without saving anything to the database. The API serves the old data until the whole refresh succeeds. If a refresh fails, the command exits with a nonzero code and the database keeps its old data.
-
-### Refresh on a schedule
-
-The `scheduler` service runs the same refresh after each game window, in US Eastern time. It is off by default. Turn it on locally with:
+Add `--season 2025` for one season, `--all` for every season or `--dry-run` to test without saving. To refresh automatically after each game window, turn on the scheduler:
 
 ```sh
 docker compose --profile scheduler up --build -d
-docker compose logs -f scheduler
 ```
 
-The [deployment setup](doc/deployment.md) turns it on automatically. You can still run `scripts/refresh-data.sh` at any time, because a lock prevents two refreshes from overlapping. [How the refresh works](doc/data-refresh.md) has the full schedule and a local test.
+[How the refresh works](doc/data-refresh.md) has the schedule and failure handling.
 
 ### Stop
-
-Press Ctrl+C, or run this from the repository root. Your database and downloads are kept.
 
 ```sh
 docker compose down
 ```
 
 > [!WARNING]
-> `docker compose down -v` **deletes the database**. The `-v` option removes the Docker volumes where the data lives, and there is no undo. You would have to load everything again. Use it only to start over on purpose.
+> `docker compose down -v` **deletes the database**. There is no undo, and you would have to import everything again.
 
-[How the import works](doc/bootstrap.md) covers progress checks and recovery. To host PRESNAP, use the [separate database accounts](doc/deployment.md).
+To host PRESNAP on a server, follow the [deployment guide](doc/deployment.md). It uses separate database accounts and requires API keys.
 
-## Try a Week 10 research question
+## Local development
 
-If you already started Compose, skip this step. With an already populated database, to run just the engine with JDK 21, run the Maven wrapper from the repository root. The first run downloads dependencies.
+### Run the web app locally
 
-```sh
-docker compose up -d --wait postgres
-cd engine
-./mvnw spring-boot:run
-```
-
-Open [the research page](http://localhost:8080/) or run these commands in another terminal.
-
-```sh
-curl 'http://localhost:8080/api/v1/players?name=amon%20ra'
-curl 'http://localhost:8080/api/v1/players/00-0036963/stats?beforeWeek=10'
-```
-
-The search result includes a `receivingLogUrl`. The second request follows that path with an exclusive cutoff. Amon-Ra St. Brown had **635 receiving yards in eight games** through Week 9, or **79.4 yards per game**. Detroit had a bye in Week 8. Counting nine calendar weeks would understate his average.
-
-Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero and a null average. This distinguishes missing evidence from a zero-yard performance.
-
-## Explore the code
-
-| Start here | What to look for |
-| --- | --- |
-| [Java engine](engine/src/main/java/com/presnap/engine/receiving) | How one cutoff controls the weekly rows, totals and warnings |
-| [Local PostgreSQL](doc/postgres.md) | Reproduce Week 10 or explore the [26-table NFL catalog](doc/postgres.md#historical-nfl-catalog) |
-| [Python pipeline](pipeline/README.md) | How Polars joins schedules, snaps and plays into a standalone HTML viewer |
-| [Next.js app](web/app) | How the homepage, API playground, docs site and key page work |
-| [Homepage walkthrough](doc/homepage.md) | Run the homepage and follow a demo request to the engine and back |
-| [Light mode and footer walkthrough](doc/light-mode.md) | See how the theme, the footer and its status check work |
-| [Playground walkthrough](doc/playground.md) | Pick a player and week, then follow the request from the URL to the chart |
-| [Data refresh walkthrough](doc/data-refresh.md) | Refresh a season safely, by hand or on a schedule |
-| [Request walkthrough](doc/walkthrough.md) | Trace the example above and try the edge cases |
-| [Player signals](doc/signals.md) | See when a player's recent role changed, and the exact rules behind it |
-| [Replay](doc/replay.md) | Compare the pre-game research with what happened |
-| [Matchup walkthrough](doc/matchups.md) | Compare a player with the opposing defense, using earlier games only |
-| [Permissions and deployment](doc/deployment.md) | What each container can access, and the three database accounts for hosting |
-| [API keys](doc/api-keys.md) | How keys, minute limits and monthly quotas are checked, and how to create a key |
-| [Architecture](doc/architecture.md) · [Documentation overview](doc/README.md) | Current implementation and planned analysis |
-
-The engine requires PostgreSQL at startup for [Flyway migrations](doc/flyway.md). Wait for the initial catalog import before requesting player data. The [stats and trends walkthrough](doc/walkthrough.md) explains how to query any season. The averages describe past games. Predictive projections are still a design goal.
-
-## Run the optional web app
-
-Keep the engine running. From the repository root with Node.js 22 installed, run the following.
+With the engine running and Node.js 22 installed:
 
 ```sh
 cd web
@@ -131,11 +183,13 @@ cp -n .env.example .env.local
 npm run dev
 ```
 
-Open [the homepage](http://localhost:3000/), [the playground](http://localhost:3000/playground) or [the docs](http://localhost:3000/docs). The playground reaches the engine at `NEXT_PUBLIC_API_URL` through the site's own server.
+Open the [homepage](http://localhost:3000/), [playground](http://localhost:3000/playground) or [docs](http://localhost:3000/docs).
 
-## Verify a change
+To run the engine outside Docker, install JDK 21, stop the `engine` container, then run `docker compose up -d --wait postgres` and `(cd engine && ./mvnw spring-boot:run)`.
 
-Run the relevant checks from the repository root. The pipeline uses uv and Python 3.13. Its tests use local fixtures.
+### Run tests
+
+From the repository root, with JDK 21, [uv](https://docs.astral.sh/uv/) and Node.js 22:
 
 ```sh
 (cd engine && ./mvnw test)
@@ -143,13 +197,33 @@ Run the relevant checks from the repository root. The pipeline uses uv and Pytho
 (cd web && npm ci && npm run build)
 ```
 
-For a change to the cutoff, add a case to [ReceivingLogControllerTests](engine/src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java). Include the request and expected result in the change description. Update the architecture guide when component responsibilities change.
+If you change the cutoff, add a case to [ReceivingLogControllerTests](engine/src/test/java/com/presnap/engine/receiving/ReceivingLogControllerTests.java).
 
-## Contributing and licenses
+## Explore the code
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a bug or send a change. Report security problems privately, as described in [SECURITY.md](SECURITY.md). [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
+| Folder | What it holds |
+| --- | --- |
+| [`engine/`](engine/src/main/java/com/presnap/engine) | Java 21 and Spring Boot API. Start with the [receiving package](engine/src/main/java/com/presnap/engine/receiving), where one cutoff controls rows, totals and warnings |
+| [`pipeline/`](pipeline/README.md) | Python import and scheduled refresh of nflverse data |
+| [`database/`](database) | PostgreSQL roles, grants and migration tests |
+| [`web/`](web/app) | Next.js homepage, playground, docs and key page |
 
-The server code is licensed under [AGPL-3.0](LICENSE), and code samples and SDKs under [MIT](LICENSE-MIT). The data comes from nflverse and has its own licenses. See [DATA_NOTICE.md](DATA_NOTICE.md) for the sources and how to credit them.
+| Topic | Walkthroughs |
+| --- | --- |
+| Overview | [Documentation](doc/README.md) · [Architecture](doc/architecture.md) · [Follow a request](doc/walkthrough.md) |
+| Research | [Matchups](doc/matchups.md) · [Similar matchups](doc/similar-matchups.md) · [Teammate absence](doc/teammate-absence.md) · [Signals](doc/signals.md) · [Replay](doc/replay.md) |
+| API | [Public API and errors](doc/public-api.md) · [API keys and limits](doc/api-keys.md) |
+| Data | [Local PostgreSQL](doc/postgres.md) · [26-table NFL catalog](doc/postgres.md#historical-nfl-catalog) · [First import](doc/bootstrap.md) · [Data refresh](doc/data-refresh.md) · [Flyway migrations](doc/flyway.md) |
+| Web | [Homepage](doc/homepage.md) · [Playground](doc/playground.md) · [Docs site](doc/docs-site.md) · [Light mode and footer](doc/light-mode.md) |
+| Hosting | [Permissions and deployment](doc/deployment.md) |
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) to report a bug or send a change, and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md). [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
+
+## License
+
+PRESNAP is open core. The server code is licensed under [AGPL-3.0](LICENSE), and code samples and SDKs under [MIT](LICENSE-MIT). NFL data comes from nflverse under its own licenses. See [DATA_NOTICE.md](DATA_NOTICE.md) for sources and how to credit them.
 
 ## Not affiliated with the NFL
 
