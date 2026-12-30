@@ -74,7 +74,6 @@
   --keycap: light-dark(#e9f0e6, #1a241b);
   --badge: light-dark(#e9f0e6, #1a231b);
   --number-tile: light-dark(#e6f5e1, #142715);
-  --placeholder: light-dark(#e6ece3, #223026);
   --backdrop: light-dark(#0f1c1266, #050905cc);
   --menu-shadow: light-dark(#0f1c1229, #0009);
   --panel-shadow: light-dark(#0f1c121a, #0009);
@@ -83,7 +82,6 @@
   --line: light-dark(#dce4d8, #263329);
   --line-faint: light-dark(#e2e9df, #162018);
   --line-row: light-dark(#dce4d8, #1c271d);
-  --line-result: light-dark(#dce4d8, #233026);
   --card-edge: light-dark(#cbd6c7, #324236);
   --group-edge: light-dark(#cbd6c7, #304031);
   --result-edge: light-dark(#a9b8a8, #4a5e4c);
@@ -102,6 +100,7 @@
   --option-hover: light-dark(#eff4ed, #223024);
   --row-hover: light-dark(#eff4ed, #172619);
   --link-row-hover: light-dark(#eff6ec, #122014);
+  --load-track: light-dark(#dce4d8, #2a392d);
   --scroll-track: light-dark(#dce4d8, #26352a);
   --busy: light-dark(#dff3da, #213a20);
   --on-busy: light-dark(#176b2d, #b9d8b1);

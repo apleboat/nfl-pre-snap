@@ -63,6 +63,8 @@ export function useAnswer(choice: Choice, attempt: number) {
   const [notice, setNotice] = useState<{ choice: Choice; slow: boolean } | undefined>(
     () => ({ choice, slow: false }),
   );
+  const [loads, setLoads] = useState(0);
+  const visible = !!notice;
 
   useEffect(() => {
     const last = previous.current;
@@ -75,9 +77,16 @@ export function useAnswer(choice: Choice, attempt: number) {
     let stale = false;
     let reveal: ReturnType<typeof setTimeout>;
     let slow: ReturnType<typeof setTimeout>;
+    const show = () => {
+      setNotice({ choice, slow: false });
+      setLoads((count) => count + 1);
+    };
+    // A loader that is already showing starts over for the new choice right away.
+    // `visible` stays out of the dependencies, because it must not send the request again.
+    if (visible && choice !== last) show();
     const weekChanged = choice.feature === last.feature && choice.week !== last.week;
     const timer = setTimeout(async () => {
-      reveal = setTimeout(() => setNotice({ choice, slow: false }), 200);
+      if (!visible) reveal = setTimeout(show, 200);
       slow = setTimeout(() => setNotice({ choice, slow: true }), 5000);
       const result = await load(choice, () => stale);
       if (stale) return;
@@ -95,6 +104,5 @@ export function useAnswer(choice: Choice, attempt: number) {
     };
   }, [choice, attempt, pending]);
 
-  // Hold the current view through the grace period, even between two slow requests.
-  return { answer, pending, notice: pending ? notice : undefined };
+  return { answer, pending, notice: pending ? notice : undefined, loads };
 }

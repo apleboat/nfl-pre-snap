@@ -23,7 +23,18 @@ export const docs: Record<Feature, { name: string; href: string }> = {
   replay: { name: "Replay", href: "/docs/api/season-replay" },
 };
 
-export default function CodePanel({ path, body, data }: { path: string; body?: string; data?: unknown }) {
+export default function CodePanel({
+  path,
+  body,
+  data,
+  stale,
+}: {
+  path: string;
+  body?: string;
+  data?: unknown;
+  /** The response belongs to an earlier request. */
+  stale?: boolean;
+}) {
   const [language, setLanguage] = useState<(typeof tabs)[number]["id"]>("curl");
   const code = samples(path)[language];
   const json = body === undefined ? "" : outline(data);
@@ -42,15 +53,13 @@ export default function CodePanel({ path, body, data }: { path: string; body?: s
           <Code text={code} language={language} />
         </pre>
       </div>
-      <div className={styles.json}>
+      <div className={styles.json} inert={stale}>
         <header>
           <h3>Response</h3>
           {body !== undefined && <StatusBadge tone="live" />}
           {body !== undefined && <CopyButton key={path} text={body} label="Copy the full JSON" />}
         </header>
-        {body === undefined ? (
-          <div aria-hidden className={styles.responsePlaceholder} />
-        ) : (
+        {body !== undefined && (
           <>
             <pre tabIndex={0} role="region" aria-label="JSON response, shortened">
               <Code text={json} language="json" />

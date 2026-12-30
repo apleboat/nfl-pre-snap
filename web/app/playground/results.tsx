@@ -30,7 +30,6 @@ import { replayBars, replayKey } from "../replay-bars";
 import { city, jerseysClash, kit, teams, daylight } from "../teams";
 import WeekBars, { Key, type KeyItem, type WeekBar } from "../week-bars";
 import styles from "./playground.module.css";
-import LoadingPanel, { LoadingLine } from "./loading-panel";
 import { useRequest } from "./use-request";
 
 const count = (number: number, noun: string) => `${number} ${noun}${number === 1 ? "" : "s"}`;
@@ -676,7 +675,6 @@ export function Result({
   return (
     <>
       <header className={styles.head}>
-        {refreshing && <LoadingLine />}
         <div aria-live={loading ? "off" : "polite"}>
           <h2 inert={refreshing}>{title}</h2>
           <p data-warn={!loading && warn} aria-hidden={!!loading}>
@@ -707,9 +705,7 @@ export function Result({
           {toggle}
         </div>
       </header>
-      {code ? children : data === undefined ? (
-        <LoadingPanel choice={choice} />
-      ) : (
+      {code ? children : data !== undefined && (
         <div key={path} className={styles.visual} inert={refreshing}>{visual}</div>
       )}
     </>
