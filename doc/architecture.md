@@ -1,12 +1,12 @@
 # Current Architecture
 
-As of December 28, 2026.
+As of December 30, 2026.
 
 PRESNAP has three parts:
 
 - `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
 - `engine/` (Java, Spring Boot) is a web server. It serves [pregame statistics and trends](walkthrough.md) from PostgreSQL, plus a research page at `http://localhost:8080/` that shows that data.
-- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. In development, the [homepage](homepage.md) at `/dev` calls the engine for matchups, signals and stats, and the [playground](playground.md) calls it for player search, matchups, stats, signals and season replays.
+- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. In development, the [homepage](homepage.md) at `/dev` calls the engine for matchups, signals and stats, and the [playground](playground.md) calls it for player search, matchups, stats, similar matchups, teammate absence, signals and season replays.
 
 Spring connects to PostgreSQL 16 on startup for [Flyway migrations](flyway.md). The pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
@@ -45,9 +45,11 @@ flowchart TD
         CSV[("receiving_2025_sample.csv<br/>bundled resource")]
         RC --> RS --> RR --> NFL
         PC --> PS --> RR
-        MC["MatchupController<br/>GET /api/players/{id}/matchup, /similar-matchups and /replay<br/>GET /api/teams/{team}/defense"]
+        MC["MatchupController<br/>GET /api/players/{id}/matchup, /similar-matchups and /replay<br/>GET /api/teams/{team}/defense and /players"]
         MC --> MS[MatchupService] --> MR[MatchupRepository] --> NFL
         MS --> RS
+        MS --> TPR[TeamPlayerRepository] --> NFL
+        SDC["SeasonDirectoryController<br/>GET /api/seasons and /api/seasons/{season}/players"] --> TPR
         MS --> SMR[SimilarMatchupRepository] --> NFL
         MS --> SM[SimilarMatchups] --> S
         WC["WeeklySignalController<br/>GET /api/signals"]
@@ -114,6 +116,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/matchup/MatchupController.java` | `GET /api/players/{playerId}/matchup?season=2025&week=10` and `GET /api/teams/{team}/defense?season=2025&beforeWeek=10`. See the [matchup walkthrough](matchups.md) |
 | `src/main/java/com/presnap/engine/matchup/MatchupService.java` | Combines the opponent, its defense and the player's stats; handles byes and warnings |
 | `src/main/java/com/presnap/engine/matchup/MatchupRepository.java` | Finds the player's team, the scheduled opponent and the defense's earlier games |
+| `src/main/java/com/presnap/engine/matchup/TeamPlayerRepository.java` | Puts each player on their latest team before the cutoff and adds up earlier targets. Serves `GET /api/teams/{team}/players?season=2025&week=10` and the single player lookup `GET /api/seasons/{season}/players?playerId=...&week=10`. Without `week`, both cover the whole season |
 | `src/main/java/com/presnap/engine/matchup/ReplayService.java`, `ReplayRepository.java` | Look up the selected week's result when `includeActual=true`. Pregame code never calls them. See [replay](replay.md) |
 | `src/main/java/com/presnap/engine/matchup/ReplayComparison.java`, `ReplayOutcomes.java` | Compare nullable game values with earlier averages and describe signal, teammate and connection results |
 | `src/test/java/com/presnap/engine/matchup/ReplayComparisonTests.java`, `ReplayIT.java` | Test comparison rules, attendance statuses and season replay isolation |
@@ -235,25 +238,38 @@ The public homepage at `/` demonstrates how a pregame cutoff keeps later results
 
 1. In `web/`, run `npm ci` and `npm run dev`. Open http://localhost:3000 to see the [Coming soon design](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/PaE). Next.js maps `app/page.tsx` to this URL.
 2. Change the week and switch between Trend and JSON. `app/pregame-preview.tsx` uses a snapshot of the first seven Amon-Ra St. Brown games in the engine sample. Before Week 6, only Weeks 1–5 count (407 yards, 81.4 per game). The JSON is an excerpt computed from those same rows. This demo illustrates the week filter, not a live feed or a timestamp check.
-3. Open http://localhost:3000/dev for the full homepage. In production builds, `/dev`, `/docs` and `/playground` redirect to `/`. These redirects only affect Next.js pages. They do not restrict access to the separate Spring API.
+3. Open http://localhost:3000/dev for the full homepage. In production builds, `/dev` and `/docs` redirect to `/`. The playground is available at `/playground` and needs a configured API origin. These redirects only affect Next.js pages. They do not restrict access to the separate Spring API.
 
 ### Homepage
 
 The [homepage walkthrough](homepage.md) covers how to run the page, follow a request and edit each part. `web/app/dev/page.tsx` lists the sections in order.
 
 - **Demo card:** `demo-card.tsx` sends one of three preset requests and stores each answer under its request path. Before a request it shows a saved engine response from `examples/`, labeled Example.
-- **Shared with the playground:** `site-nav.tsx`, `request-bar.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-chart.tsx`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
-- **Artwork:** `stadium.tsx` and `illustrations.tsx`. Below 1200px, the demo card sits under the players. Phone layouts start at 760px.
+- **Shared with the playground:** `site-nav.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-chart.tsx`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
+- **On every page except Coming soon:** `site-footer.tsx`. Terms of service, Privacy policy and Data credits are left out until those pages exist.
+- **Artwork:** `illustrations.tsx` has the drawings. `hero-stadium.tsx` places them from 1200px up at a fixed size, and `stadium.tsx` scales them as one picture on smaller screens and on the coming soon page. Below 1200px, the demo card sits under the players.
+- **Page width and type:** The homepage and playground cap content at 1184px. The docs use the full window. All three use the responsive type variables in `globals.css`. The shared width is `--page-width` in `globals.css`, used by the nav, footer, playground and homepage sections. Phone layouts start at 760px.
 - **API address:** `NEXT_PUBLIC_API_URL`. If you host the page on a new origin, add that origin to `ApiCorsConfiguration` in the engine. An HTTPS page needs an HTTPS API URL.
 
 ### Playground
 
-The [playground walkthrough](playground.md) follows a request from the URL to the chart. The code is in `web/app/playground/`.
+The [playground walkthrough](playground.md) follows a request from the URL to the chart. The code is in `web/app/playground/`. Its season, position, team and player fields share `menu.tsx`, with `dropdown.tsx` for the fixed lists and `team-helmet.tsx` for the team icons.
 
 - **State:** `url-state.ts` keeps the feature and its choices in the URL, so links, reload and Back work.
 - **Requests:** `use-request.ts` ties each answer to the request that asked for it, so a slow answer can't replace a newer one.
-- **Results:** `results.tsx` draws matchup, stats, signals and replay. `teams.ts` holds the team colors, which only the matchup uses.
-- **Not built yet:** Similar matchups and Teammate absence.
+- **Results:** `results.tsx` draws all six results. `teams.ts` holds the team colors for the result, its charts and the helmets.
+- **Comparisons:** Similar matchups uses the engine’s ordered games and summaries. Teammate absence looks up options before requesting the selected split and a Stats log for the chart. Unknown weeks stay out of both averages.
+- **Panels:** `player-picker.tsx` searches and remembers recent players in browser storage. `team-list.tsx` shows the chosen player's team as it was before the picked week. The week controls drive automatic requests after a 300ms pause. An observer shows the phone week bar while the main controls are above the viewport. Result and Code share the third panel.
+
+### Docs site
+
+The [docs site walkthrough](docs-site.md) follows a page from its address to the screen. The code is in `web/app/docs/`.
+
+- **Words:** one file per page in `content/`, made of blocks. No layout code.
+- **Pages:** `nav.ts` is the only list of pages. `[[...slug]]/page.tsx` serves all of them.
+- **Drawing:** `blocks.tsx`, `figures.tsx`, `code-block.tsx` and `examples.tsx`.
+- **Try it:** `try-it.tsx` sends a real request to `NEXT_PUBLIC_API_URL`. Sample code shows the planned `https://api.presnap.dev/v1`.
+- **Search and copy:** `search-dialog.tsx` and `markdown.ts` read the same content files.
 
 ## Stack
 

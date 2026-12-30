@@ -1,0 +1,101 @@
+/** Every docs page, in reading order. The menu, tabs, search, links and Previous/Next all come from this list. */
+export const tabs = [
+  {
+    id: "docs",
+    label: "Documentation",
+    short: "Docs",
+    groups: [
+      {
+        title: "Get started",
+        pages: [
+          { name: "Introduction", href: "/docs" },
+          { name: "Quickstart", href: "/docs/quickstart" },
+          { name: "Base URL and versions", href: "/docs/base-url" },
+          { name: "Authentication", href: "/docs/authentication" },
+          { name: "Run it locally", href: "/docs/run-locally" },
+        ],
+      },
+      {
+        title: "Concepts",
+        pages: [
+          { name: "Pregame cutoff", href: "/docs/pregame-cutoff" },
+          { name: "Sample sizes", href: "/docs/sample-sizes" },
+          { name: "Missing games", href: "/docs/missing-games" },
+          { name: "Data model", href: "/docs/data-model" },
+        ],
+      },
+      {
+        title: "Guides",
+        pages: [{ name: "Chart the last 5 games", href: "/docs/chart-last-5-games" }],
+      },
+      {
+        title: "Reference",
+        pages: [
+          { name: "Errors", href: "/docs/errors" },
+          { name: "Rate limits", href: "/docs/rate-limits" },
+          { name: "Coverage and freshness", href: "/docs/coverage" },
+          { name: "Sources and licenses", href: "/docs/sources" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "api",
+    label: "API reference",
+    short: "API",
+    groups: [
+      {
+        title: "Players",
+        pages: [
+          { name: "Search players", href: "/docs/api/search-players" },
+          { name: "Player stats", href: "/docs/api/player-stats" },
+        ],
+      },
+      { title: "Research", pages: [{ name: "Matchup", href: "/docs/api/matchup" }] },
+      { title: "Schemas", pages: [{ name: "Objects", href: "/docs/api/objects" }] },
+    ],
+  },
+  {
+    id: "changelog",
+    label: "Changelog",
+    short: "Changelog",
+    groups: [{ title: "Docs", pages: [{ name: "Changelog", href: "/docs/changelog" }] }],
+  },
+];
+
+export type Tab = (typeof tabs)[number];
+
+/** Pages the text already mentions. Their names show as plain text until they are added above. */
+const planned = [
+  "Season replay", "Seasons", "Similar matchups", "Team defense", "Teammate absence", "Weekly signals",
+];
+
+/** Names in [brackets] that aren't page names. */
+const others: Record<string, string> = {
+  "rate limit": "/docs/rate-limits",
+  GitHub: "https://github.com/ryukk15/nfl-pre-snap/issues",
+  "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/",
+};
+
+const allPages = tabs.flatMap((tab) => tab.groups.flatMap((group) => group.pages.map((page) => ({ ...page, group: group.title, tab }))));
+
+export function findPage(href: string) {
+  return allPages.find((page) => page.href === href);
+}
+
+/** The pages before and after this one, within the same tab. */
+export function neighbors(href: string) {
+  const pages = allPages.filter(({ tab }) => tab === findPage(href)?.tab);
+  const index = pages.findIndex((page) => page.href === href);
+  return { previous: pages[index - 1], next: pages[index + 1] };
+}
+
+/** Where a [name] goes, or undefined for a page that isn't written yet. A misspelled name stops the page. */
+export function linkTo(name: string) {
+  const href = allPages.find((page) => page.name === name)?.href ?? others[name];
+  if (!href && !planned.includes(name)) throw new Error(`The docs link [${name}] matches no page in nav.ts.`);
+  return href;
+}
+
+export const tabHref = (tab: Tab) => tab.groups[0].pages[0].href;
+export const headingId = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

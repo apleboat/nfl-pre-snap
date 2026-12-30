@@ -8,6 +8,7 @@ export default function CopyButton({
   label,
   iconOnly,
   toast,
+  children = "Copy",
 }: {
   text: string;
   label: string;
@@ -15,6 +16,8 @@ export default function CopyButton({
   iconOnly?: boolean;
   /** Also shows this message at the bottom of the screen after a copy. */
   toast?: string;
+  /** Replaces the word "Copy". */
+  children?: React.ReactNode;
 }) {
   const [feedback, setFeedback] = useState("");
 
@@ -44,7 +47,7 @@ export default function CopyButton({
       onClick={copy}
     >
       {feedback === "Copied" ? <Check aria-hidden size={16} /> : <Copy aria-hidden size={16} />}
-      {feedback || (!iconOnly && "Copy")}
+      {feedback || (!iconOnly && children)}
       {toast && feedback === "Copied" && (
         <span className="copy-toast">
           <Check aria-hidden size={18} /> {toast}

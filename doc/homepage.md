@@ -59,12 +59,29 @@ The charts are plain `div` elements whose height or width comes from the data. T
 
 Null and zero mean different things. Week 1 has no earlier games, so its average is null and no marker is drawn. Week 8 is a bye, shown as text. Week 13 is a real 0-yard game, shown as `0`.
 
-## 6. Change something
+## 6. See how the hero fits every screen
+
+The hero has two stadiums, and CSS shows one of them:
+
+- **1200px and wider:** [`hero-stadium.tsx`](../web/app/hero-stadium.tsx). Each piece keeps its size and is pinned to the left or right edge. A wider window adds field between the two sides instead of making the pixels bigger. The dashes of the pass are placed by percentage, so the pass always runs from the quarterback's hand to the ball.
+- **Below 1200px:** `<Stadium redrawn />` from `stadium.tsx`, one picture that scales with the window. The demo card sits under the players.
+
+Desktop uses one layout from 1200px up. The 72px nav sits over a 764px hero. From the top of that hero, the headline starts at 40px, the 816px-wide card starts at 306px and the field begins at 380px. Switching tabs keeps the card at 350px. Code scrolls inside it. The week and request share one row, with the week strip under “Games used”.
+
+At 1600px only the players, their shadows and the endpoints of the pass change. The players use Paper’s 0.56 and 0.67 scales. The original SVGs use three pixels per square, so the CSS applies those scales to the four-pixel grid dimensions in the design. Below 1280px the defender hides to leave room for the catch.
+
+`--page-width` in `globals.css` caps content at 1184px. The same file defines the headline, title, body, control, code and chart sizes shared with the playground and docs. The phone rules change those variables at 760px. Keep the stadium’s painted yard numbers separate from interface text.
+
+## 7. Check the layout
+
+At 1440×800, the card should end at y = 728. Switch between all presets and response tabs, then press Run. The card should stay still and GET should stay on one line. At 1728px the field gets wider while the card keeps its width. At 390px check the pass above the stacked controls. Scroll to the cutoff field and check that both teams stand above the week labels.
+
+## 8. Change something
 
 - Presets: the `presets` list in `demo-card.tsx`.
 - API reference rows: `endpointGroups` in `requests.ts`.
 - Homepage layout: `home.module.css`. Shared component styles: `research.module.css`. A **CSS module** keeps its class names private to the files that import it, so the homepage can't restyle `/docs` by accident.
-- Players: `illustrations.tsx` draws them, `stadium.tsx` and `home-sections.tsx` place them. The hero uses `<Stadium redrawn />` for the new player art. The coming soon page leaves `redrawn` out, so it keeps the old art. At launch, delete the old `Quarterback`, `Defender` and `Receiver` along with that prop.
+- Players: `illustrations.tsx` draws them, `stadium.tsx` and `home-sections.tsx` place them, and `hero-stadium.module.css` places the wide hero. Every height there counts from `--field`, the top of the grass. The hero uses `<Stadium redrawn />` for the new player art on small screens. The coming soon page leaves `redrawn` out, so it keeps the old art. At launch, delete the old `Quarterback`, `Defender` and `Receiver` along with that prop.
 
 Then check your work from `web/`:
 

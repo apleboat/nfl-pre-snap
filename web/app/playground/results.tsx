@@ -1,18 +1,41 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
-import type { Matchup, Metric, PlayerLog, SeasonReplay, Signal, SignalPage, SignalPlayer, Stats, Yards } from "../api-types";
-import { OpenReceiver, PressDefender } from "../illustrations";
-import { weekRange } from "../matchup-chart";
+import type {
+  Absence,
+  Similar,
+  Matchup,
+  Metric,
+  PlayerLog,
+  SeasonReplay,
+  Signal,
+  SignalPage,
+  SignalPlayer,
+  Stats,
+  Yards,
+} from "../api-types";
+import {
+  DivingReceiver,
+  HighReceiver,
+  LoadedQuarterback,
+  ReleaseQuarterback,
+  SwatDefender,
+  PressDefender,
+  StrideReceiver,
+} from "../illustrations";
+import { toPath, type Choice } from "./url-state";
+import TeamHelmet from "../team-helmet";
 import ReplayChart, { replayRows } from "../replay-chart";
 import { city, jerseysClash, kit, teams } from "../teams";
 import WeekBars, { type WeekBar } from "../week-bars";
 import shared from "../research.module.css";
 import styles from "./playground.module.css";
+import LoadingPanel, { LoadingLine } from "./loading-panel";
 import { useRequest } from "./use-request";
 
 const count = (number: number, noun: string) => `${number} ${noun}${number === 1 ? "" : "s"}`;
+const sentence = (text: string) => text[0].toUpperCase() + text.slice(1);
 const list = (weeks: number[]) => `${weeks.length === 1 ? "Week" : "Weeks"} ${weeks.join(", ")}`;
 
 /** The yards a position is known for. Null for defenders, linemen and kickers. */
@@ -22,7 +45,17 @@ function yardsFor(position: string): Yards | null {
   return ["WR", "TE"].includes(position) ? "receiving" : null;
 }
 
-const noYards = "This page charts yards for quarterbacks, running backs, receivers and tight ends. Everything else about this player is in the JSON.";
+const positionNames: Record<string, string> = {
+  QB: "quarterback",
+  RB: "running back",
+  HB: "running back",
+  FB: "fullback",
+  WR: "wide receiver",
+  TE: "tight end",
+};
+
+const noYards =
+  "This page charts yards for quarterbacks, running backs, receivers and tight ends. Everything else about this player is in the JSON.";
 
 /** Every week before the cutoff, with a gap where there was no game. */
 function weekly(games: { week: number; yards: number | null }[], before: number, missing: string): WeekBar[] {
@@ -33,154 +66,25 @@ function weekly(games: { week: number; yards: number | null }[], before: number,
 }
 
 const playerBars = ({ games }: PlayerLog, kind: Yards, before: number) =>
-  weekly(games.map((game) => ({ week: game.week, yards: game[`${kind}Yards`] })), before, "none");
-
-const hasGap = (bars: WeekBar[]) => bars.some(({ missing }) => missing === "none");
-const gapNote = "“none” means no game that week: a bye, or a game he missed.";
+  weekly(
+    games.map((game) => ({ week: game.week, yards: game[`${kind}Yards`] })),
+    before,
+    "none",
+  );
 
 function Big({ value, label, main }: { value: string | number | null; label: string; main?: boolean }) {
   return (
     <div className={styles.big} data-main={main || undefined}>
       <dt>{label}</dt>
-      <dd>{typeof value === "number" ? value.toFixed(1) : value ?? "n/a"}</dd>
+      <dd>{typeof value === "number" ? value.toFixed(1) : (value ?? "n/a")}</dd>
     </div>
-  );
-}
-
-function Caveats({ items }: { items: string[] }) {
-  if (!items.length) return null;
-  return (
-    <ul className={styles.caveats}>
-      {items.map((item) => <li key={item}><TriangleAlert aria-hidden size={18} />{item}</li>)}
-    </ul>
   );
 }
 
 const lastName = (name: string) => name.split(" ").slice(1).join(" ") || name;
 
-const TeamName = ({ code }: { code: string }) => (
-  <h2>
-    <span className={styles.full}>{teams[code]?.name ?? code}</span>
-    <span className={styles.brief}>{city(code)}</span>
-  </h2>
-);
-
 const sideStyle = (code: string) =>
-  ({ "--side": teams[code]?.side, "--fill": teams[code]?.chart, "--number": teams[code]?.chart }) as CSSProperties;
-
-export function MatchupResult({ data }: { data: Matchup }) {
-  const { player, defense, opponent, team, week, status } = data;
-  const own = team?.code ?? "";
-  const other = opponent?.team ?? "";
-  const kind = yardsFor(player.position);
-  const average = kind && player.trends.season[kind].yardsPerGame;
-  const bars = kind ? playerBars(player, kind, week) : [];
-  const allowed = kind === "rushing" ? "rushing" : "passing";
-  const rest = allowed === "rushing" ? "passing" : "rushing";
-  const restAverage = defense?.[`${rest}YardsAllowed`].perGame ?? null;
-  // The halves already say when there is no average.
-  const warnings = data.warnings.filter((warning) => !warning.endsWith("averages are unavailable."));
-  const notes = [
-    average !== null && defense?.sampleSize ? "Each chart has its own scale." : null,
-    hasGap(bars) && player.sampleSize ? gapNote : null,
-    restAverage === null ? null : `${rest === "rushing" ? "Rushing" : "Passing"} yards allowed: ${restAverage.toFixed(1)} a game.`,
-  ].filter(Boolean);
-
-  return (
-    <div className={styles.matchup}>
-      <div className={styles.teams}>
-        <div style={sideStyle(own)}>
-          {own ? <TeamName code={own} /> : <h2>Team unknown</h2>}
-          <p>
-            <span className={styles.full}>{player.playerName}</span>
-            <span className={styles.brief}>{lastName(player.playerName)}</span>
-          </p>
-          <svg aria-hidden viewBox="0 0 192 172"><OpenReceiver {...kit(own)} /></svg>
-        </div>
-        <div data-defense style={sideStyle(other)}>
-          {other ? (
-            <>
-              <TeamName code={other} />
-              <p>{allowed === "rushing" ? "Run" : "Pass"} defense</p>
-              <svg aria-hidden viewBox="0 0 152 172"><PressDefender {...kit(other, jerseysClash(own, other))} /></svg>
-            </>
-          ) : (
-            <h2>{status === "BYE" ? "Bye week" : "No opponent"}</h2>
-          )}
-        </div>
-      </div>
-      <div className={styles.halves}>
-        <div style={sideStyle(own)}>
-          {!kind ? <p>{noYards}</p> : average === null ? (
-            <p>No earlier games in {data.season}, so there is no average yet. Try a later week.</p>
-          ) : (
-            <>
-              <dl><Big main value={average} label={`${kind} yards a game`} /></dl>
-              <WeekBars height={104} bars={bars} />
-            </>
-          )}
-        </div>
-        <div data-defense style={sideStyle(other)}>
-          {!defense ? (
-            <p>{data.message} {status === "BYE" ? "Pick another week to see a defense." : "Try another season or week."}</p>
-          ) : defense[`${allowed}YardsAllowed`].perGame === null ? (
-            <p>This defense hasn’t played yet in {data.season}, so there is no average. Try a later week.</p>
-          ) : (
-            <>
-              <dl><Big main value={defense[`${allowed}YardsAllowed`].perGame} label={`${allowed} yards allowed a game`} /></dl>
-              <WeekBars
-                height={104}
-                // A team plays every week except its bye. With results missing, the gap could be either.
-                bars={weekly(defense.games.map((game) => ({ week: game.week, yards: game[`${allowed}YardsAllowed`] })),
-                  week, defense.warnings.length ? "none" : "bye")}
-              />
-            </>
-          )}
-        </div>
-      </div>
-      {(notes.length > 0 || warnings.length > 0) && (
-        <div className={styles.notes}>
-          {notes.length > 0 && <p>{notes.join(" ")}</p>}
-          <Caveats items={warnings} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function StatsResult({ data }: { data: Stats }) {
-  const { playerName, position, sampleSize, trends, cutoffWeek, season } = { ...data, season: data.trends.season };
-  const kind = yardsFor(position);
-  if (!sampleSize || !kind) {
-    return (
-      <div className={styles.block}>
-        <h2>{playerName}</h2>
-        <p>{sampleSize ? noYards : `No games before Week ${cutoffWeek} of this season. Pick a later week or another season.`}</p>
-      </div>
-    );
-  }
-  const bars = playerBars(data, kind, cutoffWeek);
-  const volume = kind === "passing" ? { value: season.passing.completions, label: "completions" }
-    : kind === "rushing" ? { value: season.rushing.carries, label: "carries" }
-    : { value: season.receiving.receptions, label: "catches" };
-
-  return (
-    <div className={styles.block}>
-      <h2>{playerName}</h2>
-      <p>{kind[0].toUpperCase() + kind.slice(1)} yards, {weekRange(1, cutoffWeek - 1)}</p>
-      <WeekBars height={170} bars={bars} />
-      <dl className={styles.numbers}>
-        <Big main value={season[kind].yardsPerGame} label="yards a game" />
-        <Big value={sampleSize >= 3 ? trends.last3[kind].yardsPerGame : null} label="last 3 games" />
-        <Big value={sampleSize >= 5 ? trends.last5[kind].yardsPerGame : null} label="last 5 games" />
-        <Big value={String(volume.value)} label={volume.label} />
-        <Big value={String(season[kind].touchdowns)} label={`${kind} touchdowns`} />
-      </dl>
-      {hasGap(bars) && <p>{gapNote}</p>}
-      <Caveats items={data.warnings} />
-    </div>
-  );
-}
+  ({ "--side": teams[code]?.side, "--fill": teams[code]?.chart }) as CSSProperties;
 
 const metrics: Record<Metric, { name: string; share?: boolean }> = {
   targets: { name: "targets" },
@@ -193,14 +97,19 @@ const metrics: Record<Metric, { name: string; share?: boolean }> = {
 const amount = (metric: Metric, value: number) =>
   metrics[metric].share ? `${(value * 100).toFixed(1)}%` : value.toFixed(1);
 
-const sentence = (text: string) => text[0].toUpperCase() + text.slice(1);
-
 function change({ metric, direction, recentAverage, earlierAverage }: Signal) {
   const ratio = earlierAverage > 0 ? recentAverage / earlierAverage : 1;
-  const verb = direction === "up"
-    ? ratio > 3 ? "more than tripled" : ratio > 2 ? "more than doubled" : "went up"
-    : ratio < 0.5 ? "fell by more than half" : "went down";
-  return `${sentence(metrics[metric].name)} ${verb} in his last 3 games`;
+  const verb =
+    direction === "up"
+      ? ratio > 3
+        ? "more than tripled"
+        : ratio > 2
+          ? "more than doubled"
+          : "went up"
+      : ratio < 0.5
+        ? "fell by more than half"
+        : "went down";
+  return `${metrics[metric].name} ${verb}`;
 }
 
 const Shift = ({ signal }: { signal: Signal }) => (
@@ -210,162 +119,600 @@ const Shift = ({ signal }: { signal: Signal }) => (
   </span>
 );
 
-function SignalCard({ player, season, week }: { player: SignalPlayer; season: number; week: number }) {
-  const [signal, ...others] = player.signals;
-  // The signals response only has averages for the earlier weeks. The game log has each week.
-  const log = useRequest(`/api/players/${player.playerId}/stats?season=${season}&week=${week}`);
-  if (!signal) {
-    return (
-      <div className={styles.block}>
-        <h2>{player.playerName}, {player.team}</h2>
-        <p>His own role held steady. The change is in his connection with a teammate, listed under “connections” in the JSON.</p>
-      </div>
-    );
-  }
-  const { metric, earlierWeeks, recentWeeks, recentValues, sensitiveWeeks } = signal;
-  const games = "data" in log ? (log.data as Stats).games : [];
-  const known = new Map<number, number | null>(games.map((game) => [game.week, game[metric]]));
-  recentWeeks.forEach((number, index) => known.set(number, recentValues[index]));
-  const bars = [...earlierWeeks, ...recentWeeks].sort((a, b) => a - b).filter((number) => known.has(number)).map((number) => {
-    const value = known.get(number) ?? null;
-    return { week: number, value: value !== null && metrics[metric].share ? Math.round(value * 100) : value };
-  });
-  const caveats = [
-    player.changedTeams && "He changed teams this season.",
-    sensitiveWeeks.length > 0 && `This depends on ${list(sensitiveWeeks)}. Without that game, the change would be too small to flag.`,
-    "error" in log && "Couldn’t load his earlier games, so the chart only has the last 3.",
-  ].filter((item) => typeof item === "string");
-
-  return (
-    <>
-      <div className={styles.block}>
-        <h2>{player.playerName}, {player.team}</h2>
-        <p>{change(signal)}</p>
-        <div className={styles.trend}>
-          <dl className={styles.numbers}>
-            <Big value={amount(metric, signal.earlierAverage)} label={count(earlierWeeks.length, "earlier game")} />
-            <Big main value={amount(metric, signal.recentAverage)} label="last 3 games" />
-          </dl>
-          <WeekBars height={74} bars={bars} />
-        </div>
-        {metrics[metric].share && <p>The bars are percentages.</p>}
-        {others.map((other) => (
-          <p key={other.metric}>{sentence(metrics[other.metric].name)} also changed: <Shift signal={other} /></p>
-        ))}
-        <Caveats items={caveats} />
-      </div>
-      <div className={styles.block}>
-        <h3>What changed around him</h3>
-        {player.teammates.length === 0 && <p>No big changes for his teammates in the same games.</p>}
-        <ul className={styles.teammates}>
-          {player.teammates.map(({ player: mate, change: shift }) => (
-            <li key={mate.playerId}>
-              <span>{mate.playerName}, {mate.position} <small>{metrics[shift.metric].name}</small></span>
-              <Shift signal={shift} />
-            </li>
-          ))}
-        </ul>
-        <div className={styles.absence}>
-          <TriangleAlert aria-hidden size={19} />
-          <div>
-            {player.absences.length === 0 ? (
-              <>
-                <h4>No confirmed absences</h4>
-                <p>An absence needs snap reports showing zero for all 3 games. A missing report stays unknown.</p>
-              </>
-            ) : player.absences.map(({ player: mate, recentWeeks: weeks }) => (
-              <p key={mate.playerId}><b>{mate.playerName}, {mate.position}</b> had zero snaps in {list(weeks)}.</p>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
-  );
+export function playerInfo(choice: Choice, data: unknown, stats?: Stats) {
+  if (choice.feature === "signals") return;
+  const response = choice.feature === "replay" ? (data as SeasonReplay).weeks.at(-1) : (data as Matchup);
+  if (!response) return;
+  const log = stats ?? response.player ?? (data as Stats);
+  return {
+    playerId: choice.player,
+    name: response.playerName,
+    team: response.team?.code ?? log.games?.at(-1)?.team,
+    position: log.position ?? (data as Similar).similarMatchups?.position,
+  };
 }
 
-export function SignalsResult({ data, season, week, index, onIndex }: {
-  data: SignalPage;
-  season: number;
-  week: number;
-  index: number;
-  onIndex: (index: number) => void;
+function Band({
+  team = "",
+  Player = HighReceiver,
+  children,
+}: {
+  team?: string;
+  Player?: typeof HighReceiver;
+  children: ReactNode;
 }) {
-  const player = data.items[index];
-  if (!player) {
-    return (
-      <div className={styles.block}>
-        <h2>No signals for this search</h2>
-        <p>{data.status} Try another week, position or team.</p>
-      </div>
-    );
-  }
-  const last = data.items.length - 1;
-
   return (
-    <>
-      <div className={styles.pager}>
-        <p aria-live="polite">
-          Player {index + 1} of {data.items.length}, biggest change first
-          {data.total > data.items.length && `. ${data.total} players matched in all.`}
-        </p>
-        <button type="button" aria-label="Previous player" disabled={index === 0} onClick={() => onIndex(index - 1)}>
-          <ChevronLeft aria-hidden size={18} />
-        </button>
-        <button type="button" aria-label="Next player" disabled={index === last} onClick={() => onIndex(index + 1)}>
-          <ChevronRight aria-hidden size={18} />
-        </button>
+    <div className={styles.band} style={sideStyle(team)}>
+      <dl>{children}</dl>
+      <div aria-hidden className={styles.player}>
+        <Player {...kit(team)} />
       </div>
-      <SignalCard key={player.playerId} player={player} season={season} week={week} />
-    </>
-  );
-}
-
-export function ReplayResult({ data }: { data: SeasonReplay }) {
-  const { season, weeks } = data;
-  const { playerName, player } = weeks[weeks.length - 1];
-  const kind = yardsFor(player.position);
-  const rows = kind ? replayRows(weeks, kind) : [];
-  const compared = rows.filter((row) => row.yards !== null && row.average !== null);
-  const beat = compared.filter((row) => row.yards! >= row.average!).length;
-  const first = rows.find((row) => row.yards !== null && row.average === null);
-  const byes = rows.filter((row) => row.missing === "bye" && row.yards === null).map((row) => row.week);
-
-  return (
-    <div className={styles.block}>
-      <h2>{playerName}, {season}</h2>
-      {!kind ? <p>{noYards}</p> : !rows.some((row) => row.yards !== null) ? (
-        <p>No games to replay in {season}. Pick another season.</p>
-      ) : (
-        <>
-          <p>{sentence(kind)} yards each week against his average before it</p>
-          <div className={shared.compact}><ReplayChart weeks={weeks} kind={kind} /></div>
-          <div className={styles.summary}>
-            <h3>He beat his average {count(beat, "time")} and missed it {count(compared.length - beat, "time")}</h3>
-            <p>
-              {first && `Week ${first.week} has no earlier games to compare. `}
-              {byes.length > 0 && `${list(byes)} was a bye.`}
-            </p>
-          </div>
-        </>
-      )}
     </div>
   );
 }
 
-/** The line above each result: how many games it rests on. */
-export function basis(feature: string, data: unknown, index: number) {
-  if (feature === "matchup") {
-    const { player, defense } = data as Matchup;
-    return `Based on ${count(player.sampleSize, "player game")}${defense ? ` and ${count(defense.sampleSize, "defense game")}` : ""}`;
+function Chart({
+  title,
+  team = "",
+  average,
+  bars,
+  children,
+}: {
+  title: string;
+  team?: string;
+  average?: number | null;
+  bars: WeekBar[];
+  children?: ReactNode;
+}) {
+  return (
+    <div className={styles.chart} style={sideStyle(team)}>
+      <header>
+        <h3>{title} by week</h3>
+        {average != null && <small>┄ Avg {average.toFixed(1)}</small>}
+        {children}
+      </header>
+      <WeekBars bars={bars} average={average} />
+    </div>
+  );
+}
+
+type View = { title: string; sample: string; warn?: boolean; visual?: ReactNode };
+function statsView(log: Stats): View {
+  const { games, sampleSize, position, trends, playerName, cutoffWeek } = log;
+  const sample = `${count(sampleSize, "game")}, Weeks 1 to ${cutoffWeek - 1}`;
+  const kind = yardsFor(position);
+  if (!sampleSize || !kind)
+    return { title: sampleSize ? playerName : "No games yet", sample: kind ? sample : noYards, warn: true };
+  const team = games.at(-1)?.team;
+  const season = trends.season;
+  const average = season[kind].yardsPerGame;
+  const [volume, label] =
+    kind === "passing"
+      ? [season.passing.completions, "completions"]
+      : kind === "rushing"
+        ? [season.rushing.carries, "carries"]
+        : [season.receiving.receptions, "catches"];
+  return {
+    title:
+      average == null ? "No average yet" : `${lastName(playerName)} averages ${average.toFixed(1)} ${kind} yards`,
+    sample,
+    warn: sampleSize < 4,
+    visual: (
+      <>
+        <Band team={team} Player={kind === "passing" ? LoadedQuarterback : HighReceiver}>
+          <Big main value={average} label={`${kind} yards per game`} />
+          <Big value={sampleSize >= 3 ? trends.last3[kind].yardsPerGame : null} label="last 3 games" />
+          <Big value={sampleSize >= 5 ? trends.last5[kind].yardsPerGame : null} label="last 5 games" />
+          <Big value={String(volume)} label={label} />
+          <Big value={String(season[kind].touchdowns)} label="touchdowns" />
+        </Band>
+        <Chart
+          title={`${sentence(kind)} yards`}
+          team={team}
+          average={average}
+          bars={playerBars(log, kind, cutoffWeek)}
+        />
+        {sampleSize < 4 && <p className={styles.note}>{log.warnings.join(" ")}</p>}
+      </>
+    ),
+  };
+}
+
+function matchupView({ player, defense, opponent, team, week, message }: Matchup): View {
+  const own = team?.code ?? "";
+  const other = opponent?.team ?? "";
+  const kind = yardsFor(player.position);
+  const sample = count(player.sampleSize, "player game");
+  if (!defense || !kind) return { title: message || player.playerName, sample: kind ? sample : noYards };
+  const allowed = kind === "rushing" ? "rushing" : "passing";
+  const average = player.trends.season[kind].yardsPerGame;
+  const theirs = defense[`${allowed}YardsAllowed`].perGame;
+  const Player = kind === "passing" ? LoadedQuarterback : StrideReceiver;
+  return {
+    title: `${lastName(player.playerName)} vs. ${city(other)}`,
+    sample: `${sample}, ${count(defense.sampleSize, "defense game")}`,
+    warn: Math.min(player.sampleSize, defense.sampleSize) < 4,
+    visual: (
+      <>
+        <div className={styles.pair}>
+          <div style={sideStyle(own)}>
+            <strong>{player.playerName}</strong>
+            <dl>
+              <Big main value={average} label={`${kind} yards per game`} />
+            </dl>
+            <div aria-hidden className={styles.player}>
+              <Player {...kit(own)} />
+            </div>
+          </div>
+          <div data-defense style={sideStyle(other)}>
+            <strong>{city(other)} defense</strong>
+            <dl>
+              <Big main value={theirs} label={`${allowed} yards allowed per game`} />
+            </dl>
+            <div aria-hidden className={styles.player}>
+              <PressDefender {...kit(other, jerseysClash(own, other))} />
+            </div>
+          </div>
+        </div>
+        <div className={styles.halves}>
+          <Chart
+            title={`${sentence(kind)} yards`}
+            team={own}
+            average={average}
+            bars={playerBars(player, kind, week)}
+          />
+          <Chart
+            title={`${sentence(allowed)} yards allowed`}
+            team={other}
+            average={theirs}
+            bars={weekly(
+              defense.games.map((g) => ({ week: g.week, yards: g[`${allowed}YardsAllowed`] })),
+              week,
+              defense.warnings.length ? "none" : "bye",
+            )}
+          />
+        </div>
+      </>
+    ),
+  };
+}
+
+const labels: Record<string, string> = {
+  receivingYards: "Receiving yards",
+  rushingYards: "Rushing yards",
+  passingYards: "Passing yards",
+  targets: "Targets",
+  receptions: "Catches",
+  carries: "Carries",
+  attempts: "Pass attempts",
+  completions: "Completions",
+  targetShare: "Target share",
+  offenseSnapShare: "Snap share",
+  rushingShare: "Rushing share",
+  carryShare: "Carry share",
+};
+const decimal = (n?: number | null) => (n == null ? "n/a" : n.toFixed(1));
+const diff = (n?: number | null) => (n == null ? "n/a" : (n > 0 ? "+" : "") + decimal(n));
+const share = (key: string) => key.endsWith("Share");
+
+function similarView(data: Similar, selected: string, select: (key: string) => void): View {
+  const group = data.similarMatchups;
+  if (!group)
+    return {
+      title: data.message || "No similar matchups qualified",
+      sample: data.warnings.join(" "),
+      warn: true,
+      visual: (
+        <Band team={data.team?.code}>
+          <Big main value={null} label="No similar matchups qualified" />
+        </Band>
+      ),
+    };
+  const { games, summary, defense, position, playerCount, gameCount, limits } = group;
+  const tabs =
+    position === "QB"
+      ? ["passingYards", "attempts", "completions"]
+      : ["receivingYards", "targets", "receptions", ...(position === "RB" ? ["carries", "rushingYards"] : [])];
+  const key = tabs.includes(selected) ? selected : tabs[0];
+  const avg = summary[key];
+  const rows = games.map((g) => ({ ...g, stat: g.stats[key] }));
+  const max = Math.max(1, ...rows.flatMap(({ stat }) => [stat.value ?? 0, stat.prior.value ?? 0]));
+  const compared = rows.filter(({ stat }) => stat.difference != null);
+  const below = compared.filter(({ stat }) => stat.difference != null && stat.difference < 0).length;
+  const role = position === "WR" ? "receiver" : (positionNames[position] ?? "player");
+  const limitsText = Object.entries(limits).map(
+    ([k, v]) => `${share(k) ? Math.round(v * 100) + " points of" : v} ${(labels[k] ?? k).toLowerCase()}`,
+  );
+  const warnings = [...new Set([...group.warnings, ...data.warnings])];
+  const unit = key.endsWith("Yards") ? "yards" : labels[key].toLowerCase();
+  return {
+    title: !gameCount
+      ? "No similar matchups qualified"
+      : !compared.length
+        ? "No complete comparisons"
+        : `${below} of ${compared.length} similar ${playerCount === gameCount ? role + (compared.length === 1 ? "" : "s") : "games"} fell short against ${city(defense)}`,
+    sample: `${count(playerCount, "comparable player")}, ${playerCount === gameCount && gameCount ? "1 game each" : count(gameCount, "game")}`,
+    warn: playerCount < 4,
+    visual: (
+      <>
+        <Band team={defense} Player={SwatDefender}>
+          <Big main value={avg?.gameAverage ?? null} label={`${unit} per game vs. ${city(defense)}`} />
+          <Big value={avg?.priorAverage ?? null} label="average entering the game" />
+        </Band>
+        <div className={styles.peers}>
+          <div>
+            <div className={styles.metrics}>
+              {tabs.map((k) => (
+                <button key={k} aria-pressed={key === k} onClick={() => select(k)}>
+                  {labels[k]}
+                </button>
+              ))}
+            </div>
+            <small>vs. {defense}</small>
+            <small>Avg</small>
+            <small>Diff</small>
+          </div>
+          {rows.map(({ playerId, playerName, team, week, stat }) => (
+            <div key={playerId + week}>
+              <span>
+                <TeamHelmet code={team} />
+                {playerName}
+                <small>
+                  {team}, Week {week}
+                </small>
+              </span>
+              <div className={styles.track}>
+                {stat.value != null && (
+                  <i
+                    data-up={(stat.difference ?? 0) > 0}
+                    style={{ width: `${(Math.max(0, stat.value) / max) * 100}%` }}
+                  />
+                )}
+                {stat.prior.value != null && (
+                  <b style={{ left: `${(Math.max(0, stat.prior.value) / max) * 100}%` }} />
+                )}
+              </div>
+              <code>{stat.value ?? "n/a"}</code>
+              <code>{decimal(stat.prior.value)}</code>
+              <code data-up={(stat.difference ?? 0) > 0}>{diff(stat.difference)}</code>
+            </div>
+          ))}
+        </div>
+        <p className={styles.note}>
+          {limitsText.length > 0 && `Matched within ${new Intl.ListFormat("en").format(limitsText)}. `}
+          {warnings.join(" ")}
+        </p>
+      </>
+    ),
+  };
+}
+
+function absenceView(report: Absence, stats?: Stats): View {
+  const split = report.teammateAbsence;
+  if (!split) return { title: "No teammates available", sample: "Small sample", warn: true };
+  const { played, didNotPlay: out, unknownWeeks, difference, teammate } = split;
+  const name = lastName(teammate.playerName);
+  const kind =
+    yardsFor(stats?.position ?? "") ??
+    ("passingYards" in difference ? "passing" : "rushingYards" in difference ? "rushing" : "receiving");
+  const key = `${kind}Yards`;
+  const delta = difference[key];
+  const team = stats?.games.at(-1)?.team ?? "";
+  const confirmed = out.gameCount > 0;
+  const excluded = unknownWeeks.length ? `${count(unknownWeeks.length, "unconfirmed game")} excluded` : "";
+  const bars =
+    stats &&
+    playerBars(stats, kind, report.cutoffWeek).map((bar) => ({
+      ...bar,
+      muted: unknownWeeks.includes(bar.week),
+      absence: unknownWeeks.includes(bar.week) ? "Unconfirmed" : out.weeks.includes(bar.week) ? "Out" : undefined,
+    }));
+  return {
+    title: !confirmed
+      ? `No confirmed games without ${name}`
+      : delta == null
+        ? `With and without ${name}`
+        : `${lastName(report.playerName)} had ${decimal(Math.abs(delta))} ${delta < 0 ? "fewer" : "more"} yards without ${name}`,
+    sample: `Small sample: ${count(out.gameCount, "game")} without ${name}${excluded ? ", " + excluded : ""}`,
+    warn: true,
+    visual: (
+      <>
+        <div className={styles.pair}>
+          {[played, out].map((group, i) => (
+            <div key={i} style={sideStyle(team)} data-split>
+              <strong>
+                {i ? "Without" : "With"} {name}
+              </strong>
+              <dl>
+                <Big
+                  main
+                  value={group.gameCount ? group.averages[key] : null}
+                  label={
+                    group.gameCount ? `yards per game, ${count(group.gameCount, "game")}` : "0 confirmed games"
+                  }
+                />
+              </dl>
+              <div className={styles.player} aria-hidden>
+                <ReleaseQuarterback {...kit(team)} />
+                <StrideReceiver {...kit(team)} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className={styles.halves} data-confirmed={confirmed}>
+          {bars ? (
+            <Chart title={`${sentence(kind)} yards`} team={team} bars={bars}>
+              <small>
+                <i />
+                {name} in{" "}
+                {confirmed && (
+                  <>
+                    <i data-out />
+                    {name} out
+                  </>
+                )}
+                {!!unknownWeeks.length && (
+                  <>
+                    <i data-unknown />
+                    Unconfirmed
+                  </>
+                )}
+              </small>
+            </Chart>
+          ) : (
+            <p className={styles.block}>Couldn’t load weekly stats.</p>
+          )}
+          {confirmed && (
+            <div className={styles.splitTable}>
+              <div>
+                Per game<small>With</small>
+                <small>Without</small>
+                <small>Change</small>
+              </div>
+              {Object.entries(difference).map(([k, change]) => {
+                const format = (v: number | null) =>
+                  v == null ? "n/a" : share(k) ? decimal(v * 100) + "%" : decimal(v);
+                return (
+                  <div key={k}>
+                    {labels[k] ?? k}
+                    <code>{format(played.averages[k])}</code>
+                    <code>{format(out.averages[k])}</code>
+                    <code>{change != null && share(k) ? diff(change * 100) + " pp" : diff(change)}</code>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        {!confirmed && (
+          <p className={styles.note}>
+            An absence is confirmed when the snap report shows zero snaps. Missing reports stay unconfirmed.
+          </p>
+        )}
+      </>
+    ),
+  };
+}
+
+function SignalChart({ player, season, week }: { player: SignalPlayer; season: number; week: number }) {
+  const log = useRequest(`/api/players/${player.playerId}/stats?season=${season}&week=${week}`);
+  const { metric, recentWeeks, earlierWeeks, recentValues } = player.signals[0];
+  const { name, share } = metrics[metric];
+  if ("running" in log)
+    return (
+      <p className={styles.block} role="status">
+        Loading weekly stats…
+      </p>
+    );
+  const games = "data" in log ? (log.data as Stats).games : [];
+  const known = new Map(games.map((game) => [game.week, game[metric]]));
+  recentWeeks.forEach((w, i) => known.set(w, recentValues[i]));
+  const bars = [...earlierWeeks, ...recentWeeks]
+    .sort((a, b) => a - b)
+    .map((week) => {
+      const value = known.get(week) ?? null;
+      return {
+        week,
+        value: value != null && share ? Math.round(value * 100) : value,
+        muted: !recentWeeks.includes(week),
+      };
+    });
+  return (
+    <>
+      <Chart team={player.team} title={sentence(name) + (share ? " (%)" : "")} bars={bars}>
+        <small>
+          <i />
+          Last {recentWeeks.length}
+          <i data-unknown />
+          Previous {earlierWeeks.length}
+        </small>
+      </Chart>
+      {"error" in log && <p className={styles.note}>Couldn’t load earlier games.</p>}
+    </>
+  );
+}
+
+function signalsView(page: SignalPage, index: number, choice: Choice): View {
+  const player = page.items[index];
+  if (!player) return { title: "No signals for this search", sample: "Try another week, position or team." };
+  const signal = player.signals[0];
+  if (!signal)
+    return { title: player.playerName, sample: "His own role held steady. See connections in the response." };
+  const { metric, recentWeeks, earlierWeeks } = signal;
+  const { name, share } = metrics[metric];
+  return {
+    title: `${player.playerName}’s ${change(signal)}`,
+    sample: `Last ${recentWeeks.length} games vs. previous ${earlierWeeks.length}`,
+    visual: (
+      <>
+        <Band team={player.team} Player={player.position === "QB" ? LoadedQuarterback : StrideReceiver}>
+          <Big
+            main
+            value={amount(metric, signal.recentAverage)}
+            label={`${name}${share ? "" : " per game"}, last ${recentWeeks.length}`}
+          />
+          <Big value={amount(metric, signal.earlierAverage)} label={`previous ${earlierWeeks.length}`} />
+        </Band>
+        <div className={styles.halves}>
+          <SignalChart player={player} season={choice.season} week={choice.week} />
+          <div className={styles.mates}>
+            <h3>Teammates</h3>
+            {player.teammates.map(({ player: mate, change }) => (
+              <div key={mate.playerId}>
+                <span>
+                  {mate.playerName}
+                  <small>
+                    {mate.position}, {metrics[change.metric].name}
+                  </small>
+                </span>
+                <Shift signal={change} />
+              </div>
+            ))}
+            {!player.teammates.length && <p>No big changes for his teammates.</p>}
+            {!player.absences.length ? (
+              <p>No confirmed absences in the last {recentWeeks.length} games.</p>
+            ) : (
+              player.absences.map(({ player: mate, recentWeeks }) => (
+                <p key={mate.playerId}>
+                  {mate.playerName} had zero snaps in {list(recentWeeks)}.
+                </p>
+              ))
+            )}
+          </div>
+        </div>
+      </>
+    ),
+  };
+}
+
+function replayView({ weeks }: SeasonReplay): View {
+  const latest = weeks.at(-1);
+  const kind = latest && yardsFor(latest.player.position);
+  if (!latest || !kind) return { title: "No games to replay", sample: latest ? noYards : "Try another season." };
+  const rows = replayRows(weeks, kind);
+  const compared = rows.filter((r) => r.yards !== null && r.average !== null);
+  const beat = compared.filter((r) => r.yards! >= r.average!).length;
+  const first = rows.find((r) => r.yards !== null && r.average === null);
+  const byes = rows.filter((r) => r.missing === "bye" && r.yards === null).map((r) => r.week);
+  return {
+    title: compared.length
+      ? `${lastName(latest.playerName)} topped his average in ${beat} of ${count(compared.length, "game")}`
+      : "No games to compare",
+    sample: "Yards vs. average entering each week",
+    warn: compared.length < 4,
+    visual: (
+      <>
+        <Band team={latest.team?.code} Player={DivingReceiver}>
+          <Big main value={String(beat)} label="above average" />
+          <Big value={String(compared.length - beat)} label="below average" />
+        </Band>
+        <div className={styles.chart} style={sideStyle(latest.team?.code ?? "")}>
+          <h3>{sentence(kind)} yards by week</h3>
+          <div className={shared.compact}>
+            <ReplayChart
+              weeks={weeks}
+              kind={kind}
+              legend={{ beat: "Above", short: "Below", average: "Average entering the week" }}
+            />
+          </div>
+        </div>
+        <p className={styles.note}>
+          {first && `Week ${first.week} has no prior average. `}
+          {!!byes.length && `${list(byes)} bye.`}
+        </p>
+      </>
+    ),
+  };
+}
+
+export function Result({
+  endpoint,
+  loading,
+  choice,
+  data,
+  stats,
+  toggle,
+  code,
+  children,
+}: {
+  choice: Choice;
+  data: unknown;
+  stats?: Stats;
+  endpoint: string;
+  loading?: string;
+  toggle: ReactNode;
+  code: boolean;
+  children: ReactNode;
+}) {
+  const [metric, setMetric] = useState("");
+  const [signal, setSignal] = useState({ path: "", index: 0 });
+  const path = toPath(choice);
+  const index = signal.path === path ? signal.index : 0;
+  const length = data !== undefined && choice.feature === "signals" ? (data as SignalPage).items.length : 0;
+  function view(): View {
+    if (data === undefined) return { title: endpoint, sample: "" };
+    if (choice.week === 1 && choice.feature !== "replay")
+      return {
+        title: "No games yet",
+        sample: choice.feature === "absence" ? "Small sample: no games before Week 1." : "No games before Week 1.",
+        warn: true,
+      };
+    switch (choice.feature) {
+      case "stats":
+        return statsView(data as Stats);
+      case "matchup":
+        return matchupView(data as Matchup);
+      case "similar":
+        return similarView(data as Similar, metric, setMetric);
+      case "absence":
+        return absenceView(data as Absence, stats);
+      case "signals":
+        return signalsView(data as SignalPage, index, choice);
+      case "replay":
+        return replayView(data as SeasonReplay);
+    }
   }
-  if (feature === "stats") return `Based on ${count((data as Stats).sampleSize, "game")}`;
-  if (feature === "replay") {
-    const played = (data as SeasonReplay).weeks.filter(({ actual }) => actual.game).length;
-    return `Based on ${count(played, "game")}, one cutoff per week`;
-  }
-  const player = (data as SignalPage).items[index];
-  const signal = player?.signals[0];
-  return signal
-    ? `Based on ${count(signal.earlierWeeks.length + signal.recentWeeks.length, "game")} for ${lastName(player.playerName)}`
-    : count((data as SignalPage).total, "matching player");
+  const { title, sample, warn, visual } = view();
+  const refreshing = !!loading && data !== undefined;
+  return (
+    <>
+      <header className={styles.head}>
+        {refreshing && <LoadingLine />}
+        <div aria-live={loading ? "off" : "polite"}>
+          <h2 inert={refreshing}>{title}</h2>
+          <p data-warn={!loading && warn} aria-hidden={!!loading}>
+            {!loading && warn && <TriangleAlert size={14} />}
+            {loading ?? sample}
+          </p>
+        </div>
+        <div>
+          {length > 0 && !code && (
+            <div className={styles.pager} inert={refreshing}>
+              <button
+                aria-label="Previous player"
+                disabled={!index}
+                onClick={() => setSignal({ path, index: index - 1 })}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              {index + 1} of {length}
+              <button
+                aria-label="Next player"
+                disabled={index + 1 >= length}
+                onClick={() => setSignal({ path, index: index + 1 })}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+          {toggle}
+        </div>
+      </header>
+      {code ? children : data === undefined ? (
+        <LoadingPanel choice={choice} />
+      ) : (
+        <div className={styles.visual} inert={refreshing}>{visual}</div>
+      )}
+    </>
+  );
 }

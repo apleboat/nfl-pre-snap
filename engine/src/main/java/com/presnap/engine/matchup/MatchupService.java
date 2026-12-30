@@ -23,8 +23,11 @@ class MatchupService {
     private final MatchupRepository repository;
     private final ReceivingLogService playerLogs;
     private final SimilarMatchupRepository comparisons;
+    private final TeamPlayerRepository directory;
 
-    MatchupService(MatchupRepository repository, ReceivingLogService playerLogs, SimilarMatchupRepository comparisons) {
+    MatchupService(MatchupRepository repository, ReceivingLogService playerLogs,
+                   SimilarMatchupRepository comparisons, TeamPlayerRepository directory) {
+        this.directory = directory;
         this.comparisons = comparisons;
         this.repository = repository;
         this.playerLogs = playerLogs;
@@ -96,6 +99,12 @@ class MatchupService {
         return new Matchup(playerId, log.playerName(), season, week, status, message,
                 entry == null ? null : new Matchup.Team(entry.team(), entry.week(), entry.source()),
                 opponent, log, defense, similar, warnings);
+    }
+
+    Optional<List<TeamPlayerRepository.TeamPlayer>> teamPlayers(String team, int season, Integer week) {
+        return repository.teamPlaysIn(team, season)
+                ? Optional.of(directory.players(team, season, week))
+                : Optional.empty();
     }
 
     /** Empty when the team has no schedule in that season. */

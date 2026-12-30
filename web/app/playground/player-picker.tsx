@@ -1,75 +1,113 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { Loader, Search, X } from "lucide-react";
+import styles from "../dropdown.module.css";
+import TeamHelmet from "../team-helmet";
+import { city, teams } from "../teams";
+import Menu from "../menu";
 import { request } from "../playground-client";
-import styles from "./playground.module.css";
 
-type Player = { playerId: string; name: string; position: string | null; team: string | null };
-type Search = { text: string; players: Player[] } | { text: string; error: string };
+export type Player = { playerId: string; name: string; position?: string | null; team?: string | null };
+type Answer = { text: string; players: Player[] } | { text: string; error: string };
 
-const MIN_LETTERS = 2;
-const PAUSE = 250;
-const MAX_SHOWN = 50;
+export function teamName(team?: string | null) {
+  return team && Object.hasOwn(teams, team) ? city(team) : "No team";
+}
 
-/** A text box with a list of matches. Arrow keys move through the list, Enter picks and Escape closes. */
-export default function PlayerPicker({ name, onPick }: { name: string; onPick: (player: Player) => void }) {
+// Match PlayerSearchService's accent and punctuation folding, keeping the original spelling.
+const normalize = (text: string) => text.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+function highlight(name: string, query: string) {
+  const needle = normalize(query);
+  const start = normalize(name).indexOf(needle);
+  if (!needle || start < 0) return name;
+  const letters = [...name];
+  const indices = letters.flatMap((letter, i) => normalize(letter) ? [i] : []);
+  const from = indices[start];
+  const to = indices[start + needle.length - 1] + 1;
+  return <>{letters.slice(0, from)}<strong>{letters.slice(from, to)}</strong>{letters.slice(to)}</>;
+}
+
+export default function PlayerPicker({ recent, onPick }: {
+  recent: Player[];
+  onPick: (player: Player) => void;
+}) {
   const id = useId();
-  const list = useRef<HTMLUListElement>(null);
-  // null means the visitor isn't searching, so the box shows the chosen player.
+  const input = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState<string | null>(null);
   const [active, setActive] = useState(0);
-  const [search, setSearch] = useState<Search>();
-
-  const text = (typed ?? "").trim();
-  const ready = text.length >= MIN_LETTERS;
-  const answer = search?.text === text ? search : null;
-  const players = answer && "players" in answer ? answer.players.slice(0, MAX_SHOWN) : [];
-  const total = answer && "players" in answer ? answer.players.length : 0;
+  const [answer, setAnswer] = useState<Answer>();
   const open = typed !== null;
-  const hint = !ready ? "Type at least 2 letters of a name."
-    : !answer ? "Searching…"
-    : "error" in answer ? answer.error
-    : !total ? `No players match “${text}”. Check the spelling, or try just the last name.`
-    : total > MAX_SHOWN ? `First ${MAX_SHOWN} of ${total} players. Type more letters to narrow it down.`
-    : `${total} ${total === 1 ? "player" : "players"}`;
+  const text = typed?.trim() ?? "";
+  const ready = normalize(text).length >= 2;
+  const search = answer?.text === text ? answer : undefined;
+  const players = !text ? recent : search && "players" in search ? search.players : [];
+  const searching = ready && !search;
+  const miss = search && "players" in search && !players.length;
+  const message = searching ? "Searching players"
+    : search && "error" in search ? search.error
+    : miss ? `No players match “${text}”`
+    : !players.length ? "Type at least 2 letters of a name."
+    : null;
+  const hint = miss ? "Check the spelling or try a last name." : "";
+
+  function edit(value: string | null) {
+    setActive(0);
+    setTyped(value);
+    if (value?.trim() !== text) setAnswer(undefined);
+  }
 
   useEffect(() => {
-    if (text.length < MIN_LETTERS) return;
+    function shortcut(event: KeyboardEvent) {
+      if (event.key !== "/" || event.metaKey || event.altKey || event.ctrlKey || event.defaultPrevented) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select, [role=textbox]"))) return;
+      event.preventDefault();
+      input.current?.focus();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
     let outdated = false;
     const timer = setTimeout(async () => {
       const run = await request(`/api/players?name=${encodeURIComponent(text)}`);
       if (outdated || "running" in run) return;
-      setSearch("error" in run ? { text, error: run.error } : { text, players: run.data as Player[] });
-      setActive(0);
-    }, PAUSE);
+      if ("error" in run) setAnswer({ text, error: run.error });
+      else {
+        const players = (run.data as Player[]).sort((a, b) => Number(!!b.team) - Number(!!a.team));
+        setAnswer({ text, players });
+      }
+    }, 250);
     return () => {
       outdated = true;
       clearTimeout(timer);
     };
-  }, [text]);
+  }, [text, ready]);
 
   function pick(player: Player) {
     onPick(player);
-    setTyped(null);
-  }
-
-  function move(index: number) {
-    setActive(index);
-    list.current?.children[index]?.scrollIntoView({ block: "nearest" });
+    edit(null);
   }
 
   function onKeyDown(event: React.KeyboardEvent) {
-    if (event.key === "Escape" && open) {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "/" && !open) {
       event.preventDefault();
-      setTyped(null);
-    } else if (event.key === "ArrowDown" && !open) {
+      edit("");
+    } else if (event.key === "Escape" && open) {
       event.preventDefault();
-      setTyped("");
-    } else if (players.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      edit(null);
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      move((active + step + players.length) % players.length);
+      if (!open) edit("");
+      else if (players.length) {
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        setActive((active + step + players.length) % players.length);
+      }
     } else if (event.key === "Enter" && open) {
       event.preventDefault();
       if (players[active]) pick(players[active]);
@@ -77,47 +115,46 @@ export default function PlayerPicker({ name, onPick }: { name: string; onPick: (
   }
 
   return (
-    <div className={styles.field} data-grow>
+    <div className={`${styles.field} ${styles.search}`}>
       <label htmlFor={id}>Player</label>
-      <div className={styles.picker}>
+      <div className={styles.box}>
+        <Search aria-hidden size={16} />
         <input
-          id={id}
-          type="text"
-          role="combobox"
-          aria-expanded={open}
-          aria-controls={`${id}-list`}
+          ref={input} id={id} role="combobox" placeholder="Search players"
+          aria-keyshortcuts="/" aria-expanded={open} aria-controls={open ? `${id}-list` : undefined}
           aria-autocomplete="list"
-          aria-describedby={open ? `${id}-hint` : undefined}
-          aria-activedescendant={open && players[active] ? `${id}-${active}` : undefined}
-          autoComplete="off"
-          spellCheck={false}
-          value={typed ?? name}
-          onFocus={(event) => event.target.select()}
-          onChange={(event) => setTyped(event.target.value)}
-          onClick={(event) => { if (!open) event.currentTarget.select(); }}
-          onBlur={() => setTyped(null)}
+          aria-activedescendant={open && players[active] ? `${id}-list-${active}` : undefined}
+          autoComplete="off" spellCheck={false} className={styles.control}
+          value={typed ?? ""}
+          onFocus={() => edit("")} onClick={() => { if (!open) edit(""); }}
+          onBlur={() => edit(null)} onChange={(event) => edit(event.target.value)}
           onKeyDown={onKeyDown}
         />
-        <ChevronDown aria-hidden size={18} />
-        {/* Keeps focus in the box while the list is clicked or scrolled. */}
-        <div className={styles.options} hidden={!open} onMouseDown={(event) => event.preventDefault()}>
-          <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Players">
-            {players.map((player, index) => (
-              <li
-                key={player.playerId}
-                id={`${id}-${index}`}
-                role="option"
-                aria-selected={index === active}
-                onMouseMove={() => setActive(index)}
-                onClick={() => pick(player)}
-              >
-                <span>{player.name}</span>
-                <small>{[player.position, player.team].filter(Boolean).join(", ")}</small>
-              </li>
-            ))}
-          </ul>
-          <p id={`${id}-hint`} role="status">{hint}</p>
-        </div>
+        {!open && <kbd aria-hidden>/</kbd>}
+        {typed && (
+          <button type="button" tabIndex={-1} aria-label="Clear search" className={styles.icon}
+            onMouseDown={(event) => event.preventDefault()} onClick={() => edit("")}>
+            <X aria-hidden size={16} />
+          </button>
+        )}
+        {open && (
+          <Menu
+            id={`${id}-list`} label="Players" heading={!text && players.length ? "Recent" : undefined}
+            options={players.map(({ playerId, name, position, team }) => ({
+              id: playerId, label: name, icon: <TeamHelmet code={team ?? ""} />,
+              content: <>{highlight(name, text)}<small>{[position, teamName(team)].filter(Boolean).join(", ")}</small></>,
+            }))}
+            active={active} onActive={setActive} onPick={(index) => pick(players[index])}
+          >
+            {message && <div className={styles.message}>
+              {searching && <Loader aria-hidden size={16} />}
+              <span>{message}{hint && <small>{hint}</small>}</span>
+            </div>}
+          </Menu>
+        )}
+        <p role="status" className="sr-only">
+          {open && (message ? [message, hint].join(" ") : `${players.length} ${players.length === 1 ? "player" : "players"}`)}
+        </p>
       </div>
     </div>
   );

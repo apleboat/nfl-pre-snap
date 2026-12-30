@@ -20,7 +20,7 @@ export function RunButton({ running, onRun }: { running: boolean; onRun: () => v
   );
 }
 
-/** The request as text, with its button on the right: Run on the homepage, Copy in the playground. */
+/** The request as text, with its buttons on the right. */
 export default function RequestBar({ base, path, children }: { base?: string; path: string; children: React.ReactNode }) {
   const [route, query] = path.split("?");
 
@@ -28,7 +28,7 @@ export default function RequestBar({ base, path, children }: { base?: string; pa
     <div className={styles.requestBar}>
       <span className={styles.get}>GET</span>
       <code translate="no">
-        {base}{base && <wbr />}{route}
+        {base && <span className={styles.wide}>{base}<wbr /></span>}{route}
         {query && <Query text={`?${query}`} />}
       </code>
       {children}

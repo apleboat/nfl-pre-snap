@@ -2,12 +2,12 @@ import type { CSSProperties } from "react";
 import type { ReplayWeek, Yards } from "./api-types";
 import styles from "./research.module.css";
 
-const legend = [
-  ["beat", "Beat his average"],
-  ["short", "Fell short"],
-  ["none", "No earlier games"],
-  ["average", "Average going in"],
-];
+const words = {
+  beat: "Beat his average",
+  short: "Fell short",
+  none: "No earlier games",
+  average: "Average going in",
+};
 
 /** What happened each week, next to the average before it. */
 export const replayRows = (weeks: ReplayWeek[], kind: Yards = "receiving") =>
@@ -26,10 +26,13 @@ export const replayRows = (weeks: ReplayWeek[], kind: Yards = "receiving") =>
 export default function ReplayChart({
   weeks,
   kind,
+  legend,
   children,
 }: {
   weeks: ReplayWeek[];
   kind?: Yards;
+  /** Replaces some of the words in the key. */
+  legend?: Partial<typeof words>;
   children?: React.ReactNode;
 }) {
   const rows = replayRows(weeks, kind);
@@ -66,7 +69,7 @@ export default function ReplayChart({
       </ol>
       <div className={styles.legend}>
         <ul>
-          {legend.map(([kind, text]) => <li key={kind} data-kind={kind}>{text}</li>)}
+          {Object.entries({ ...words, ...legend }).map(([kind, text]) => <li key={kind} data-kind={kind}>{text}</li>)}
         </ul>
         {children}
       </div>

@@ -1,0 +1,43 @@
+/* The art is placed from the right edge, so it stays whole when the page gets narrower. */
+.hero {
+  --horizon: 184px;
+  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between;
+  height: 288px; padding: 32px; overflow: clip; border-radius: 12px;
+}
+.art { position: absolute; inset: 0; z-index: -1; }
+.art > div { position: absolute; }
+.art svg { display: block; max-width: none; }
+.sky { top: 0; left: -260px; }
+.light { top: 20px; right: 342px; }
+.stand { top: calc(var(--horizon) - 217px); right: -48px; }
+.turf { top: var(--horizon); left: 0; }
+.shadow { top: 250px; right: 122px; }
+.shadow svg { width: 136px; height: auto; }
+.quarterback { top: 93px; right: 120px; }
+.quarterback svg { width: 128px; height: auto; }
+
+.words { width: min(460px, 100% - 260px); }
+.words h1 { font: var(--docs-hero)/var(--docs-hero-line) var(--display); text-transform: uppercase; }
+.words p { margin-top: 14px; color: #d3dcd2; font-size: var(--lead); line-height: var(--lead-line); letter-spacing: -0.012em; }
+.actions { display: flex; gap: 12px; }
+.actions a {
+  display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 20px;
+  border: 1px solid #6b806d; border-radius: 8px; background: #0a100b; font-size: var(--ui); font-weight: 550;
+}
+.actions a:first-child { border-color: var(--green); background: var(--green); color: var(--night); }
+.actions a:hover { filter: brightness(1.15); }
+
+@media (max-width: 760px) {
+  .hero { --horizon: 292px; height: 440px; padding: 20px; }
+  .sky { left: -700px; }
+  .light { top: 150px; right: -6px; }
+  .stand { right: -286px; }
+  .shadow { top: 346px; right: 42px; }
+  .shadow svg { width: 94px; }
+  .quarterback { top: 242px; right: 45px; }
+  .quarterback svg { width: 85px; }
+  .words { width: auto; }
+
+
+  .actions a { flex: 1; height: 44px; padding: 0 8px; }
+}

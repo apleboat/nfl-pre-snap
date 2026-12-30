@@ -3,13 +3,13 @@ import {
   ApiReference,
   DataCoverage,
   FinalCall,
-  Footer,
   Hero,
   NothingPastTheLine,
   Questions,
   SeasonReplay,
 } from "../home-sections";
 import Quickstart from "../quickstart";
+import SiteFooter from "../site-footer";
 import SiteNav from "../site-nav";
 
 export default function Home() {
@@ -29,7 +29,7 @@ export default function Home() {
         <Questions />
         <FinalCall />
       </main>
-      <Footer />
+      <SiteFooter />
     </>
   );
 }

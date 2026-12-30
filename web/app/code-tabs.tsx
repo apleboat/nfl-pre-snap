@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { apiUrl } from "./requests";
 import styles from "./research.module.css";
 
-/** Copyable code for one request, such as "/api/players?name=amon". */
+/** Copyable code for one request, such as "/api/players?name=amon%20ra". */
 export function samples(path: string) {
   const base = apiUrl || "https://presnap.dev";
   const [route, query = ""] = path.split("?");

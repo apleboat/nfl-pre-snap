@@ -31,7 +31,7 @@ export default function SiteNav() {
         <PresnapLogo href={homePath} />
         <nav aria-label="Main">
           {links()}
-          <a href={githubUrl} target="_blank" rel="noreferrer"><GitHubIcon /> GitHub</a>
+          <a href={githubUrl} target="_blank" rel="noreferrer" className={styles.github}><GitHubIcon /> GitHub</a>
         </nav>
         <button type="button" aria-label="Open menu" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
           <Menu aria-hidden size={24} />
