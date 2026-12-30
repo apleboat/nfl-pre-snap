@@ -99,6 +99,7 @@ export type Stats = PlayerLog & {
 export type ReplayWeek = {
   week: number;
   status: string;
+  opponent: { team: string } | null;
   player: Pick<PlayerLog, "totals"> & Partial<PlayerLog>;
   actual: { status: string; game: (Pick<Game, "receivingYards"> & Partial<Game>) | null };
 };

@@ -93,15 +93,8 @@
 .halves > * + *, .json { border-left: 1px solid var(--line); }
 .chart, .mates, .splitTable { padding: 16px 20px; min-width: 0; }
 .chart { container-type: inline-size; --height: 140px; }
-.chart header { flex-wrap: wrap; margin-bottom: 14px; }
+.chart header { flex-wrap: wrap; margin-bottom: 10px; }
 .chart h3, .mates h3, .code h3 { font-weight: 550; }
-.chart small { display: flex; align-items: center; }
-.chart i { margin: 0 5px 0 10px; width: 8px; height: 8px; background: var(--fill); }
-.chart [data-unknown], .chart [data-muted="true"] { background: #778578; }
-.chart [data-out], .chart [data-absent="true"] { background: #f4cf65; }
-.chart ol { position: relative; }
-.chart ol li > span { z-index: 1; }
-.chart ol li > span:first-child { background: #121b14; }
 .note, .mates p, .json p { color: var(--muted); font-size: var(--note); line-height: var(--note-line); }
 .note { padding: 0 20px 12px; }
 .mates { max-height: 238px; overflow: auto; }
@@ -119,10 +112,12 @@
 .metrics { grid-column: span 2; gap: 14px; overflow-x: auto; white-space: nowrap; color: var(--muted); }
 .metrics button { height: 30px; outline-offset: -2px; }
 .metrics button[aria-pressed="true"] { color: var(--ink); font-weight: 600; text-decoration: underline var(--green) 2px; text-underline-offset: 4px; }
-.track { height: 10px; position: relative; background: #27382b; }
-.track i { display: block; height: 100%; background: #818e83; }
-.track i[data-up="true"] { background: var(--bar); }
-.track b { position: absolute; top: -4px; height: 18px; width: 2px; background: var(--ink); }
+.track { height: 18px; position: relative; }
+.track :is(i, b) { position: absolute; inset: 0 auto 0 0; min-width: 2px; border-radius: 2px; background: var(--bar-average); }
+.track b { inset-block: 4px; background: var(--bar-below); }
+.track b[data-up="true"] { background: var(--bar); }
+.peers small:has(> i) { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.peers small > i { width: 10px; height: 10px; border-radius: 2px; background: var(--bar-average); }
 .splitTable > div { grid-template-columns: 1fr 58px 62px 76px; text-align: left; min-height: 34px; gap: 6px; }
 .splitTable :is(code,small) { text-align: right; }
 .code { border-top: 1px solid var(--line); }
@@ -182,6 +177,8 @@
   .halves, .code { grid-template-columns: 100%; }
   .halves > * + *, .json { border: 0; border-top: 1px solid var(--line); }
   .chart, .mates, .splitTable { padding: 20px 16px; --height: 104px; }
+  .chart[data-season] { --height: 150px; }
+  .note { padding-inline: 16px; }
   .mates, .peers { max-height: none; }
   .peers { padding: 8px 16px; }
   .peers > div { grid-template-columns: minmax(0,1fr) 34px 48px 54px; gap: 6px; padding-block: 10px; }
@@ -190,6 +187,7 @@
   .peers > div > span small { width: 100%; }
   .metrics { grid-column: 1 / -1; }
   .metrics + small { grid-column: 2; }
+  .peers small > i { display: none; }
   .track { grid-row: 2; grid-column: 1 / -1; margin-top: 6px; }
   .code header { padding-inline: 10px; }
   .splitTable > div { font-size: var(--secondary); grid-template-columns: 1fr 46px 50px 62px; }
@@ -199,12 +197,19 @@
   /* Keep the controls in view for long names, warnings or extra comparisons. */
   .result { max-height: max(444px, calc(100svh - 356px)); overflow-y: auto; }
   .right[data-replay] .result { max-height: max(510px, calc(100svh - 290px)); }
-  .answer:has(.note) .chart { --height: 106px; }
+  .answer:has(.note) .chart { --height: 120px; }
   .answer:has(.note) .chart, .splitTable { padding-block: 10px; }
-  .answer:has(.note) .chart header { margin-bottom: 10px; }
-  .answer:has(.splitTable) .chart { --height: 116px; }
-  .answer:has(.mates) .chart { --height: 120px; }
+  .right[data-replay] .chart { --height: 180px; }
   .answer:has(.peers) .note { max-height: 60px; overflow: auto; }
+}
+
+/* A narrow season chart shows the picked week's average above it, so the key moves below with only the bar colors. */
+.chart[data-season] { display: flex; flex-direction: column; }
+@container (max-width: 400px) {
+  .chart[data-season] header { display: contents; }
+  .chart[data-season] h3 { margin-bottom: 16px; }
+  .chart[data-season] header ul { order: 1; margin-top: 16px; }
+  .chart[data-season] header li:first-child { display: none; }
 }
 
 /* Keep the band backgrounds and switch at full strength during a refresh. */
@@ -257,9 +262,9 @@
 .columns { padding: 16px 20px; }
 .columns > i { width: min(156px, 100%); margin-bottom: 14px; }
 .columns > div { display: flex; gap: 8px; }
-.columns > [data-dense="true"] { gap: 4px; }
 .columns small { flex: 1; min-width: 0; text-align: center; }
-.columns small i { height: 159px; margin-bottom: 3px; border-radius: 2px 2px 0 0; }
+.columns small i { height: 165px; margin-bottom: 5px; border-radius: 2px 2px 0 0; }
+.columns[data-season] small i { height: 205px; }
 .rows { padding: 6px 20px; }
 .rows > div, .rows span { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .rows > div { height: 38px; }
@@ -283,7 +288,8 @@
   .placeholders > * + * { border: 0; border-top: 1px solid #233026; }
   .columns { padding: 20px 16px; }
   .columns > div { gap: 4px; }
-  .columns small i { height: 104px; }
+  .columns small i { height: 129px; }
+  .columns[data-season] small i { height: 227px; }
   .rows { padding: 8px 16px; }
   .rows[data-similar="true"] > div { height: 44px; }
   .rows > div > i { width: 132px; }

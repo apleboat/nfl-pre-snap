@@ -124,20 +124,76 @@
   .strip span[data-state="line"]::before { height: 16px; top: -4px; }
 }
 
-/* One bar per week */
-.bars .mean { position: absolute; left: 0; right: 0; border-top: 1px dashed #edf2ecaa; }
-.bars { display: flex; align-items: flex-end; gap: 5px; }
-.bars:empty { display: none; }
-.bars li { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: 3px; min-width: 0; font: var(--note)/var(--note-line) var(--mono); }
-.bars li div { width: 100%; background: var(--fill, var(--bar)); }
-.bars small { color: var(--faint); font: var(--secondary)/var(--secondary-line) "Geist Variable", sans-serif; }
-.bars [data-missing] { color: #8b9a8b; }
-/* Late in the season the bars get narrower than their numbers, so the numbers turn sideways. */
-@container (max-width: 480px) {
-  .bars[data-many] { gap: 3px; }
-  .bars[data-many] li > span { writing-mode: vertical-rl; rotate: 180deg; line-height: 12px; }
-  .bars[data-many] small { font-size: var(--note); }
+/* One column per week: the average is a block behind the bar. A chart is --height + 42px tall. */
+.weeks { --gap: 8px; --unit: calc((100% + var(--gap)) / var(--count)); }
+.chartArea { position: relative; }
+.bars { position: relative; display: flex; gap: var(--gap); }
+.bars li { position: relative; flex: 1 1 0; min-width: 0; height: calc(var(--height) + 42px); }
+/* The band behind a picked week. It also fills the gaps, so the pointer never falls between two weeks. */
+.bars li::before { content: ""; position: absolute; inset: 0 calc(var(--gap) / -2); border-radius: 4px; }
+.bars::after { content: ""; position: absolute; inset: auto 0 21px; height: 1px; background: var(--baseline); }
+.bars :is(i, b) {
+  position: absolute; bottom: 22px; left: 0; width: 100%; height: max(2px, round(var(--average) * var(--height), 1px));
+  border-radius: 2px 2px 0 0; background: var(--bar-average);
 }
+.bars b { height: max(2px, round(var(--value) * var(--height), 1px)); background: var(--tone, var(--fill, var(--bar))); }
+.weeks[data-blocks] .bars b { left: 22%; width: 56%; }
+.bars li > [aria-hidden]:is(span, small) { position: absolute; right: -6px; left: -6px; text-align: center; white-space: nowrap; }
+.bars li > span[aria-hidden] {
+  bottom: calc(27px + max(2px, round(var(--value) * var(--height), 1px)));
+  font: 500 var(--note)/var(--note-line) var(--mono);
+}
+.bars li > span[data-missing] { bottom: 27px; color: #8b9a8b; }
+.bars li > small { bottom: 0; color: var(--muted); font-size: var(--note); line-height: var(--note-line); }
+@container (min-width: 800px) {
+  .weeks:not([data-tight]) .bars li > span[aria-hidden] { font-size: var(--secondary); }
+}
+
+:is(.weeks, .key) [data-tone="average"] { --tone: var(--bar-average); }
+:is(.weeks, .key) [data-tone="below"] { --tone: var(--bar-below); }
+:is(.weeks, .key) [data-tone="early"] { --tone: var(--bar-early); }
+:is(.weeks, .key) [data-tone="muted"] { --tone: #778578; }
+:is(.weeks, .key) [data-tone="absent"] { --tone: #f4cf65; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: var(--note); line-height: var(--note-line); }
+.key li { display: flex; align-items: center; gap: 6px; }
+.key li::before, .details i, .readout i {
+  content: ""; flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--tone, var(--fill, var(--bar)));
+}
+
+/* Details of the picked week: a card next to it, or a line above a narrow chart. */
+.details i, .readout i { background: var(--bar-average); }
+.details, .readout { color: var(--muted); font-size: var(--note); line-height: var(--note-line); }
+.details strong, .readout strong { display: block; color: var(--ink); font-size: var(--ui); font-weight: 600; line-height: var(--ui-line); }
+.details span, .readout span { display: flex; align-items: center; gap: 6px; color: #d3dcd2; }
+.details {
+  position: absolute; z-index: 1; top: 7px; display: grid; gap: 6px; width: 188px; padding: 10px 12px;
+  border: 1px solid #4a5e4c; border-radius: 8px; background: #0a100b; box-shadow: 0 12px 28px #00000080; pointer-events: none;
+}
+.details[data-side="right"] { left: min((var(--index) + 1) * var(--unit) - var(--gap) + 31px, 100% - 188px); }
+.details[data-side="left"] { right: min((var(--count) - var(--index)) * var(--unit) - var(--gap) + 31px, 100% - 188px); }
+.readout { display: none; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin-bottom: 16px; }
+.picker { display: none; position: absolute; inset: 0; border-radius: 4px; pointer-events: none; }
+.weeks[data-season] .picker { display: block; }
+.weeks[data-season][data-open] li[data-picked]::before { background: var(--picked); }
+.weeks[data-season][data-open] li[data-picked] > small { color: var(--ink); font-weight: 600; }
+/* With more than 12 weeks, the columns get narrower than their numbers. */
+@container (max-width: 400px) {
+  .weeks { --gap: 4px; }
+  .weeks[data-tight] :is(.readout, .picker) { display: flex; }
+  .weeks[data-tight]:not([data-season]) .readout { margin-top: 16px; }
+  .weeks[data-tight] :is(.details, .bars li > span[aria-hidden]) { display: none; }
+  .weeks[data-tight] li[data-picked]::before { background: var(--picked); }
+  .weeks[data-tight] li[data-picked] > small { color: var(--ink); font-weight: 600; }
+}
+
+/* Side by side on a small laptop, the line above takes its space from the bars. */
+@media (min-width: 1131px) {
+  @container (max-width: 400px) { .weeks[data-tight] { --height: 82px; } }
+}
+
+/* The homepage season */
+.weeks[data-rows] { --height: 206px; }
+.weeks[data-rows] .bars li > span[aria-hidden] { font-size: var(--secondary); }
 
 /* Matchup */
 .sides { display: flex; gap: 24px; margin-top: 20px; }
@@ -146,8 +202,7 @@
 .side h4 { font-size: var(--ui); font-weight: 550; line-height: var(--ui-line); }
 .side strong { display: block; color: var(--green); font: 500 var(--medium)/var(--medium-line) var(--mono); letter-spacing: -0.04em; }
 .side p { font-size: var(--ui); line-height: var(--ui-line); }
-.side .bars { --height: 72px; gap: 6px; height: 116px; margin-top: auto; padding-top: 14px; box-sizing: content-box; }
-.side .bars li { gap: 4px; font-size: var(--secondary); }
+.side .weeks { --height: 72px; --gap: 6px; margin-top: auto; padding-top: 16px; }
 .side[data-defense] strong { color: var(--defense-text); }
 .side[data-defense] { --fill: var(--defense); }
 
@@ -171,53 +226,7 @@
 .checks [data-kind="actual"] { background: var(--ink); }
 .checks dd span { font: 500 var(--ui)/var(--ui-line) var(--mono); }
 
-/* Season replay. Both layouts share the markup: columns on wide screens, rows on phones. */
-.replay { --size: 190px; display: flex; gap: 8px; }
-.replay li { position: relative; flex: 1 1 0; min-width: 0; padding-top: 221px; }
-.replay li::before { content: ""; position: absolute; top: 220px; right: -8px; left: 0; height: 1px; background: var(--line); }
-.replay li:last-child::before { right: 0; }
-.plot { position: absolute; inset: 0 0 auto; height: 220px; }
-.bar { position: absolute; bottom: 0; width: 100%; height: calc(var(--yards) * var(--size)); }
-.average { position: absolute; bottom: calc(var(--average) * var(--size) - 1px); width: 100%; height: 3px; background: var(--ink); }
-.value {
-  position: absolute; top: calc(194px - var(--top) * var(--size)); width: 100%;
-  text-align: center; font: 500 var(--ui)/var(--ui-line) var(--mono);
-}
-.value[data-missing] { color: #8b9a8b; }
-.week { display: block; padding-top: 12px; color: var(--muted); text-align: center; font-size: var(--ui); line-height: var(--ui-line); }
-:is(.bar, .legend li)[data-kind="beat"] { --fill: var(--bar); }
-:is(.bar, .legend li)[data-kind="short"] { --fill: var(--bar-low); }
-:is(.bar, .legend li)[data-kind="none"] { --fill: #5f6e60; }
-:is(.bar, .legend li)[data-kind="average"] { --fill: var(--ink); }
-.bar { background: var(--fill); }
-.legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-top: 28px; }
-.legend ul { display: flex; flex-wrap: wrap; gap: 8px 28px; }
-.legend li { display: flex; align-items: center; gap: 13px; padding-left: 3px; color: var(--soft); font-size: var(--ui); line-height: var(--ui-line); letter-spacing: -0.01em; }
-.legend li::before { content: ""; width: 12px; height: 12px; background: var(--fill); }
-.legend li[data-kind="average"] { gap: 10px; padding-left: 0; }
-.legend li[data-kind="average"]::before { width: 18px; height: 3px; }
-
-/* The playground's replay keeps its columns at every width, so it lines up with the other charts there. */
-.compact { --size: 150px; --room: 28px; margin-top: 6px; }
-.compact .replay { --size: inherit; gap: 6px; }
-.compact .replay li { padding-top: calc(var(--size) + var(--room)); }
-.compact .replay li::before { content: none; }
-.compact .plot { height: calc(var(--size) + var(--room)); }
-.compact .bar { min-height: 2px; }
-.compact .value { top: auto; bottom: calc(var(--top) * var(--size) + 28px); font: var(--secondary)/var(--secondary-line) var(--mono); }
-.compact .week { padding-top: 4px; font-size: var(--note); line-height: var(--note-line); }
-.compact .legend { padding-top: 8px; }
-.compact .legend li { gap: 8px; padding: 0; font-size: var(--ui); }
-.compact .legend li::before { width: 11px; height: 11px; }
-.compact .legend li[data-kind="average"]::before { width: 16px; height: 3px; }
-.compact :is(.bar, .legend li)[data-kind="beat"] { --fill: inherit; }
-.compact :is(.bar, .legend li)[data-kind="short"] { --fill: #8d9c8e; }
-.compact :is(.bar, .legend li)[data-kind="none"] { --fill: #4a5e4c; }
-
 @media (max-width: 900px) {
-  .replay { gap: 4px; }
-  .replay li::before { right: -4px; }
-  .value { font-size: var(--secondary); }
   .strip { flex-basis: 160px; }
 }
 
@@ -256,27 +265,24 @@
   .sides { gap: 14px; }
   .side h4 { font-size: var(--ui); }
   .side strong { font-size: var(--medium); line-height: var(--medium-line); }
-  .side .bars { gap: 4px; }
-  .side .bars li { font-size: var(--note); }
+  .side .weeks { --gap: 4px; }
 
-  :not(.compact) > .replay { flex-direction: column; gap: 6px; }
-  :not(.compact) > .replay li { display: grid; grid-template-columns: 20px minmax(0, 250px) 1fr; align-items: center; gap: 10px; flex: none; height: 24px; padding: 0; }
-  :not(.compact) > .replay li::before { content: none; }
-  :not(.compact) > .replay .week { padding: 0; text-align: left; font-size: var(--ui); }
-  :not(.compact) > .replay .plot { position: relative; height: 24px; }
-  /* The longest bar fills 92% of the row, which leaves room for the marker. */
-  :not(.compact) > .replay .bar { top: 4px; width: calc(var(--yards) * 92%); height: 16px; }
-  :not(.compact) > .replay .average { top: 1px; bottom: auto; left: calc(var(--average) * 92%); width: 3px; height: 22px; }
-  :not(.compact) > .replay .value { position: static; text-align: left; font-size: var(--ui); font-weight: 400; }
-  :not(.compact) > .legend, :not(.compact) > .legend ul { flex-direction: column; align-items: flex-start; }
-  :not(.compact) > .legend li[data-kind="average"] { gap: 17px; padding-left: 8px; }
-  :not(.compact) > .legend li[data-kind="average"]::before { width: 3px; height: 14px; }
-
-  .compact { --size: 150px; --room: 36px; }
-  .compact .replay { gap: 3px; }
-  .compact .value { width: 100%; writing-mode: vertical-rl; rotate: 180deg; text-align: left; font-size: var(--note); line-height: 14px; }
-  .compact .week { font-size: var(--note); }
-  .compact .legend ul { gap: 8px 16px; }
+  /* One 22px row per week. The longest bar fills 92% of its track. */
+  .weeks[data-rows] .bars { flex-direction: column; }
+  .weeks[data-rows] .bars::after { content: none; }
+  .weeks[data-rows] .bars li {
+    display: grid; grid-template-columns: 20px minmax(0, 250px) 1fr; align-items: center; gap: 10px; flex: none; height: 22px;
+  }
+  .weeks[data-rows] .bars li::before { inset: calc(var(--gap) / -2) 0; }
+  .weeks[data-rows] .bars li > div { position: relative; height: 22px; grid-area: 1 / 2; }
+  .weeks[data-rows] .bars :is(i, b) { top: 0; bottom: auto; left: 0; width: max(2px, var(--average) * 92%); height: 22px; border-radius: 2px; }
+  .weeks[data-rows] .bars b { top: 5px; width: max(2px, var(--value) * 92%); height: 12px; }
+  .weeks[data-rows] .bars li > [aria-hidden]:is(span, small) { position: relative; inset: auto; text-align: left; font-size: var(--ui); }
+  .weeks[data-rows] .bars li > span[aria-hidden] { grid-area: 1 / 3; font-weight: 400; }
+  .weeks[data-rows] .bars li > small { grid-area: 1 / 1; }
+  .weeks[data-rows] .details { inset: auto auto auto 30px; }
+  .weeks[data-rows] .details[data-half="first"] { top: calc((var(--index) + 1) * 30px); }
+  .weeks[data-rows] .details[data-half="last"] { bottom: calc((var(--count) - var(--index)) * 30px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -285,10 +291,10 @@
 
 .card { font-size: var(--secondary); line-height: var(--secondary-line); }
 .card :is(.presets button, .run, .tabs button, .context, .result h3, .side h4, .jumps li, .checks dt, .facts dt, :global(.copy-button)) { font-size: var(--secondary); line-height: var(--secondary-line); }
-.card :is(.requestBar, pre, .code, .result p, .bars li, .bars small, .facts dd:not(dt + dd)) { font-size: var(--note); line-height: var(--note-line); }
+.card :is(.requestBar, pre, .code, .result p, .facts dd:not(dt + dd)) { font-size: var(--note); line-height: var(--note-line); }
 @media (min-width: 761px) {
   .sides { margin-top: 6px; gap: 16px; }
-  .side .bars { --height: 44px; height: 84px; padding-top: 6px; }
+  .side .weeks { --height: 44px; padding-top: 4px; }
   .jumps, .checks { margin: 8px 0; gap: 8px; }
   .jumps li { row-gap: 3px; }
   .jumps div { height: 10px; }
