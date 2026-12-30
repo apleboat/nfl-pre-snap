@@ -1,5 +1,6 @@
 package com.presnap.engine.player;
 
+import io.swagger.v3.oas.annotations.Operation;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -28,6 +29,7 @@ class SeasonDirectoryController {
         this.jdbc = jdbc;
     }
 
+    @Operation(tags = "Players", summary = "List seasons with regular-season stats")
     @GetMapping("/api/seasons")
     List<Integer> seasons() {
         return jdbc.sql("""
@@ -39,6 +41,7 @@ class SeasonDirectoryController {
     /** Both are null between seasons. */
     record CurrentWeek(Integer season, Integer week) {}
 
+    @Operation(tags = "Players", summary = "Find the current or next regular-season week")
     @GetMapping("/api/seasons/current")
     CurrentWeek current() {
         return current(LocalDate.now(EASTERN));
@@ -57,12 +60,14 @@ class SeasonDirectoryController {
                 .query(CurrentWeek.class).optional().orElse(new CurrentWeek(null, null));
     }
 
+    @Operation(tags = "Players", summary = "List players for a season or look up one player")
     @GetMapping(value = "/api/seasons/{season}/players", params = "playerId")
     List<PlayerRepository.Player> player(@PathVariable int season, @RequestParam String playerId,
                                          @RequestParam(required = false) Integer week) {
         return directory.player(playerId, season, week);
     }
 
+    @Operation(tags = "Players", summary = "List players for a season or look up one player")
     @GetMapping("/api/seasons/{season}/players")
     List<PlayerRepository.Player> players(@PathVariable int season) {
         // Prefer the last game label over a roster entry after a midseason trade.

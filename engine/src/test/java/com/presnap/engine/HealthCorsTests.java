@@ -18,8 +18,8 @@ class HealthCorsTests {
 
     @Test
     void letsOnlyTheWebsiteReadHealthAndHidesDetails() {
-        var health = mvc.get().uri("/actuator/health").header("Origin", "http://localhost:3002").exchange();
-        assertThat(health).hasStatusOk().hasHeader("Access-Control-Allow-Origin", "http://localhost:3002");
+        var health = mvc.get().uri("/actuator/health").header("Origin", "http://localhost:3000").exchange();
+        assertThat(health).hasStatusOk().hasHeader("Access-Control-Allow-Origin", "http://localhost:3000");
         assertThat(health).bodyJson().extractingPath("$.status").isEqualTo("UP");
         assertThat(health).bodyJson().doesNotHavePath("$.components");
 

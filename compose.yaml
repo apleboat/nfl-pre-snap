@@ -18,6 +18,10 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      PRESNAP_ALLOWED_ORIGINS: ${PRESNAP_ALLOWED_ORIGINS:-http://localhost:3000}
+      PRESNAP_RATE_LIMIT_PER_MINUTE: ${PRESNAP_RATE_LIMIT_PER_MINUTE:-60}
+      SERVER_FORWARD_HEADERS_STRATEGY: ${SERVER_FORWARD_HEADERS_STRATEGY:-none}
+      PRESNAP_TRUSTED_PROXIES: ${PRESNAP_TRUSTED_PROXIES:-(?!)}
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/presnap
       SPRING_CONFIG_IMPORT: configtree:/database/
     volumes:

@@ -1,5 +1,6 @@
 package com.presnap.engine.receiving;
 
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -30,6 +31,7 @@ class WeeklySignalController {
                  double strength) {}
     record Page(int page, int size, int total, String status, List<Replay<Entry>> items) {}
 
+    @Operation(tags = "Signals", summary = "Rank weekly changes in player roles and passing connections starting in Week 9")
     @GetMapping("/api/signals")
     Page weekly(@RequestParam int season, @RequestParam int week,
                 @RequestParam(defaultValue = "") String team,

@@ -1,5 +1,6 @@
 package com.presnap.engine.receiving;
 
+import io.swagger.v3.oas.annotations.Operation;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -34,6 +35,7 @@ class ReceivingLogController {
         this.replays = replays;
     }
 
+    @Operation(tags = "Stats & Trends", summary = "Get game logs and trends up to the pre-game cutoff")
     @GetMapping({"/api/players/{playerId}/receiving", "/api/players/{playerId}/stats",
             "/api/players/{playerId}/trends"})
     Replay<ReceivingLog> receivingLog(
@@ -64,6 +66,7 @@ class ReceivingLogController {
     record AbsenceReport(String playerId, String playerName, int season, Integer cutoffWeek,
                          @JsonUnwrapped TeammateAbsence.Report report) {}
 
+    @Operation(tags = "Stats & Trends", summary = "Compare games with and without a teammate")
     @GetMapping("/api/players/{playerId}/teammate-absence")
     Replay<AbsenceReport> absence(@PathVariable String playerId, @RequestParam int season,
                                   @RequestParam int week, @RequestParam(required = false) String without,

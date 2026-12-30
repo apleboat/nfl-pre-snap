@@ -103,11 +103,37 @@ docker compose -f compose.yaml -f compose.deploy.yaml exec postgres \
 
 [test-migrations.sh](../database/test-migrations.sh) checks each rule in the table above against a disposable database.
 
+## Public API settings
+
+Compose passes these settings to the engine. Put them in the repository root `.env` before starting the stack in step 4. For a standalone Java process, export them in its shell.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PRESNAP_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated browser origins for API and health GETs. Include scheme and port, omit paths. |
+| `PRESNAP_RATE_LIMIT_PER_MINUTE` | `60` | Positive integer shared across all `/api/**` routes for one IP in each 60-second window. |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | `none` | Leave off for direct access. Use `native` only behind a trusted proxy. |
+| `PRESNAP_TRUSTED_PROXIES` | `(?!)` | Tomcat proxy allowlist. The default matches nothing. Use narrow comma-separated CIDRs for the proxy peers seen by Tomcat. |
+
+For example, if Caddy connects directly from IPv4 loopback to a standalone engine, use these settings.
+
+```dotenv
+PRESNAP_ALLOWED_ORIGINS=https://presnap.dev,https://www.presnap.dev
+PRESNAP_RATE_LIMIT_PER_MINUTE=60
+SERVER_FORWARD_HEADERS_STRATEGY=native
+PRESNAP_TRUSTED_PROXIES=127.0.0.1/32
+```
+
+With Docker the peer may be the bridge gateway. Verify the actual proxy address before setting the allowlist. Keep port 8080 private. Configure Caddy to overwrite untrusted forwarded headers. If Cloudflare fronts Caddy, have Caddy accept client IPs only from verified Cloudflare peers and pass the verified address in `X-Forwarded-For`. Tomcat reads the chain from the right through trusted hops. Never trust every address. Without forwarding, all visitors behind a proxy share its quota.
+
+For a local playground on another port, include it explicitly, for example `PRESNAP_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3002,http://127.0.0.1:3002`. CORS controls browser access. Command-line clients can still call this public API.
+
+Route `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**`, `/actuator/health` and `/api/**` through the same HTTPS host at its root. Point monitoring at `/actuator/health`. See the [walkthrough](public-api.md) for checks and limits.
+
 ## Before you host it publicly
 
 - The API still listens on `127.0.0.1` only. Put a reverse proxy with HTTPS in front of it.
 - Database traffic is not encrypted. That is fine inside one Compose network, but use TLS if the database is on another machine.
 - `postgres`, `engine` and `scheduler` restart after a server reboot, as long as Docker itself starts at boot. On Linux, check with `systemctl is-enabled docker`. A service you stopped yourself stays stopped.
 - Set up backups. A Docker volume is not a backup.
-- The API has no sign-in or rate limit.
+- The API is public without sign-in. Use the per-IP limit below and set additional controls at the proxy if needed.
 - To replace a deployment password, remove that account's `*_credentials` volume while the stack is down, then start again. Never remove `postgres_data`, which holds the database.

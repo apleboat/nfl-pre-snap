@@ -158,7 +158,11 @@ The research page can replay what was available before a week. Single-week reque
 
 The sample was checked against 2025 PFR snap counts: every regular-season game where one of these players took an offensive snap has a row, so per-game averages count every game played. A game with snaps but no target would appear as a row of zeros (none of these ten had one in 2025). Each row also carries `offense_snaps` and `offense_pct` from snap counts.
 
-Actuator provides `GET /actuator/health`.
+Actuator checks PostgreSQL through the existing JDBC data source at `GET /actuator/health`. Only the status is public. The offline fixture has no database.
+
+For `/api/**`, Tomcat resolves the client address, the CORS filter checks browser origins, and `ApiRateLimitConfiguration` counts requests before MVC calls the controller. All API routes share one allowance per IP per engine process. Health and documentation stay available when the allowance runs out.
+
+`OpenApiConfiguration` adds metadata and examples to springdoc's controller scan. The [Swagger UI page](../engine/src/main/resources/static/swagger-ui.html) loads `/v3/api-docs` from the same server. See the [public API walkthrough](public-api.md) and [deployment settings](deployment.md#public-api-settings).
 
 ## Where the logic lives
 
@@ -258,7 +262,7 @@ The [homepage walkthrough](homepage.md) covers how to run the page, follow a req
 - **System status:** the footer reads the engine's `/actuator/health` once, when it comes near the screen. The answer includes the database but no details.
 - **Artwork:** `illustrations.tsx` has the drawings. `hero-stadium.tsx` places them from 1200px up at a fixed size, and `stadium.tsx` scales them as one picture on smaller screens and on the coming soon page. Below 1200px, the demo card sits under the players.
 - **Page width and type:** The homepage and playground cap content at 1184px. The docs use the full window. All three use the responsive type variables in `globals.css`. The shared width is `--page-width` in `globals.css`, used by the nav, footer, playground and homepage sections. Phone layouts start at 760px.
-- **API address:** `NEXT_PUBLIC_API_URL`. If you host the page on a new origin, add that origin to `ApiCorsConfiguration` in the engine. An HTTPS page needs an HTTPS API URL.
+- **API address:** `NEXT_PUBLIC_API_URL`. If you host the page on a new origin, add that origin to the engine’s `PRESNAP_ALLOWED_ORIGINS`. An HTTPS page needs an HTTPS API URL.
 
 ### Playground
 

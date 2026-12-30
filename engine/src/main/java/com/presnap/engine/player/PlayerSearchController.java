@@ -1,5 +1,6 @@
 package com.presnap.engine.player;
 
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +22,7 @@ class PlayerSearchController {
         this.service = service;
     }
 
+    @Operation(tags = "Players", summary = "Search players by name")
     @GetMapping("/api/players")
     List<PlayerSummary> search(@RequestParam(required = false) String name) {
         return service.search(name);

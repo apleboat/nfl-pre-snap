@@ -8,7 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
-@SpringBootTest
+@SpringBootTest(properties = "PRESNAP_ALLOWED_ORIGINS=http://localhost:3002,http://127.0.0.1:3002")
 @AutoConfigureMockMvc
 class PlayerSearchControllerTests {
 

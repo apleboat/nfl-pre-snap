@@ -1,5 +1,6 @@
 package com.presnap.engine.matchup;
 
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.List;
 
 import org.springframework.context.annotation.Profile;
@@ -29,6 +30,7 @@ class MatchupController {
         this.replays = replays;
     }
 
+    @Operation(tags = "Matchups", summary = "Preview a player against the scheduled defense")
     @GetMapping("/api/players/{playerId}/matchup")
     Replay<Matchup> matchup(@PathVariable String playerId, @RequestParam int season, @RequestParam int week,
                             @RequestParam(required = false) String without,
@@ -48,6 +50,7 @@ class MatchupController {
                          String message, Matchup.Team team, Matchup.Opponent opponent,
                          SimilarMatchups similarMatchups, List<String> warnings) {}
 
+    @Operation(tags = "Matchups", summary = "Find earlier games against similar defenses")
     @GetMapping("/api/players/{playerId}/similar-matchups")
     Replay<SimilarReport> similar(@PathVariable String playerId, @RequestParam int season, @RequestParam int week,
                                   @RequestParam(defaultValue = "false") boolean includeActual) {
@@ -59,6 +62,7 @@ class MatchupController {
 
     record SeasonReplay(String playerId, int season, List<Replay<Matchup>> weeks) {}
 
+    @Operation(tags = "Replay", summary = "Rebuild each week of a season using only earlier games")
     @GetMapping("/api/players/{playerId}/replay")
     SeasonReplay season(@PathVariable String playerId, @RequestParam int season,
                         @RequestParam(defaultValue = "false") boolean includeActual) {
@@ -68,6 +72,7 @@ class MatchupController {
                 m -> ReplayService.Request.from(m.player())));
     }
 
+    @Operation(tags = "Players", summary = "List players for a team and season")
     @GetMapping("/api/teams/{team}/players")
     List<TeamPlayerRepository.TeamPlayer> players(@PathVariable String team, @RequestParam int season,
                                                   @RequestParam(required = false) Integer week) {
@@ -77,6 +82,7 @@ class MatchupController {
                         "No " + season + " schedule for team " + team));
     }
 
+    @Operation(tags = "Matchups", summary = "Review defensive results before a given week")
     @GetMapping("/api/teams/{team}/defense")
     DefenseLog defense(@PathVariable String team, @RequestParam int season, @RequestParam int beforeWeek) {
         requireWeek(season, beforeWeek);
