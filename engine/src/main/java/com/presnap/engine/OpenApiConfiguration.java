@@ -53,6 +53,8 @@ class OpenApiConfiguration {
                 operation.getResponses().addApiResponse("429", new ApiResponse()
                         .description("Too many requests. Wait the number of seconds in Retry-After. "
                                 + "Without that header, the month's requests are used up."));
+                operation.getResponses().addApiResponse("503", new ApiResponse()
+                        .description("The server is busy. Wait the number of seconds in Retry-After."));
                 if (operation.getParameters() == null) return;
                 for (var parameter : operation.getParameters()) {
                     parameter.setExample(EXAMPLES.get(parameter.getName()));

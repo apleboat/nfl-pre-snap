@@ -107,6 +107,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/ApiAccessConfiguration.java`, `MinuteLimiter.java` | Check the key, the minute limit and the monthly quota before a controller runs |
 | `src/main/java/com/presnap/engine/CacheConfiguration.java`, `CacheController.java` | Keep finished service answers in memory and clear them after a refresh. See [saved answers](caching.md) |
 | `src/test/java/com/presnap/engine/CacheTests.java`, `CacheIT.java` | Check that saved answers match fresh ones, never mix options and still need a key |
+| `src/main/java/com/presnap/engine/HeavyWork.java` | Lets 8 slow calculations run at once and refuses more. See [saved answers](caching.md#5-refuse-extra-work-quickly) |
 | `src/main/java/com/presnap/engine/access/InternalSecret.java` | Checks `X-Internal-Secret` for the routes under `/internal/` |
 | `src/main/java/com/presnap/engine/access/ApiKeyController.java` | `POST /internal/api-keys` creates a starter key for our own server |
 | `src/main/java/com/presnap/engine/access/ApiKeyRepository.java`, `ApiKey.java` | Look up keys by hash and count monthly use. The only code that writes to the database |

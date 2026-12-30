@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.presnap.engine.ApiException;
+import com.presnap.engine.HeavyWork;
 import com.presnap.engine.matchup.TeammateAbsence;
 import com.presnap.engine.matchup.TeammateRepository;
 import com.presnap.engine.player.PlayerRepository;
@@ -23,8 +24,11 @@ public class ReceivingLogService {
 
     private final Optional<TeammateRepository> teammates;
 
+    private final HeavyWork heavy;
+
     public ReceivingLogService(PlayerRepository repository, Optional<SignalRepository> signalRepository,
-                               Optional<TeammateRepository> teammates) {
+                               Optional<TeammateRepository> teammates, HeavyWork heavy) {
+        this.heavy = heavy;
         this.teammates = teammates;
         this.signalRepository = signalRepository;
         this.repository = repository;
@@ -32,6 +36,10 @@ public class ReceivingLogService {
 
     @Cacheable(cacheNames = "playerStats", sync = true)
     public Optional<ReceivingLog> getLog(String playerId, int season, Integer beforeWeek, String without) {
+        return heavy.run(() -> readLog(playerId, season, beforeWeek, without));
+    }
+
+    private Optional<ReceivingLog> readLog(String playerId, int season, Integer beforeWeek, String without) {
         int cutoff = beforeWeek == null ? 19 : beforeWeek;
         var games = repository.gamesBefore(playerId, season, cutoff);
         var profile = repository.profile(playerId);

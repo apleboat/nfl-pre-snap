@@ -95,7 +95,7 @@ Both routes run on the site's server. The browser never sees the playground key 
 **Playground and Try it.** They call `/api/playground/api/v1/...` on the site. [`route.ts`](../web/app/api/playground/%5B...path%5D/route.ts) does this for each request:
 
 1. It accepts only GET and only addresses under `/api/v1/`. Anything else gets 405 or 404, so `/internal/` can't be reached.
-2. It allows each visitor 60 requests a minute and 1,000 a day, then answers 429.
+2. It allows each visitor 30 requests a minute and 1,000 a day, then answers 429.
 3. It adds `PRESNAP_PLAYGROUND_API_KEY` as `X-API-Key` and sends the request to the engine.
 4. If the engine refuses that key, the visitor gets a plain 503, because they can't fix it. The reason is in the server log.
 

@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Player stats and matchup requests read less data, which makes late-season weeks faster. Responses are unchanged.
 - The engine keeps finished answers in memory until the next data refresh, for up to 30 minutes. Repeated requests return in milliseconds and still count toward limits.
+- When too many slow calculations run at once, new ones get 503 `SERVER_BUSY` with a `Retry-After` header. Saved answers still work.
+- The playground allows each visitor 30 requests a minute instead of 60.
 
 ## [1.0.0] - 2026-12-31
 
