@@ -13,7 +13,6 @@ export const metadata: Metadata = {
 export default function GetKeyPage() {
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
       <SiteNav />
       <main id="main" tabIndex={-1} className={`page-width ${styles.main}`}>
         <div className={styles.intro}>

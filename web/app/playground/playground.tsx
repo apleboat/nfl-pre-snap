@@ -2,10 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Hash, History, Users, UserMinus, EqualApproximately } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Absence } from "../api-types";
 import Dropdown from "../dropdown";
 import { request } from "../playground-client";
+import { features } from "../site-links";
 import TeamHelmet from "../team-helmet";
 import { city, teams } from "../teams";
 import CodePanel, { docs } from "./code-panel";
@@ -23,15 +24,6 @@ function loadingText({ feature, week }: Choice) {
   if (feature === "replay") return "Loading Weeks 1 to 18";
   return week === 1 ? "Loading Week 1" : `Loading data through Week ${week - 1}`;
 }
-
-const features = [
-  { id: "stats", label: "Stats", description: "Averages and totals", Icon: Hash },
-  { id: "matchup", label: "Matchup", description: "Player vs. defense", Icon: Users },
-  { id: "similar", label: "Similar matchups", description: "Comparable players", Icon: EqualApproximately },
-  { id: "absence", label: "Teammate absence", description: "With and without splits", Icon: UserMinus },
-  { id: "signals", label: "Signals", description: "Role and usage changes", Icon: ArrowUpRight },
-  { id: "replay", label: "Replay", description: "Week-by-week results", Icon: History },
-] as const;
 
 const teamOptions = [
   { id: "all", label: "All teams" },
@@ -300,7 +292,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
         </div>
         <a href={doc.href}>
           {doc.name} docs
-          <ArrowUpRight size={16} />
+          <ArrowUpRight aria-hidden size={16} />
         </a>
       </aside>
 
@@ -326,10 +318,12 @@ function Builder({ calendar }: { calendar?: Calendar }) {
             <WeekControl {...controls} shown={week} />
           </div>
         )}
-        <span className={styles.status} role="status">{loading}</span>
+        <span className={styles.status} role="status" aria-live="polite">
+          {loading ?? (!pending && answer && "error" in answer.run ? answer.run.error : "")}
+        </span>
         <section ref={result} className={styles.result} aria-label="Result" aria-busy={pending}>
           {!notice && answer && "error" in answer.run ? (
-            <div role="alert" className={styles.block}>
+            <div className={styles.block}>
               <h2>That request didn’t work</h2>
               <p>{answer.run.error}</p>
               <button className="action secondary" disabled={pending} onClick={() => setAttempt(attempt + 1)}>
@@ -346,7 +340,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
                 loading={loading}
                 code={code}
                 toggle={
-                  <div className={styles.toggle}>
+                  <div role="group" aria-label="Response view" className={styles.toggle}>
                     <button aria-pressed={!code} onClick={() => setCode(false)}>
                       Result
                     </button>
@@ -356,7 +350,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
                   </div>
                 }
               >
-                <CodePanel path={toPath(target)} body={response?.body} data={response?.data} />
+                {code && <CodePanel path={toPath(target)} body={response?.body} data={response?.data} />}
               </Result>
             </div>
           )}

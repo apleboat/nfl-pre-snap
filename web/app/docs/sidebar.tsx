@@ -10,7 +10,7 @@ export function PageLinks({ tab, pathname, onPick }: { tab: Tab; pathname: strin
     <nav key={title} aria-label={title} className={styles.links}>
       <h2>{title}</h2>
       {pages.map(({ name, href }) => (
-        <Link key={href} href={href} aria-current={href === pathname ? "page" : undefined} onClick={onPick}>{name}</Link>
+        <Link prefetch={false} key={href} href={href} aria-current={href === pathname ? "page" : undefined} onClick={onPick}>{name}</Link>
       ))}
     </nav>
   ));

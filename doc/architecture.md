@@ -257,6 +257,7 @@ The public homepage at `/` demonstrates how a pregame cutoff keeps later results
 The [homepage walkthrough](homepage.md) covers how to run the page, follow a request and edit each part. `web/app/dev/page.tsx` lists the sections in order.
 
 - **Demo card:** `demo-card.tsx` sends one of three preset requests and stores each answer under its request path. Before a request it shows a saved engine response from `examples/`, labeled Example.
+- **Top bar:** `site-nav.tsx` has the Research and Resources menus and the full-screen menu for screens up to 960px. The docs have their own header, `docs/docs-header.tsx`. `site-links.ts` lists the playground's endpoints and the pages that the top bar and the footer share.
 - **Shared with the playground:** `site-nav.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-bars.ts`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
 - **On every page except Coming soon:** `site-footer.tsx`, with `theme-switch.tsx` and `system-status.tsx`. Code licenses, Security and Contributing open docs pages.
 - **Text pages:** `[slug]/page.tsx` serves `/faq`, `/roadmap`, `/terms`, `/privacy` and `/data-credits` with the docs blocks. Their words are in `[slug]/content/`. Unlike the docs, they are public in production, and they describe the planned v1 launch. Don't deploy them before the hosted API, keys and plans work.

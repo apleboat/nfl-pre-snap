@@ -17,7 +17,6 @@ export default function Home() {
 
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
       <SiteNav />
       <main id="main" tabIndex={-1}>
         <Hero />

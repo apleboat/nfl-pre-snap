@@ -56,7 +56,7 @@ export default function ThemeSwitch() {
         const { name, Icon } = options[theme];
         return (
           <label key={theme}>
-            <input type="radio" name="theme" value={theme} checked={picked === theme} onChange={() => save(theme)} />
+            <input type="radio" aria-label={name} name="theme" value={theme} checked={picked === theme} onChange={() => save(theme)} />
             <Icon aria-hidden size={16} strokeWidth={1.75} />
             <span>{name}</span>
           </label>

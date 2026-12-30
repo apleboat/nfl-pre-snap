@@ -24,6 +24,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <nav aria-label="Skip links">
+          <a className="skip-link" href="#main">Skip to main content</a>
+        </nav>
         {children}
         {process.env.NODE_ENV === "development" && <Agentation />}
       </body>

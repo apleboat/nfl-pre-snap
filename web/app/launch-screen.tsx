@@ -23,8 +23,8 @@ export default function LaunchScreen({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className={`always-dark ${styles.screen}`} ref={screen}>
-      <main id="top" className={styles.launch} ref={content}>
+    <div id="top" className={`always-dark ${styles.screen}`} ref={screen}>
+      <main id="main" tabIndex={-1} className={styles.launch} ref={content}>
         {children}
       </main>
     </div>

@@ -3,8 +3,7 @@
 .dialog > div { overflow: clip; border: 1px solid var(--field-edge); border-radius: 12px; background: var(--menu); }
 .box { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 6px 0 18px; border-bottom: 1px solid var(--line); }
 .box svg { flex: none; color: var(--soft); }
-/* The cursor and the box around it show the focus. */
-.box input { flex: 1; min-width: 0; height: 100%; background: none; font-size: var(--ui); outline: none; }
+.box input { flex: 1; min-width: 0; height: 100%; background: none; font-size: var(--ui); outline-offset: -3px; }
 .box input::placeholder { color: var(--muted); opacity: 1; }
 .dialog > div:has(input:focus-visible) { border-color: var(--green); }
 .box button { display: grid; place-items: center; width: 44px; height: 44px; }

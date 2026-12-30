@@ -34,7 +34,6 @@ export default async function TextPage({ params }: Props) {
 
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
       <SiteNav />
       <div className="page-width">
         <div className={styles.frame}>
