@@ -37,6 +37,7 @@ export default {
     {
       type: "list",
       items: [
+        "**Defender stats in the playground.** Chart tackles, sacks and interceptions by week. The API already returns these numbers.",
         "**12-zone field target grid.** Show where passes were targeted, based on pass location and air yards.",
         "**Hosted MCP server.** Connect AI assistants to PRESNAP research tools.",
         "**Automated weekly pregame snapshots.** Save research automatically each week. Each result will be labeled as saved before kickoff or reconstructed later.",

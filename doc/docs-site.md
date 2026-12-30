@@ -48,7 +48,7 @@ To add a page:
 
 The **Project** pages repeat three Markdown files in the repository root: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`. GitHub shows the files and the site shows the pages, so change both.
 
-`DATA_NOTICE.md` has a page too, at `/data-credits`. It sits outside the docs with the FAQ, Roadmap, Terms of use and Privacy policy. `web/app/[slug]/page.tsx` draws all five with the docs blocks, and their words are in `web/app/[slug]/content/`. Production shows these pages even before the docs are released.
+`DATA_NOTICE.md` has a page too, at `/data-credits`. It sits outside the docs with the FAQ, Roadmap, Terms of use and Privacy policy. `web/app/[slug]/page.tsx` draws all five with the docs blocks, and their words are in `web/app/[slug]/content/`. When plans change, update both `roadmap.ts` there and [`ROADMAP.md`](../ROADMAP.md). Production shows these pages even before the docs are released.
 
 ## 4. Pick a language once
 
