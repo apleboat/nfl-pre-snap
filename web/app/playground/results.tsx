@@ -4,6 +4,7 @@ import { Fragment, useId, useState, type CSSProperties, type ReactNode } from "r
 import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
 import type {
   Absence,
+  Game,
   Similar,
   Matchup,
   Metric,
@@ -38,12 +39,29 @@ const count = (number: number, noun: string) => `${number} ${noun}${number === 1
 const sentence = (text: string) => text[0].toUpperCase() + text.slice(1);
 const list = (weeks: number[]) => `${weeks.length === 1 ? "Week" : "Weeks"} ${weeks.join(", ")}`;
 
-/** The yards a position is known for. Null for defenders, linemen and kickers. */
-function yardsFor(position: string): Yards | null {
-  if (position === "QB") return "passing";
-  if (["RB", "HB", "FB"].includes(position)) return "rushing";
-  return ["WR", "TE"].includes(position) ? "receiving" : null;
+/** Every kind of yards, with the stat that counts the tries. */
+const tries = { rushing: "carries", receiving: "targets", passing: "attempts" } as const;
+const allYards = Object.keys(tries) as Yards[];
+
+/**
+ * The yards this player has in these games: first the ones the position is known for, then the most used.
+ * With none, a skill player keeps those and anyone else gets an empty list.
+ */
+function yardsFor(position: string, games: Partial<Game>[]): Yards[] {
+  const main = mainYards[position];
+  const total = (kind: Yards) => games.reduce((sum, game) => sum + (game[tries[kind]] ?? 0), 0);
+  const found = allYards
+    .filter((kind) => games.some((game) => game[tries[kind]] || game[`${kind}Yards`]))
+    .sort((a, b) => Number(b === main) - Number(a === main) || total(b) - total(a));
+  return found.length || !main ? found : [main];
 }
+
+const mainYards: Record<string, Yards | undefined> = {
+  QB: "passing", RB: "rushing", HB: "rushing", FB: "rushing", WR: "receiving", TE: "receiving",
+};
+
+/** The chosen yards, or the first ones if this player doesn't have those. */
+const pickYards = (kinds: Yards[], stat: Choice["stat"]): Yards | undefined => kinds.find((kind) => kind === stat) ?? kinds[0];
 
 const positionNames: Record<string, string> = {
   QB: "quarterback",
@@ -55,7 +73,7 @@ const positionNames: Record<string, string> = {
 };
 
 const noYards =
-  "This page charts yards for quarterbacks, running backs, receivers and tight ends. Everything else about this player is in the JSON.";
+  "No passing, rushing or receiving yards in these games. Everything else about this player is in the JSON.";
 
 /** Every week before the cutoff, with a gap where there was no game. */
 function weekly(
@@ -163,7 +181,7 @@ function Band({
 const averageKey = (average?: number | null): KeyItem[] | undefined =>
   average == null ? undefined : [[`Avg ${average.toFixed(1)}`, "average"]];
 
-/** On phones the name is in the row above, and so is the key unless `ownKey` is set. */
+/** On phones the name is in the row above, and so is the key unless `ownKey` is set, for a key too long to fit beside tabs. */
 function Chart({
   title,
   team = "",
@@ -207,16 +225,19 @@ type View = {
   /** The colored band with the main numbers. */
   numbers?: ReactNode;
   parts?: Part[];
+  /** The yards to switch between. They change the numbers and the first part. */
+  yards?: { kinds: Yards[]; value: Yards };
   /** Tabs that change what a single part shows. */
   tabs?: { names: string[]; value: number; select: (index: number) => void };
   team?: string;
   note?: ReactNode;
 };
 
-function statsView(log: Stats, phone: boolean): View {
+function statsView(log: Stats, stat: Choice["stat"], phone: boolean): View {
   const { games, sampleSize, position, trends, playerName, cutoffWeek } = log;
   const sample = `${count(sampleSize, "game")}, Weeks 1 to ${cutoffWeek - 1}`;
-  const kind = yardsFor(position);
+  const kinds = yardsFor(position, games);
+  const kind = pickYards(kinds, stat);
   if (phone && !sampleSize)
     return { title: "No games yet", sample: `None in Weeks 1 to ${cutoffWeek - 1}. Try another week.`, warn: true };
   if (!sampleSize || !kind)
@@ -237,6 +258,7 @@ function statsView(log: Stats, phone: boolean): View {
     sample,
     warn: sampleSize < 4,
     team,
+    yards: { kinds, value: kind },
     numbers: (
       <Band team={team} Player={kind === "passing" ? LoadedQuarterback : HighReceiver}>
         <Big main value={average} label={`${kind} yards per game`} />
@@ -264,10 +286,11 @@ function statsView(log: Stats, phone: boolean): View {
   };
 }
 
-function matchupView({ player, defense, opponent, team, week, message, status }: Matchup, phone: boolean): View {
+function matchupView({ player, defense, opponent, team, week, message, status }: Matchup, stat: Choice["stat"], phone: boolean): View {
   const own = team?.code ?? "";
   const other = opponent?.team ?? "";
-  const kind = yardsFor(player.position);
+  const kinds = yardsFor(player.position, player.games);
+  const kind = pickYards(kinds, stat);
   const sample = count(player.sampleSize, "player game");
   if (phone && !defense)
     return { title: status === "BYE" ? "Bye week" : "No matchup", sample: "Try another week or player.", warn: true, note: message };
@@ -276,10 +299,12 @@ function matchupView({ player, defense, opponent, team, week, message, status }:
   const average = player.trends.season[kind].yardsPerGame;
   const theirs = defense[`${allowed}YardsAllowed`].perGame;
   const Player = kind === "passing" ? LoadedQuarterback : StrideReceiver;
+  const longTabs = kinds.length > 2; // They leave no room for the key.
   return {
     title: `${lastName(player.playerName)} vs. ${city(other)}`,
     sample: `${sample}, ${count(defense.sampleSize, "defense game")}`,
     warn: Math.min(player.sampleSize, defense.sampleSize) < 4,
+    yards: { kinds, value: kind },
     numbers: (
       <div className={styles.pair}>
         <div style={sideStyle(own)}>
@@ -305,10 +330,11 @@ function matchupView({ player, defense, opponent, team, week, message, status }:
     parts: [
       {
         name: `${sentence(kind)} yards`,
-        items: averageKey(average),
+        items: longTabs ? undefined : averageKey(average),
         body: (
           <Chart
             phone={phone}
+            ownKey={longTabs}
             title={`${sentence(kind)} yards`}
             team={own}
             average={average}
@@ -318,11 +344,12 @@ function matchupView({ player, defense, opponent, team, week, message, status }:
         ),
       },
       {
-        name: "Yards allowed",
-        items: averageKey(theirs),
+        name: "Allowed",
+        items: longTabs ? undefined : averageKey(theirs),
         body: (
           <Chart
             phone={phone}
+            ownKey={longTabs}
             title={`${sentence(allowed)} yards allowed`}
             team={other}
             average={theirs}
@@ -380,7 +407,7 @@ function similarView(data: Similar, selected: string, select: (key: string) => v
   const { games, summary, defense, position, playerCount, gameCount, limits } = group;
   const tabs =
     position === "QB"
-      ? ["passingYards", "attempts", "completions"]
+      ? ["passingYards", "attempts", "completions", "carries", "rushingYards"]
       : ["receivingYards", "targets", "receptions", ...(position === "RB" ? ["carries", "rushingYards"] : [])];
   const key = tabs.includes(selected) ? selected : tabs[0];
   const avg = summary[key];
@@ -465,14 +492,14 @@ function similarView(data: Similar, selected: string, select: (key: string) => v
   };
 }
 
-function absenceView(report: Absence, stats: Stats | undefined, phone: boolean): View {
+function absenceView(report: Absence, stats: Stats | undefined, stat: Choice["stat"], phone: boolean): View {
   const split = report.teammateAbsence;
   if (!split) return { title: "No teammates available", sample: phone ? "Try another week or player." : "Small sample", warn: true };
   const { played, didNotPlay: out, unknownWeeks, difference, teammate } = split;
   const name = lastName(teammate.playerName);
-  const kind =
-    yardsFor(stats?.position ?? "") ??
-    ("passingYards" in difference ? "passing" : "rushingYards" in difference ? "rushing" : "receiving");
+  const kinds = (stats ? yardsFor(stats.position, stats.games) : allYards).filter((kind) => `${kind}Yards` in difference);
+  if (stats && !kinds.length) return { title: report.playerName, sample: noYards };
+  const kind = pickYards(kinds, stat) ?? "receiving";
   const key = `${kind}Yards`;
   const delta = difference[key];
   const team = stats?.games.at(-1)?.team ?? "";
@@ -503,11 +530,12 @@ function absenceView(report: Absence, stats: Stats | undefined, phone: boolean):
       ? `No confirmed games without ${name}`
       : delta == null
         ? `With and without ${name}`
-        : `${lastName(report.playerName)} had ${decimal(Math.abs(delta))} ${delta < 0 ? "fewer" : "more"} yards without ${name}`,
+        : `${lastName(report.playerName)} had ${decimal(Math.abs(delta))} ${delta < 0 ? "fewer" : "more"} ${kind} yards without ${name}`,
     sample: phone
       ? !confirmed && excluded ? excluded : small
       : `${small} ${name}${excluded ? ", " + excluded : ""}`,
     warn: true,
+    yards: { kinds, value: kind },
     numbers: (
       <div className={styles.pair}>
         {[played, out].map((group, i) => (
@@ -537,9 +565,9 @@ function absenceView(report: Absence, stats: Stats | undefined, phone: boolean):
     parts: [
       {
         name: confirmed ? "By week" : "Yards by week",
-        items: bars && items,
+        items: bars && kinds.length < 2 ? items : undefined,
         body: bars
-          ? <Chart phone={phone} title={`${sentence(kind)} yards`} team={team} bars={bars} items={items} />
+          ? <Chart phone={phone} ownKey={kinds.length > 1} title={`${sentence(kind)} yards`} team={team} bars={bars} items={items} />
           : <p className={styles.block}>Couldn’t load weekly stats.</p>,
       },
       ...(confirmed ? [{
@@ -676,9 +704,10 @@ function signalsView(page: SignalPage, index: number, choice: Choice, phone: boo
   };
 }
 
-function replayView({ weeks }: SeasonReplay, phone: boolean): View {
+function replayView({ weeks }: SeasonReplay, stat: Choice["stat"], phone: boolean): View {
   const latest = weeks.at(-1);
-  const kind = latest && yardsFor(latest.player.position);
+  const kinds = yardsFor(latest?.player.position ?? "", weeks.flatMap(({ actual }) => actual.game ?? []));
+  const kind = pickYards(kinds, stat);
   if (!latest || !kind) return { title: "No games to replay", sample: latest ? noYards : "Try another season." };
   const bars = replayBars(weeks, kind);
   if (phone && bars.every(({ value }) => value === null)) return { title: "No games to replay", sample: "Try another season.", warn: true };
@@ -688,10 +717,11 @@ function replayView({ weeks }: SeasonReplay, phone: boolean): View {
   return {
     title: compared.length
       ? phone ? `${beat} of ${compared.length} above average`
-      : `${lastName(latest.playerName)} topped his average in ${beat} of ${count(compared.length, "game")}`
+      : `${lastName(latest.playerName)} topped his ${kind} average in ${beat} of ${count(compared.length, "game")}`
       : "No games to compare",
     sample: "Yards vs. average entering each week",
     warn: compared.length < 4,
+    yards: { kinds, value: kind },
     numbers: (
       <Band team={latest.team?.code} Player={DivingReceiver}>
         <Big main value={String(beat)} label="above average" />
@@ -700,11 +730,11 @@ function replayView({ weeks }: SeasonReplay, phone: boolean): View {
     ),
     parts: [{
       name: "Yards",
-      items: [["Avg before", "average"], ...replayKey.slice(1)],
       body: (
         <Chart
           season
           phone={phone}
+          ownKey
           title={`${sentence(kind)} yards`}
           team={latest.team?.code}
           bars={bars}
@@ -723,6 +753,8 @@ export function Result({
   choice,
   data,
   stats,
+  stat,
+  onStat,
   toggle,
   code,
   phone,
@@ -733,6 +765,8 @@ export function Result({
   stats?: Stats;
   endpoint: string;
   loading?: string;
+  stat: Choice["stat"];
+  onStat: (stat: Yards) => void;
   toggle: ReactNode;
   code: boolean;
   phone: boolean;
@@ -755,20 +789,20 @@ export function Result({
       };
     switch (choice.feature) {
       case "stats":
-        return statsView(data as Stats, phone);
+        return statsView(data as Stats, stat, phone);
       case "matchup":
-        return matchupView(data as Matchup, phone);
+        return matchupView(data as Matchup, stat, phone);
       case "similar":
         return similarView(data as Similar, metric, setMetric, phone);
       case "absence":
-        return absenceView(data as Absence, stats, phone);
+        return absenceView(data as Absence, stats, stat, phone);
       case "signals":
         return signalsView(data as SignalPage, index, choice, phone);
       case "replay":
-        return replayView(data as SeasonReplay, phone);
+        return replayView(data as SeasonReplay, stat, phone);
     }
   }
-  const { title, sample, warn, numbers, parts = [], tabs, team = "", note } = view();
+  const { title, sample, warn, numbers, parts = [], yards, tabs, team = "", note } = view();
   const refreshing = !!loading && data !== undefined;
   const pager = length > 0 && !code && (
     <div className={styles.pager} inert={!phone && refreshing}>
@@ -787,13 +821,21 @@ export function Result({
   );
 
   function onePart() {
+    // The chosen tab stays while only the week or the player changes.
+    const open = !tabs && tab.feature === choice.feature && tab.index < parts.length ? tab.index : 0;
+    const show = (index: number) => setTab({ feature: choice.feature, index });
+    // There's no room for a second switch, so the first part gets one tab for each kind of yards.
+    const kinds = yards && yards.kinds.length > 1 ? yards.kinds : [];
+    const extra = Math.max(0, kinds.length - 1);
     const { names, value, select } = tabs ?? {
-      names: parts.map(({ name }) => name),
-      // The chosen tab stays while only the week or the player changes.
-      value: tab.feature === choice.feature && tab.index < parts.length ? tab.index : 0,
-      select: (index: number) => setTab({ feature: choice.feature, index }),
+      names: [...kinds.map(sentence), ...parts.slice(kinds.length && 1).map(({ name }) => name)],
+      value: open ? open + extra : Math.max(0, kinds.findIndex((kind) => kind === yards?.value)),
+      select: (index: number) => {
+        show(Math.max(0, index - extra));
+        if (kinds[index]) onStat(kinds[index]);
+      },
     };
-    const part = parts[tabs ? 0 : value];
+    const part = parts[open];
     const tabbed = names.length > 1;
     return (
       <>
@@ -826,6 +868,13 @@ export function Result({
         </div>
         <div>
           {!phone && pager}
+          {!phone && !code && yards && yards.kinds.length > 1 && (
+            <div role="group" aria-label="Yards" className={styles.toggle} inert={refreshing}>
+              {yards.kinds.map((kind) => (
+                <button key={kind} aria-pressed={kind === yards.value} onClick={() => onStat(kind)}>{sentence(kind)}</button>
+              ))}
+            </div>
+          )}
           {toggle}
         </div>
       </header>

@@ -41,7 +41,8 @@ A roster entry alone does not establish participation. `unknownWeeks` stays out 
 
 - QB uses attempts, carries, passing yards, rushing yards and offensive snap share.
 - WR and TE use targets, target share, receiving yards and offensive snap share.
-- RB, HB and FB also include carries and rushing yards. Other positions show offensive snap share only.
+- RB, HB and FB also include carries and rushing yards. Other positions show offensive snap share.
+- Any player also gets rushing, receiving or passing yards once an earlier game that season has some, such as a receiver who ran the ball.
 - Each group returns `weeks`, `gameCount`, `averages` and a separate `counts` denominator per stat. Shares are fractions in JSON. Every recorded game has equal weight. Missing values drop out only for that metric. A recorded zero counts.
 - One known value is enough to show an observed average. Fewer than three games in either group triggers a small-sample warning because one or two games can easily dominate the result. Zero games gets a separate warning. A difference needs a known average on both sides.
 - `difference` always means the average when the teammate didn't play minus the average when they played. The UI converts share differences to percentage points.

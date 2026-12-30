@@ -347,6 +347,8 @@ function Builder({ calendar }: { calendar?: Calendar }) {
                   loading={loading}
                   code={code}
                   phone={phone}
+                  stat={draft.stat}
+                  onStat={(stat) => change({ stat })}
                   toggle={phone ? (
                     <button
                       className={styles.toggleOne}
