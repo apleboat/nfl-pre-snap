@@ -2,6 +2,8 @@
 
 # PRESNAP
 
+[![Checks](https://github.com/apleboat/nfl-pre-snap/actions/workflows/checks.yml/badge.svg)](https://github.com/apleboat/nfl-pre-snap/actions/workflows/checks.yml)
+
 What could you have known about an NFL receiver before kickoff? PRESNAP lets you choose a week and inspect the games behind a player's averages. The Spring Boot API and research page query PostgreSQL for [nflverse](https://github.com/nflverse/nflverse-data) receiving, rushing and passing stats across seasons.
 
 ## Start locally with Docker
