@@ -3,12 +3,12 @@ import type { Language } from "../request-code";
 /**
  * The parts a docs page is made of.
  *
- * In any text, `backticks` mark code and [brackets] link to another page by its name in nav.ts.
+ * In any text, `backticks` mark code, **stars** mark bold and [brackets] link to another page by its name in nav.ts.
  * A blank line ("\n\n") starts a new paragraph.
  */
 export type Block =
-  /** A heading. It also shows in the "On this page" list. */
-  | { type: "section"; title: string; text?: string }
+  /** A heading. It also shows in the "On this page" list, unless it is a small one under another heading. */
+  | { type: "section"; title: string; text?: string; small?: boolean }
   | { type: "text"; text: string }
   | { type: "list"; items: string[]; ordered?: boolean }
   /** One request, shown in every language. The path starts after /v1. */

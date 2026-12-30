@@ -31,13 +31,15 @@ export function Endpoint({ path }: { path: string }) {
 /** Draws one part of a page. The parts are listed in content/types.ts. */
 export default function BlockView({ block }: { block: Block }) {
   switch (block.type) {
-    case "section":
+    case "section": {
+      const Heading = block.small ? "h3" : "h2";
       return (
         <div className={styles.section}>
-          <h2 id={headingId(block.title)}>{block.title}</h2>
+          <Heading id={headingId(block.title)}>{block.title}</Heading>
           {block.text && <Paragraphs text={block.text} />}
         </div>
       );
+    }
     case "text":
       return <div className={styles.section}><Paragraphs text={block.text} /></div>;
     case "list": {

@@ -4,6 +4,8 @@
 .section { display: flex; flex-direction: column; gap: 10px; }
 .section:has(h2) { padding-top: 32px; }
 .section h2 { font-size: var(--medium); font-weight: 600; line-height: var(--medium-line); letter-spacing: -0.025em; scroll-margin-top: 32px; }
+.section:has(h3) { padding-top: 12px; }
+.section h3 { font-size: var(--lead); font-weight: 600; line-height: var(--lead-line); scroll-margin-top: 32px; }
 .section p { max-width: 680px; color: var(--soft); font-size: var(--lead); line-height: var(--lead-line); }
 
 :is(.section, .list, .table, .fields, .note, .changes) code { color: var(--ink); font-size: var(--ui); overflow-wrap: anywhere; }
@@ -14,6 +16,8 @@
 .list { display: flex; flex-direction: column; gap: 8px; max-width: 680px; padding-left: 24px; color: var(--soft); font-size: var(--lead); line-height: var(--lead-line); list-style: disc; }
 ol.list { list-style: decimal; }
 .list li::marker { color: var(--muted); }
+
+:is(.section, .list, .table) strong { color: var(--ink); font-weight: 550; }
 
 /* Code */
 .code { min-width: 0; overflow: clip; border: 1px solid var(--card-edge); border-radius: 10px; background: var(--panel); }

@@ -69,7 +69,7 @@ React would normally warn that the page no longer matches what the server sent. 
 
 **Container query units** (`cqw`) make this possible. `100cqw` is the width of the footer, and every part inside it can use that number.
 
-The `legal` row in `site-footer.tsx` holds up to four links and is full. To add a page such as Privacy policy, move one of them to `columns` first.
+The `legal` row in `site-footer.tsx` holds up to four links and is full. To add another, move one of them to `columns` first.
 
 ## 7. Ask the engine how it is
 

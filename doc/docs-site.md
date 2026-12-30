@@ -32,9 +32,10 @@ The sidebar's right line continues into the footer's first divider. Both read `-
 
 ## 3. Change the words
 
-Edit the page's file in `web/app/docs/content/`. Text understands two marks:
+Edit the page's file in `web/app/docs/content/`. Text understands three marks:
 
 - Backticks around `code`.
+- Two stars around `**bold**` words.
 - Square brackets around a page's name, such as `[Sample sizes]`, make a link. A misspelled name stops the page with an error, so a broken link can't go unnoticed.
 
 To add a page:
@@ -47,7 +48,7 @@ To add a page:
 
 The **Project** pages repeat three Markdown files in the repository root: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`. GitHub shows the files and the site shows the pages, so change both.
 
-`DATA_NOTICE.md` has a page too, at `/data-credits`. It sits outside the docs, so production shows it before the docs are released. `web/app/data-credits/page.tsx` draws it with the docs blocks, and its words are in `content/data-credits.ts`.
+`DATA_NOTICE.md` has a page too, at `/data-credits`. It sits outside the docs with the FAQ, Roadmap, Terms of use and Privacy policy. `web/app/[slug]/page.tsx` draws all five with the docs blocks, and their words are in `web/app/[slug]/content/`. Production shows these pages even before the docs are released.
 
 ## 4. Pick a language once
 
@@ -106,5 +107,5 @@ npm run build
 - `/v1` and `api.presnap.dev` don't answer yet. This includes the `/v1` address on the Run it locally page.
 - Allow the public docs address in `ApiCorsConfiguration`, or the browser will block Send request. **CORS** is the rule that decides which sites may read an API from the browser.
 - The last import date in `content/coverage.ts` and `lastSeason` in `content/seasons.ts` are typed by hand.
-- `openapi.json`, `llms.txt`, the FAQ and the roadmap are left out.
+- `openapi.json` and `llms.txt` are left out.
 - Remove the `redirect("/")` line in `[[...slug]]/page.tsx` to publish the docs.

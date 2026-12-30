@@ -1,4 +1,4 @@
-import type { Page } from "./types";
+import type { Page } from "../../docs/content/types";
 
 export default {
   title: "Data credits",

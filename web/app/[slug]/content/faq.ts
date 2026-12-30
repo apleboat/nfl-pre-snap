@@ -1,0 +1,71 @@
+import type { Page } from "../../docs/content/types";
+
+export default {
+  title: "Frequently asked questions",
+  lead: "What PRESNAP does, what it costs and how to use it.",
+  blocks: [
+    { type: "section", title: "General" },
+    { type: "section", small: true, title: "What is PRESNAP?", text: "PRESNAP is an NFL research API for historical football data. It returns player statistics, defensive statistics, matchups and other research as JSON. You can use it to build apps, charts and other tools.\n\nPRESNAP is not affiliated with, endorsed by, or sponsored by the National Football League (NFL), any NFL team, or nflverse." },
+    { type: "section", small: true, title: "Does PRESNAP provide live in-game data?", text: "PRESNAP is built for pregame research and historical backtesting, not live scoreboards. The hosted API updates automatically after games finish to pull in new and corrected nflverse data.\n\nLive feeds are designed for following a game in progress and typically return raw box scores or play-by-play rows. PRESNAP focuses on the research before kickoff: pregame cutoffs (`beforeWeek`), player trends, defensive matchups, teammate splits, and historical replay, all calculated from completed games so you do not have to build that logic yourself or risk mixing in future data.\n\nScheduled refreshes (all times Eastern):" },
+    {
+      type: "list",
+      items: [
+        "**Thursday and Monday (in-season):** 11:30 PM ET and 1:00 AM ET the next morning to cover prime-time finishes, overtime and nflverse upload timing.",
+        "**Saturday and Sunday (in-season):** 4:30 PM ET, 8:00 PM ET, 11:30 PM ET and 1:00 AM ET the next morning to cover early, late and night game windows.",
+        "**Wednesday (in-season):** 6:00 AM ET to pick up official NFL stat corrections and any delayed snap counts.",
+        "**Offseason:** Once weekly on Wednesdays at 6:00 AM ET.",
+      ],
+    },
+    { type: "text", text: "Exact availability depends on when nflverse publishes updated game files." },
+    { type: "section", small: true, title: "Does PRESNAP give betting picks?", text: "No. PRESNAP is for research. It does not give betting picks, betting odds or guaranteed predictions. Signals and other comparisons describe past games." },
+    { type: "section", small: true, title: "Which seasons and players does PRESNAP cover?", text: "The default import requests player statistics from 1999 onward and includes all player positions. Use `GET https://api.presnap.dev/api/v1/seasons` to see which seasons have data. Some endpoints support fewer positions. For example, signals support offensive positions.\n\nCoverage varies by season. Snap counts start in 2013, and some records cannot be matched to a player.\n\nAt launch, the hosted API covers regular-season player statistics from 1999 through the latest completed week of the current NFL season, updated automatically after games." },
+    { type: "section", small: true, title: "Where does the data come from?", text: "The data comes from [nflverse]. PRESNAP imports it into PostgreSQL and calculates statistics and comparisons from it. Most of the data is licensed under [CC BY 4.0]. See [Data Credits] for the datasets and attribution requirements." },
+    { type: "section", title: "Data and methodology" },
+    { type: "section", small: true, title: "How does the pregame cutoff work?", text: "Set `season` and `beforeWeek` on a research request. PRESNAP uses regular-season games from that season before the week you choose. For example, `beforeWeek=10` uses Weeks 1 through 9. It excludes all of Week 10 and every later week, including games played earlier in Week 10. It also excludes previous seasons and postseason games.\n\nThe player directory and season player list do not apply this cutoff. Use the team recorded on each game, or the team in a matchup response, for historical team information." },
+    { type: "section", small: true, title: "Can I get statistics for a full season?", text: "Yes. Player stats support `fullSeason=true`, which uses all loaded regular-season games for that player and season. This view includes the whole season, so it is not a pregame view." },
+    { type: "section", small: true, title: "What happens when a player has a small sample or missed a game?", text: "Responses tell you how many games contributed to a result and describe any limitations. Use `meta.sampleSize` for the number of games, and check `meta.warnings` for details." },
+    {
+      type: "list",
+      items: [
+        "**Small sample:** A result based on one to three games includes a small-sample warning. The player stats endpoint also returns season, last-three-game and last-five-game trends. The trend windows count appearances, not calendar weeks.",
+        "**Missed game or bye week:** If the player has zero snaps and no box score, or the team had a bye, no game is added to the player’s statistics. The week does not count as a zero-yard game.",
+        "**Played with no production:** If the player has a box score with zero receiving yards, the game counts and the receiving yards are 0. A game with recorded snaps but no box score also counts, with a warning.",
+        "**No eligible games:** If a known player has no earlier appearances in the season, player stats return a sample size of 0 and `null` averages.",
+      ],
+    },
+    { type: "section", small: true, title: "Can the same historical request return different values later?", text: "Yes. nflverse sometimes corrects statistics after a game. PRESNAP calculates historical responses from the data currently loaded, including those corrections. Current responses are not copies saved before kickoff. Automated weekly pregame snapshots are planned." },
+    { type: "section", small: true, title: "Can I see what happened in the week I selected?", text: "Yes. On supported endpoints, add `includeActual=true` to return the selected week’s result in a separate `actual` object. The actual result does not change the pregame calculations." },
+    { type: "section", title: "Pricing and licensing" },
+    { type: "section", small: true, title: "Is PRESNAP free?", text: "The server code is free and open source under the [GNU Affero General Public License v3.0 (AGPL-3.0)]. You can run it yourself. You are responsible for the cost of any hosting you use.\n\nThe interactive demo on presnap.dev works with no signup. Direct calls to the hosted API (`https://api.presnap.dev/api/v1`) require an API key (`X-API-Key` header) starting at launch." },
+    {
+      type: "table", plain: true,
+      columns: ["Plan", "Price", "Monthly quota", "Rate limit", "Commercial use"],
+      widths: [120, 120, 150, 130],
+      rows: [
+        ["Starter (Free)", "$0/month", "5,000 req/mo early launch (baseline 1,000 req/mo)", "60 req/min early launch (baseline 30 req/min)", "Personal / non-commercial"],
+        ["Builder", "$9/month or $49/season", "25,000 req/mo", "120 req/min", "Yes"],
+        ["Pro", "$24/month or $129/season", "150,000 req/mo", "300 req/min", "Yes + priority support"],
+      ],
+    },
+    { type: "text", text: "1 API call counts as 1 request. Discovery endpoints (`/players` and `/seasons`) do not count toward your monthly quota (they are still subject to per-minute rate limits). The Starter tier launches with a boosted early-access quota for the first few months and may adjust toward the baseline with notice as demand grows." },
+    { type: "section", small: true, title: "Can I use PRESNAP commercially?", text: "You can use PRESNAP commercially if you follow the applicable licenses and terms." },
+    {
+      type: "list",
+      items: [
+        "The PRESNAP server code is AGPL-3.0. You can use it commercially, but if you distribute it or let users interact with a modified version over a network, you must meet the AGPL’s requirements to share the corresponding source code.",
+        "Code samples and SDKs are MIT licensed. Keep the copyright and license notice when you reuse them.",
+        "Data under CC BY 4.0 allows commercial use. Credit nflverse and any original provider, link to the license, and indicate changes.",
+      ],
+    },
+    { type: "text", text: "When you publish results from PRESNAP, include the attribution described on [Data Credits].\n\nHosted API commercial use: The **Starter (Free)** plan is for personal, non-commercial, and evaluation use. Commercial apps, paid tools, and business use require the **Builder** or **Pro** plan." },
+    { type: "section", small: true, title: "Can I contribute to PRESNAP?", text: "The source code is in the [PRESNAP GitHub repository]. You can open an [issue] to report a problem or suggest a change." },
+    { type: "section", title: "Technical and self-hosting" },
+    { type: "section", small: true, title: "Can I self-host PRESNAP?", text: "Yes. The server code is open source under AGPL-3.0, and you can run PRESNAP with Docker. Self-hosting runs the Java 21 and Spring Boot API with PostgreSQL and the Python pipeline that imports nflverse data. You manage your own hosting, security and data refreshes.\n\nSetup instructions are in the [PRESNAP GitHub repository].\n\nYou can also use the hosted API at `https://api.presnap.dev/api/v1` without running the server or database yourself." },
+    { type: "section", small: true, title: "How does the hosted API differ from a self-hosted copy?", text: "The hosted API saves you from running and maintaining the server, database and automatic post-game data refreshes. Additional hosted features such as API keys and tiered plans, saved pregame snapshots and a hosted MCP server for AI assistants are listed as planned on the [Roadmap]." },
+    { type: "section", small: true, title: "How do API versions and breaking changes work?", text: "The hosted API base URL is `https://api.presnap.dev/api/v1`. All 10 v1 endpoints are stable, and v1 freezes at launch.\n\nWe may add compatible features to v1, such as new endpoints, optional parameters or response fields. Your code should ignore response fields it does not recognize. Breaking changes, such as removing or renaming an endpoint, parameter or field, or changing a field’s type, go into a new major version. We will release v2 when a breaking change is necessary. v1 will remain supported for 3 months after v2 ships.\n\nWe record API changes in the [Changelog]. Updates and corrections to the underlying data do not create a new API version." },
+    { type: "section", small: true, title: "What format does the API use for errors?", text: "Every API error uses the same format, based on [RFC 9457]. The response uses `application/problem+json` and includes a status, a message and a `code` that your application can check." },
+    { type: "section", small: true, title: "Can I call PRESNAP from a frontend application?", text: "Yes. The hosted API allows cross-origin browser requests (`CORS *`) so you can call public endpoints directly from your own frontend application.\n\nWhen API keys are enabled, keep your key on your server. Do not put it in browser code or public repositories." },
+    { type: "section", small: true, title: "Can I use PRESNAP with AI assistants?", text: "Yes, your application can call the REST API and pass the response to an AI assistant. A hosted MCP server is planned and is not available yet." },
+    { type: "section", small: true, title: "How do I report a data error or a bug?", text: "Open an [issue on GitHub]. Include the request and the result you expected. Do not include API keys, passwords or other private information. For security issues, contact [security@presnap.dev]." },
+  ],
+} satisfies Page;

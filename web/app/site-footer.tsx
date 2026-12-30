@@ -15,6 +15,7 @@ const columns = [
       { label: "Docs", href: "/docs" },
       { label: "API reference", href: "/docs/api/search-players" },
       { label: "Quickstart", href: "/docs/quickstart" },
+      { label: "Roadmap", href: "/roadmap" },
     ],
   },
   {
@@ -33,7 +34,8 @@ const columns = [
     links: [
       { label: "Coverage", href: "/docs/coverage" },
       { label: "Data sources", href: "/docs/sources" },
-      { label: "Questions", href: `${homePath}#questions` },
+      { label: "Code licenses", href: "/docs/sources#code-licenses" },
+      { label: "FAQ", href: "/faq" },
     ],
   },
   {
@@ -44,15 +46,16 @@ const columns = [
       { label: "Errors", href: "/docs/errors" },
       { label: "Rate limits", href: "/docs/rate-limits" },
       { label: "Contributing", href: "/docs/contributing" },
+      { label: "Security", href: "/docs/security" },
     ],
   },
 ];
 
-/** Up to four. To add Terms of service or Privacy policy, move one of these to a column above. */
+/** Up to four. */
 const legal = [
+  { label: "Terms of use", href: "/terms" },
+  { label: "Privacy policy", href: "/privacy" },
   { label: "Data credits", href: "/data-credits" },
-  { label: "Code licenses", href: "/docs/sources#code-licenses" },
-  { label: "Security", href: "/docs/security" },
   { label: "Report a problem", href: `${githubUrl}/issues/new/choose` },
 ];
 
