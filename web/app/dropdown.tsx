@@ -10,10 +10,11 @@ const PAGE = 6;
 const PAUSE = 700;
 
 /** Replaces the browser's own select. Arrow keys move, Enter picks, Escape closes and letters jump to a match. */
-export default function Dropdown({ label, value, options, onChange }: {
+export default function Dropdown({ label, value, options, selected, onChange }: {
   label: string;
   value: string;
   options: Option[];
+  selected?: React.ReactNode;
   onChange: (id: string) => void;
 }) {
   const id = useId();
@@ -87,7 +88,7 @@ export default function Dropdown({ label, value, options, onChange }: {
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
         >
-          <span>{options[chosen]?.label ?? value}</span>
+          <span>{selected ?? options[chosen]?.label ?? value}</span>
           <ChevronDown aria-hidden size={18} />
         </button>
         {open && (

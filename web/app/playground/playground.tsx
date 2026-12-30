@@ -1,33 +1,33 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { ArrowUpRight, Hash, History, Users } from "lucide-react";
-import type { Matchup, SeasonReplay, SignalPage, Stats } from "../api-types";
-import CopyButton from "../copy-button";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight, Hash, History, Users, UserMinus, EqualApproximately } from "lucide-react";
+import type { Absence } from "../api-types";
 import Dropdown from "../dropdown";
 import { request } from "../playground-client";
-import RequestBar, { RunButton } from "../request-bar";
-import { apiUrl } from "../requests";
-import StatusBadge from "../status-badge";
 import TeamHelmet from "../team-helmet";
-import { teams } from "../teams";
-import CodePanel from "./code-panel";
+import { city, teams } from "../teams";
+import CodePanel, { docs } from "./code-panel";
 import PlayerPicker from "./player-picker";
-import { basis, MatchupResult, ReplayResult, SignalsResult, StatsResult } from "./results";
-import {
-  clampWeek, defaults, firstWeek, merge, parse, positions, toHref, toPath, type Choice,
-} from "./url-state";
-import { useRequest } from "./use-request";
-import { EveryWeek, EveryWeekBox, WeekPicker, WeekStepper } from "./week-field";
+import { Result, playerInfo } from "./results";
+import { clampWeek, defaults, firstWeek, merge, parse, positions, toHref, toPath, type Choice } from "./url-state";
+import { useAnswer } from "./use-request";
+import { EveryWeek, WeekControl, WeekPicker } from "./week-field";
 import styles from "./playground.module.css";
 
+function loadingText({ feature, week }: Choice) {
+  if (feature === "replay") return "Loading Weeks 1 to 18";
+  return week === 1 ? "Loading Week 1" : `Loading data through Week ${week - 1}`;
+}
+
 const features = [
-  { id: "stats", label: "Stats", Icon: Hash },
-  { id: "matchup", label: "Matchup", Icon: Users },
-  { id: "signals", label: "Signals", Icon: ArrowUpRight },
-  { id: "replay", label: "Replay", Icon: History },
+  { id: "stats", label: "Stats", description: "Averages and totals", Icon: Hash },
+  { id: "matchup", label: "Matchup", description: "Player vs. defense", Icon: Users },
+  { id: "similar", label: "Similar matchups", description: "Comparable players", Icon: EqualApproximately },
+  { id: "absence", label: "Teammate absence", description: "With and without splits", Icon: UserMinus },
+  { id: "signals", label: "Signals", description: "Role and usage changes", Icon: ArrowUpRight },
+  { id: "replay", label: "Replay", description: "Week-by-week results", Icon: History },
 ] as const;
 
 const teamOptions = [
@@ -41,144 +41,316 @@ const positionOptions = positions.map(({ id, label }) => ({ id, label, code: id 
 function useSeasons(selected: number) {
   const [seasons, setSeasons] = useState<number[]>([]);
   useEffect(() => {
-    request("/api/seasons").then((run) => { if ("data" in run) setSeasons(run.data as number[]); });
+    request("/api/seasons").then((run) => {
+      if ("data" in run) setSeasons(run.data as number[]);
+    });
   }, []);
   // Keeps the chosen season selectable while the list loads, or if it can't.
   return seasons.includes(selected) ? seasons : [selected, ...seasons].sort((a, b) => b - a);
 }
 
+type Player = { playerId: string; name: string; team?: string | null; position?: string | null };
+const popular: Player[] = [
+  { playerId: "00-0036900", name: "Ja’Marr Chase", team: "CIN", position: "WR" },
+  { playerId: "00-0036322", name: "Justin Jefferson", team: "MIN", position: "WR" },
+  { playerId: "00-0038559", name: "Michael Wilson", team: "ARI", position: "WR" },
+];
+
+function useRecent(player?: Player) {
+  const [recent, setRecent] = useState<Player[]>([]);
+  const { playerId, name, team, position } = player ?? {};
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("presnap:recent") ?? "[]");
+      if (Array.isArray(saved))
+        setRecent(saved.filter((p) => typeof p?.name === "string" && typeof p.playerId === "string").slice(0, 4));
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (!playerId || !name) return;
+    setRecent((list) =>
+      [{ playerId, name, team, position }, ...list.filter((p) => p.playerId !== playerId)].slice(0, 4),
+    );
+  }, [playerId, name, team, position]);
+  useEffect(() => {
+    try {
+      if (recent.length) localStorage.setItem("presnap:recent", JSON.stringify(recent));
+    } catch {}
+  }, [recent]);
+  return recent;
+}
+
+// The split only includes a name and ID. Match by ID in case two players share a name.
+function TeammateLabel({ teammate, team }: { teammate: Absence["teammateOptions"][number]; team: string }) {
+  const [position, setPosition] = useState<string>();
+  const { playerId, playerName } = teammate;
+  useEffect(() => {
+    let stale = false;
+    request(`/api/players?name=${encodeURIComponent(playerName)}`).then((run) => {
+      if (!stale && "data" in run) {
+        const match = (run.data as Player[]).find((p) => p.playerId === playerId);
+        setPosition(match?.position ?? undefined);
+      }
+    });
+    return () => {
+      stale = true;
+    };
+  }, [playerId, playerName]);
+  return (
+    <span className={styles.person}>
+      <TeamHelmet code={team} />
+      <span>
+        {playerName}
+        <small>{[position, city(team)].filter(Boolean).join(", ")}</small>
+      </span>
+    </span>
+  );
+}
+
 export default function Playground() {
-  const router = useRouter();
   const params = useSearchParams();
   const query = params.toString();
-  // The URL holds the request on screen. The draft holds what the visitor is choosing next.
-  const shown = parse(params);
-  const [draft, setDraft] = useState(shown);
+  const [draft, setDraft] = useState(() => parse(params));
   const [lastQuery, setLastQuery] = useState(query);
   const [attempt, setAttempt] = useState(0);
-  const [names, setNames] = useState<Record<string, string>>({ [defaults.player]: "Amon-Ra St. Brown" });
-  const [signal, setSignal] = useState({ path: "", index: 0 });
+  const [picked, setPicked] = useState<Player>({ playerId: defaults.player, name: "Amon-Ra St. Brown" });
+  const [code, setCode] = useState(false);
+  const [sticky, setSticky] = useState(false);
+  const result = useRef<HTMLElement>(null);
+  const weekPanel = useRef<HTMLElement>(null);
+  const endpoints = useRef<HTMLElement>(null);
+  const lastMove = useRef(0);
   if (query !== lastQuery) {
     setLastQuery(query);
-    setDraft(merge(draft, shown));
+    const next = merge(draft, parse(params));
+    if (toHref(next) !== toHref(draft)) setDraft(next);
   }
 
-  const path = toPath(shown);
-  const next = toPath(draft);
-  const run = useRequest(path, attempt);
-  const live = "data" in run ? run : null;
-  const running = "running" in run;
-  const seasons = useSeasons(draft.season);
-  const index = signal.path === path ? signal.index : 0;
+  const { feature, week, season, player, without } = draft;
+  const { answer, pending, notice } = useAnswer(draft, attempt);
+  const live = answer && "data" in answer.run ? answer.run : undefined;
+  const opened = live && answer ? playerInfo(answer.choice, live.data, answer.stats) : undefined;
+  const recent = useRecent(opened);
+  const previous = recent.filter((p) => p.playerId !== player).slice(0, 3);
+  const current = [opened, picked, ...recent].find((p) => p?.playerId === player);
+  const seasons = useSeasons(season);
+  const replay = feature === "replay";
+  const signals = feature === "signals";
+  const doc = docs[feature];
+  const loading = notice && (notice.slow ? "Still loading" : loadingText(notice.choice));
+  const target = notice?.choice ?? answer?.choice ?? draft;
+  const keep = live && answer && answer.choice.feature === target.feature;
+  const displayed = keep ? answer.choice : target;
+  const response = notice ? undefined : live;
 
-  // A shared link only has the player's id. The answer has the name.
-  const answeredName = !live || shown.feature === "signals" ? undefined
-    : shown.feature === "replay" ? (live.data as SeasonReplay).weeks[0]?.playerName
-    : (live.data as Stats | Matchup).playerName;
-  const nameOf = (id: string) => names[id] ?? (id === shown.player && answeredName) ?? id;
-  if (answeredName && !names[shown.player]) setNames({ ...names, [shown.player]: answeredName });
+  useEffect(() => {
+    const nav = endpoints.current!;
+    const active = nav.querySelector<HTMLElement>("[aria-current]");
+    if (active && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollLeft +=
+        (active.previousElementSibling?.tagName === "BUTTON"
+          ? active.previousElementSibling
+          : active
+        ).getBoundingClientRect().left -
+        nav.getBoundingClientRect().left -
+        8;
+    }
+    const reset = () => {
+      lastMove.current = 0;
+    };
+    window.addEventListener("popstate", reset);
+    return () => window.removeEventListener("popstate", reset);
+  }, [target.feature]);
 
-  const change = (part: Partial<Choice>) => setDraft({ ...draft, ...part });
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setSticky(entry.boundingClientRect.bottom <= 0));
+    observer.observe(weekPanel.current!);
+    return () => observer.disconnect();
+  }, []);
 
-  function send() {
-    if (next === path) setAttempt(attempt + 1);
-    if (toHref(draft) !== `/playground?${query}`) router.push(toHref(draft), { scroll: false });
+  useEffect(() => {
+    result.current?.scrollTo(0, 0);
+  }, [answer, code, target.feature]);
+
+  function change(part: Partial<Choice>) {
+    const next = { ...draft, ...part };
+    if (part.player || part.season || (part.week === 1 && !part.feature)) next.without = "";
+    if (toHref(next) === toHref(draft)) return;
+    const now = Date.now();
+    const replace = part.week && !part.feature && now - lastMove.current < 300;
+    lastMove.current = part.week && !part.feature ? now : 0;
+    setDraft(next);
+    window.history[replace ? "replaceState" : "pushState"](null, "", toHref(next));
   }
 
-  const base = apiUrl || "https://presnap.dev";
-  const weekField = {
-    week: draft.week,
-    first: firstWeek(shown.feature),
-    onChange: (week: number) => change({ week }),
-  };
+  function pick(person: Player) {
+    setPicked(person);
+    change({ player: person.playerId });
+  }
+  const controls = { week, first: firstWeek(feature), onChange: (week: number) => change({ week }) };
+  const when = (arrows?: ReactNode) => (
+    <div className={styles.when}>
+      <p>
+        <strong>{replay ? "Season" : "Week"}</strong>
+        {replay ? "Weeks 1 to 18" : week === 1 ? "No games yet" : `Data through Week ${week - 1}`}
+      </p>
+      <div>
+        <Dropdown
+          label="Season"
+          value={String(season)}
+          options={seasons.map((s) => ({ id: String(s), label: String(s) }))}
+          onChange={(value) => change({ season: Number(value) })}
+        />
+        {arrows}
+      </div>
+    </div>
+  );
+  const options = answer?.choice.player === player && answer.choice.season === season ? answer.options : undefined;
 
+  const teammate = options?.find((t) => t.playerId === without);
+  const split = answer?.choice.feature === "absence" && live ? (live.data as Absence).teammateAbsence : undefined;
+  const sharedTeam =
+    answer?.stats?.games.findLast((game) => split?.played.weeks.includes(game.week))?.team ?? current?.team;
   return (
     <div className={`page-width ${styles.playground}`}>
-      <section aria-label="Request" className={styles.builder}>
-        <nav aria-label="Features" className={styles.features}>
-          {features.map(({ id, label, Icon }) => (
-            <Link
+      <aside className={styles.builder}>
+        <nav ref={endpoints} aria-label="Endpoints" className={styles.features}>
+          <strong>Endpoints</strong>
+          {features.map(({ id, label, description, Icon }) => (
+            <button
               key={id}
-              href={toHref({ ...draft, feature: id, week: clampWeek(id, draft.week) })}
-              scroll={false}
-              aria-current={id === shown.feature ? "page" : undefined}
+              aria-current={id === target.feature ? "page" : undefined}
+              onClick={() => change({ feature: id, week: clampWeek(id, week) })}
             >
-              <Icon aria-hidden size={17} /> {label}
-            </Link>
+              <Icon aria-hidden size={16} />
+              <span>
+                {label}
+                <small>{description}</small>
+              </span>
+            </button>
           ))}
         </nav>
-        <div className={styles.choices}>
-          <div className={styles.fields} data-signals={shown.feature === "signals" || undefined}>
-            {shown.feature === "signals" ? (
-              <>
-                <Dropdown label="Position" value={draft.position} options={positionOptions} onChange={(position) => change({ position })} />
-                <Dropdown label="Team" value={draft.team} options={teamOptions} onChange={(team) => change({ team })} />
-              </>
-            ) : (
-              <PlayerPicker
-                playerId={draft.player}
-                name={nameOf(draft.player) || draft.player}
-                onPick={({ playerId, name }) => {
-                  setNames({ ...names, [playerId]: name });
-                  change({ player: playerId });
-                }}
+        <div className={styles.fields}>
+          {signals ? (
+            <>
+              <Dropdown
+                label="Position"
+                value={draft.position}
+                options={positionOptions}
+                onChange={(position) => change({ position })}
               />
-            )}
-            <Dropdown
-              label="Season"
-              value={String(draft.season)}
-              options={seasons.map((season) => ({ id: String(season), label: String(season) }))}
-              onChange={(season) => change({ season: Number(season) })}
+              <Dropdown
+                label="Team"
+                value={draft.team}
+                options={teamOptions}
+                onChange={(team) => change({ team })}
+              />
+              <small>Signals start at Week {firstWeek(feature)} so there are enough games to compare.</small>
+            </>
+          ) : (
+            <PlayerPicker
+              playerId={player}
+              name={current?.name ?? player}
+              team={current?.team}
+              position={current?.position}
+              onPick={pick}
             />
-            {shown.feature === "replay" ? <EveryWeekBox /> : <WeekStepper {...weekField} />}
-          </div>
-          {shown.feature === "replay" ? <EveryWeek /> : <WeekPicker {...weekField} />}
+          )}
+          {feature === "absence" &&
+            (options?.length ? (
+              <Dropdown
+                label="Teammate"
+                value={without}
+                options={options.map((t) => ({ id: t.playerId, label: t.playerName }))}
+                selected={
+                  teammate && sharedTeam && <TeammateLabel key={without} teammate={teammate} team={sharedTeam} />
+                }
+                onChange={(without) => change({ without })}
+              />
+            ) : (
+              <p>
+                Teammate
+                <br />
+                {pending ? "Loading…" : "None available"}
+              </p>
+            ))}
         </div>
-        <RequestBar base={base} path={next}>
-          <CopyButton iconOnly key={next} text={`${base}${next}`} label="Copy URL" />
-          <RunButton running={running} onRun={send} />
-        </RequestBar>
-      </section>
-
-      <section aria-label="Result" aria-busy={running} className={styles.result}>
-        <div className={styles.resultBar}>
-          <h2>{live ? basis(shown.feature, live.data, index) : running ? "Loading" : "No result"}</h2>
-          <span role="status">
-            {live ? <StatusBadge tone="live" detail="200 OK" />
-              : running ? <span className="sr-only">Loading</span>
-              : <StatusBadge tone="error" />}
-          </span>
-        </div>
-        {next !== path && !running && (
-          <p className={styles.outdated}>You changed the request. Press Run to update this result.</p>
-        )}
-        {running ? (
-          <p className={styles.waiting}>Waiting for the API…</p>
-        ) : "error" in run ? (
-          <div className={styles.block} role="alert">
-            <h2>That request didn’t work</h2>
-            <p>{run.error}</p>
-            <p>Check the choices above, or send it again.</p>
-            <button type="button" className="action secondary" onClick={() => setAttempt(attempt + 1)}>Try again</button>
+        {!signals && feature !== "absence" && (
+          <div className={styles.recent}>
+            <small>{previous.length ? "Recent" : "Popular"}</small>
+            {(previous.length ? previous : popular).map((p) => (
+              <button key={p.playerId} onClick={() => pick(p)}>
+                {p.team && <TeamHelmet code={p.team} />}
+                {p.name}
+                <small>{p.team}</small>
+              </button>
+            ))}
           </div>
-        ) : shown.feature === "matchup" ? (
-          <MatchupResult data={run.data as Matchup} />
-        ) : shown.feature === "stats" ? (
-          <StatsResult data={run.data as Stats} />
-        ) : shown.feature === "replay" ? (
-          <ReplayResult data={run.data as SeasonReplay} />
-        ) : (
-          <SignalsResult
-            data={run.data as SignalPage}
-            season={shown.season}
-            week={shown.week}
-            index={index}
-            onIndex={(to) => setSignal({ path, index: to })}
-          />
         )}
-      </section>
+        <a href={doc.href}>
+          {doc.name} docs
+          <ArrowUpRight size={16} />
+        </a>
+      </aside>
 
-      <CodePanel feature={shown.feature} path={path} body={live?.body} data={live?.data} />
+      <div className={styles.right} data-replay={replay || undefined}>
+        <section ref={weekPanel} className={styles.week} aria-label="Season and week">
+          {replay ? (
+            <>
+              {when()}
+              <EveryWeek />
+            </>
+          ) : (
+            <WeekPicker {...controls}>{when}</WeekPicker>
+          )}
+        </section>
+        {sticky && !replay && (
+          <div className={styles.sticky}>
+            <div>
+              {signals ? doc.name : current?.name}
+              <small>
+                {signals ? draft.position : doc.name}, {season}
+              </small>
+            </div>
+            <WeekControl {...controls} shown={week} />
+          </div>
+        )}
+        <span className={styles.status} role="status">{loading}</span>
+        <section ref={result} className={styles.result} aria-label="Result" aria-busy={pending}>
+          {!notice && answer && "error" in answer.run ? (
+            <div role="alert" className={styles.block}>
+              <h2>That request didn’t work</h2>
+              <p>{answer.run.error}</p>
+              <button className="action secondary" disabled={pending} onClick={() => setAttempt(attempt + 1)}>
+                Try again
+              </button>
+            </div>
+          ) : (
+            <div className={styles.answer}>
+              <Result
+                choice={displayed}
+                data={keep ? live.data : undefined}
+                stats={keep ? answer.stats : undefined}
+                endpoint={docs[target.feature].name}
+                loading={loading}
+                code={code}
+                toggle={
+                  <div className={styles.toggle}>
+                    <button aria-pressed={!code} onClick={() => setCode(false)}>
+                      Result
+                    </button>
+                    <button aria-pressed={code} onClick={() => setCode(true)}>
+                      Code
+                    </button>
+                  </div>
+                }
+              >
+                <CodePanel path={toPath(target)} body={response?.body} data={response?.data} />
+              </Result>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

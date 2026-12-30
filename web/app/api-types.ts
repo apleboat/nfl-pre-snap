@@ -104,3 +104,40 @@ export type ReplayWeek = {
 };
 
 export type SeasonReplay = { season: number; weeks: (ReplayWeek & { playerName: string; team: { code: string } | null; player: PlayerLog })[] };
+
+type Nullable = number | null;
+type Values = Record<string, Nullable>;
+type Teammate = { playerId: string; playerName: string };
+type Group = { gameCount: number; weeks: number[]; averages: Values };
+
+export type Absence = {
+  playerName: string;
+  cutoffWeek: number;
+  teammateOptions: Teammate[];
+  suggestedTeammates: { teammate: Teammate }[];
+  teammateAbsence?: {
+    teammate: Teammate;
+    played: Group;
+    didNotPlay: Group;
+    unknownWeeks: number[];
+    difference: Values;
+    warnings: string[];
+  };
+};
+
+export type Similar = Pick<Matchup, "playerName" | "team" | "week" | "message" | "warnings"> & {
+  similarMatchups?: {
+    defense: string;
+    position: string;
+    limits: Record<string, number>;
+    playerCount: number;
+    gameCount: number;
+    games: (Teammate & {
+      team: string;
+      week: number;
+      stats: Record<string, { value: Nullable; prior: { value: Nullable }; difference: Nullable }>;
+    })[];
+    summary: Record<string, { games: number; gameAverage: Nullable; priorAverage: Nullable }>;
+    warnings: string[];
+  };
+};

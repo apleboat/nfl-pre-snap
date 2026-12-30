@@ -878,6 +878,7 @@ export function TrailDefender({
 export function StrideReceiver({
   x,
   y,
+  holdingBall = true,
   scale = 1,
   jersey = "#64dc56",
   trim = "#10864a",
@@ -886,7 +887,7 @@ export function StrideReceiver({
   skin = "#9a5a3a",
   shade = "#64331f",
   pants = "#f6fff3",
-}: Placement & PlayerColors) {
+}: Placement & PlayerColors & { holdingBall?: boolean }) {
   return (
     <svg
       x={x}
@@ -936,18 +937,22 @@ export function StrideReceiver({
         fill={shade}
         d="M28 6h1v1h-1ZM28 7h1v1h-1ZM28 9h1v1h-1ZM38 11h1v1h-1ZM38 12h1v1h-1ZM38 13h1v1h-1ZM39 16h2v1h-2ZM39 17h1v1h-1Z"
       />
-      <path
-        fill="#ad5028"
-        d="M51 4h1v1h-1ZM50 5h1v1h-1ZM41 6h1v1h-1ZM44 6h5v1h-5ZM42 7h1v1h-1ZM44 7h5v1h-5Z"
-      />
-      <path
-        fill="#f69145"
-        d="M44 2h5v1h-5ZM50 2h1v1h-1ZM44 3h1v1h-1ZM48 3h1v1h-1ZM50 3h2v1h-2ZM42 4h1v1h-1ZM44 4h5v1h-5ZM50 4h1v1h-1ZM41 5h2v1h-2ZM44 5h5v1h-5ZM42 6h1v1h-1Z"
-      />
-      <path
-        fill="#fff4d0"
-        d="M49 2h1v1h-1ZM45 3h3v1h-3ZM49 3h1v1h-1ZM43 4h1v1h-1ZM49 4h1v1h-1ZM43 5h1v1h-1ZM49 5h1v1h-1ZM43 6h1v1h-1ZM43 7h1v1h-1Z"
-      />
+      {holdingBall && (
+        <g>
+          <path
+            fill="#ad5028"
+            d="M51 4h1v1h-1ZM50 5h1v1h-1ZM41 6h1v1h-1ZM44 6h5v1h-5ZM42 7h1v1h-1ZM44 7h5v1h-5Z"
+          />
+          <path
+            fill="#f69145"
+            d="M44 2h5v1h-5ZM50 2h1v1h-1ZM44 3h1v1h-1ZM48 3h1v1h-1ZM50 3h2v1h-2ZM42 4h1v1h-1ZM44 4h5v1h-5ZM50 4h1v1h-1ZM41 5h2v1h-2ZM44 5h5v1h-5ZM42 6h1v1h-1Z"
+          />
+          <path
+            fill="#fff4d0"
+            d="M49 2h1v1h-1ZM45 3h3v1h-3ZM49 3h1v1h-1ZM43 4h1v1h-1ZM49 4h1v1h-1ZM43 5h1v1h-1ZM49 5h1v1h-1ZM43 6h1v1h-1ZM43 7h1v1h-1Z"
+          />
+        </g>
+      )}
     </svg>
   );
 }

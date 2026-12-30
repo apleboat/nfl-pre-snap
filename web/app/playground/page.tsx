@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import {
-  EastStand, Floodlight, LoadedQuarterback, Moon, NightSky, PlayerShadow, Turf,
+  EastStand, LoadedQuarterback, NightSky, PlayerShadow, Turf,
 } from "../illustrations";
 import SiteFooter from "../site-footer";
 import SiteNav from "../site-nav";
@@ -17,8 +16,6 @@ function Stadium() {
     <div aria-hidden className={styles.stadium}>
       {/* The art is 1440px wide and repeats, so two copies cover larger screens. */}
       <div className={styles.sky}><NightSky /><NightSky /></div>
-      <div className={styles.moon}><Moon scale={0.6} /></div>
-      <div className={styles.light}><Floodlight scale={0.8} /></div>
       <div className={styles.stand}><EastStand /></div>
       <div className={styles.turf}><Turf /><Turf /></div>
       <div className={`page-width ${styles.quarterback}`}>
@@ -30,7 +27,6 @@ function Stadium() {
 }
 
 export default function PlaygroundPage() {
-  if (process.env.NODE_ENV !== "development") redirect("/");
 
   return (
     <>
@@ -40,7 +36,7 @@ export default function PlaygroundPage() {
         <Stadium />
         <div className={`page-width ${styles.title}`}>
           <h1>Playground</h1>
-          <p>Pick a player and a week. Copy the request when it looks right.</p>
+          <p><span>Test every endpoint with real NFL data.</span><span>Test the API with real NFL data.</span></p>
         </div>
         {/* The URL is only known in the browser, so Next.js needs a boundary here. */}
         <Suspense>

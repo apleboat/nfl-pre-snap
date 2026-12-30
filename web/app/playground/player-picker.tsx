@@ -3,6 +3,8 @@
 import { useEffect, useId, useState } from "react";
 import { ChevronDown, Loader, X } from "lucide-react";
 import styles from "../dropdown.module.css";
+import TeamHelmet from "../team-helmet";
+import { city } from "../teams";
 import Menu from "../menu";
 import { request } from "../playground-client";
 
@@ -14,9 +16,11 @@ const PAUSE = 250;
 const MAX_SHOWN = 50;
 
 /** A text box with a list of matches. Arrow keys move through the list, Enter picks and Escape closes. */
-export default function PlayerPicker({ playerId, name, onPick }: {
+export default function PlayerPicker({ playerId, name, team, position, onPick }: {
   playerId: string;
   name: string;
+  team?: string | null;
+  position?: string | null;
   onPick: (player: Player) => void;
 }) {
   const id = useId();
@@ -80,6 +84,7 @@ export default function PlayerPicker({ playerId, name, onPick }: {
     <div className={styles.field}>
       <label htmlFor={id}>Player</label>
       <div className={styles.box}>
+        {!open && team && <span className={styles.identity}><TeamHelmet code={team} /><small>{[position, city(team)].filter(Boolean).join(", ")}</small></span>}
         <input
           id={id}
           type="text"
@@ -94,7 +99,7 @@ export default function PlayerPicker({ playerId, name, onPick }: {
           value={typed ?? name}
           onFocus={(event) => event.target.select()}
           onChange={(event) => setTyped(event.target.value)}
-          onClick={(event) => { if (!open) event.currentTarget.select(); }}
+          onClick={(event) => { if (!open) { event.currentTarget.select(); setTyped(""); } }}
           onBlur={() => setTyped(null)}
           onKeyDown={onKeyDown}
         />

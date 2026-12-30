@@ -11,7 +11,7 @@ export const positions = [
   { id: "TE", label: "Tight ends" },
 ];
 
-export type Feature = "stats" | "matchup" | "signals" | "replay";
+export type Feature = "similar" | "absence" | "stats" | "matchup" | "signals" | "replay";
 
 export type Choice = {
   feature: Feature;
@@ -20,10 +20,13 @@ export type Choice = {
   week: number;
   position: string;
   team: string;
+  without: string;
 };
 
 /** The choices each feature uses, in the order they appear in the URL. */
 const fields = {
+  similar: ["player", "season", "week"],
+  absence: ["player", "season", "week", "without"],
   stats: ["player", "season", "week"],
   matchup: ["player", "season", "week"],
   signals: ["season", "week", "position", "team"],
@@ -37,6 +40,7 @@ export const defaults: Choice = {
   week: 10,
   position: "WR",
   team: "all",
+  without: "",
 };
 
 export const firstWeek = (feature: Feature) => (feature === "signals" ? FIRST_SIGNAL_WEEK : 1);
@@ -58,6 +62,7 @@ export function parse(params: URLSearchParams): Choice {
 
   return {
     feature,
+    without: params.get("without") ?? "",
     player: params.get("player") || defaults.player,
     season: number("season", /^\d{4}$/, defaults.season),
     week: clampWeek(feature, number("week", /^\d{1,2}$/, feature === "signals" ? 13 : defaults.week)),
@@ -75,14 +80,16 @@ export const merge = (kept: Choice, url: Choice): Choice => ({
 
 export function toHref(choice: Choice) {
   const query = new URLSearchParams({ feature: choice.feature });
-  for (const name of fields[choice.feature]) query.set(name, String(choice[name]));
+  for (const name of fields[choice.feature]) if (choice[name]) query.set(name, String(choice[name]));
   return `/playground?${query}`;
 }
 
-export function toPath({ feature, player, season, week, position, team }: Choice) {
+export function toPath({ feature, player, season, week, position, team, without }: Choice) {
   if (feature === "signals") {
     return `/api/signals?season=${season}&week=${week}${position === "all" ? "" : `&position=${position}`}${team === "all" ? "" : `&team=${team}`}`;
   }
   const query = feature === "replay" ? `season=${season}&includeActual=true` : `season=${season}&week=${week}`;
-  return `/api/players/${encodeURIComponent(player)}/${feature}?${query}`;
+  const endpoint = feature === "similar" ? "similar-matchups" : feature === "absence" ? "teammate-absence" : feature;
+  const extra = feature === "absence" && without ? `&without=${encodeURIComponent(without)}` : "";
+  return `/api/players/${encodeURIComponent(player)}/${endpoint}?${query}${extra}`;
 }

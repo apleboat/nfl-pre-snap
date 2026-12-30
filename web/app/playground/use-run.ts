@@ -14,7 +14,7 @@ const clamp = (week: number, first = 1) => Math.min(LAST_WEEK, Math.max(first, w
  * The position goes straight to the element as --at. React only hears about a new week, pose or direction.
  */
 export function useRun(field: RefObject<HTMLElement | null>, goal: number) {
-  const [view, setView] = useState({ shown: goal, running: false, stride: false, left: goal < 3 });
+  const [view, setView] = useState({ shown: goal, running: false, stride: false, left: goal < 3, copies: 0, width: 0 });
   const [motion] = useState(() => createMotion(goal, setView));
 
   useEffect(() => motion.attach(field.current!), [motion, field]);
@@ -23,7 +23,8 @@ export function useRun(field: RefObject<HTMLElement | null>, goal: number) {
   return { ...view, grab: motion.grab, drag: motion.drag, release: motion.release, runTo: motion.runTo };
 }
 
-type View = { shown: number; running: boolean; stride: boolean; left: boolean };
+/** `copies` is how many faded crews fit on the ground the crew has already run. `width` is the field's, in pixels. */
+type View = { shown: number; running: boolean; stride: boolean; left: boolean; copies: number; width: number };
 
 function createMotion(start: number, onView: (view: View) => void) {
   let field: HTMLElement | null = null;
@@ -34,11 +35,12 @@ function createMotion(start: number, onView: (view: View) => void) {
   let goal = start;
   let held: { pointer: number; offset: number; keep: boolean; first: number } | null = null;
 
-  let view: View = { shown: start, running: false, stride: false, left: start < 3 };
+  let view: View = { shown: start, running: false, stride: false, left: start < 3, copies: 0, width: 0 };
   let rested = start; // Where the crew last stood still
   let moved = { at: start, time: 0 }; // The last real movement
   let stride = { distance: 0, time: 0 };
   let turn = { from: start, time: 0 }; // The furthest point in the direction the crew faces
+  let runStart = start; // Where this run, or the last turn in it, began
 
   function show(next: Partial<View>) {
     if (Object.entries(next).every(([key, value]) => view[key as keyof View] === value)) return;
@@ -86,7 +88,7 @@ function createMotion(start: number, onView: (view: View) => void) {
 
     if (Math.abs(at - moved.at) > 0.05) moved = { at, time: now };
     const resting = still || now - moved.time >= STILL;
-    if (resting) rested = at;
+    if (resting) rested = runStart = at;
     const running = !resting && (view.running || Math.abs(at - rested) > 0.2);
 
     // Steps follow the distance covered, but no faster than the eye can read.
@@ -101,16 +103,23 @@ function createMotion(start: number, onView: (view: View) => void) {
     if ((back && fits(!left)) || (resting && !fits(left) && fits(!left))) {
       left = !left;
       turn = { from: at, time: now };
+      runStart = at;
     }
 
-    show({ shown: Math.round(at), running, stride: view.stride !== swap, left });
+    const covered = running ? (Math.abs(at - runStart) / LAST_WEEK) * field!.clientWidth : 0;
+    const copies = covered > 108 ? 2 : covered > 69 ? 1 : 0;
+
+    show({ shown: Math.round(at), running, stride: view.stride !== swap, left, copies });
     frame = held || at !== goal || running ? requestAnimationFrame(step) : 0;
   }
 
   return {
     attach(element: HTMLElement) {
       field = element;
-      const resize = new ResizeObserver(wake); // A narrow field may leave no room on the crew's side.
+      const resize = new ResizeObserver(() => {
+        show({ width: element.clientWidth });
+        wake(); // A narrow field may leave no room on the crew's side.
+      });
       resize.observe(element);
       return () => {
         resize.disconnect();

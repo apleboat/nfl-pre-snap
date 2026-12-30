@@ -1,8 +1,8 @@
 # Playground walkthrough
 
-The playground is where a visitor picks a player and a week, sees the answer drawn as a chart, and copies the request into their own code. The homepage shows one example. The playground lets people ask their own question, which makes it the step between reading about PRESNAP and building with it. Similar matchups and Teammate absence come next and will use the same page, URL and code panel.
+The homepage, playground and docs share one text scale. The playground puts six live NFL endpoints beside a week picker so you can change the cutoff, compare results and copy the request without losing your place. The two new comparisons reuse the existing Spring API, so you can check the numbers against the response in Code.
 
-It renders at `/playground` during local development. Production builds redirect it to `/`.
+Open `/playground` in development or production. The production build still redirects `/dev` and `/docs` to the coming soon page.
 
 ## 1. Run it
 
@@ -28,22 +28,20 @@ Open this link and the page rebuilds the same result:
 
 [`url-state.ts`](../web/app/playground/url-state.ts) reads and writes that URL. `parse` checks every value, because anyone can type anything into an address bar. A bad value falls back to a default.
 
-There are two copies of the choices:
-
-- The **URL** holds the request whose result is on screen.
-- The **draft** holds what the visitor is choosing now. The request bar shows the draft.
-
-Run copies the draft into the URL. That adds a browser history entry, so reload, Back and shared links work. While the two differ, a yellow line says the result is for the earlier request.
+The controls update the address as soon as you make a choice. Browser **history** is the list of addresses that Back and Forward visit. The first week change adds an entry with `pushState`. Further changes within 300ms replace that entry with `replaceState`. Dragging commits once on release. Next’s `useSearchParams` reads the address again on navigation. The `merge` function keeps choices the current endpoint does not need.
 
 | Feature | Choices in the URL |
 |---|---|
-| Matchup, Stats | player, season, week |
-| Signals | season, week, position, team |
-| Replay | player, season |
+| `stats`, `matchup`, `similar` | player, season, week |
+| `absence` | player, season, week, without |
+| `signals` | season, week, position, team |
+| `replay` | player, season |
 
 ## 3. Search for a player
 
 [`player-picker.tsx`](../web/app/playground/player-picker.tsx) calls `/api/players?name=`. It waits until typing stops for a quarter of a second, so a nine-letter name sends one request and not nine. This is called **debouncing**.
+
+The left panel starts with three Popular players. After a successful lookup, the browser saves the current player and up to three previous players in localStorage. Recent shows those previous players. A blocked storage setting only affects persistence. Signals, Teammate absence and phones hide the list.
 
 The box is a **combobox**: a text field with a list attached. Focus stays in the text field while the arrow keys move a highlight through the list. `aria-activedescendant` tells screen readers which row is highlighted.
 
@@ -57,39 +55,48 @@ The list itself is [`menu.tsx`](../web/app/menu.tsx). Season, position and team 
 
 ## 4. Pick a week
 
-[`week-field.tsx`](../web/app/playground/week-field.tsx) draws the season as a football field with 18 weeks. The first down marker stands before the chosen week. Weeks to its left count. Later weeks stay dark, because the answer can't use them.
+[`week-field.tsx`](../web/app/playground/week-field.tsx) draws the season as a football field with 18 weeks. The chain crew stands before the chosen week and carries an orange sign with its number. Weeks to its left count. Later weeks stay dark, because the answer can't use them.
 
-Pointing at a week is only a **preview**. The crew runs the marker there, and the weeks change one by one as it passes them. Clicking, or letting go after a drag, sets the week in the draft. Moving the mouse away runs the marker back.
+There are four ways to set the week: drag the sign, press an arrow on the sign, press a week on the field, or use the Week control beside Season. All four change the same draft, so they always show the same week. `WeekPicker` creates the Week control and hands it to `playground.tsx`, which places it among the dropdowns.
+
+Pointing at a week is only a **preview**. The chain crew runs there and the sign counts the weeks on the way. Weeks being added light up and weeks being dropped go dark, and arrows on the turf point to the target. On longer runs, faded copies of the crew trail behind. Clicking, or letting go after a drag, sets the week in the draft. Moving the mouse away runs the crew back.
+
+On a first visit, a bubble says "Drag to change the week" and the crew steps one week back and returns. Both stop for good after the first move, which the browser remembers in **localStorage**, a small store that survives closing the page.
 
 Three things decide what you see:
 
 - `week` is the week that's set. It belongs to `playground.tsx`, which builds the request from it.
-- The **goal** is where the marker should go: the previewed week, or else the set week.
-- `--at` is where the marker is now. The colors, the week number and the text all follow it.
+- The **goal** is where the crew should go: the previewed week, or else the set week.
+- `--at` is where the crew is now. The colors, the week number and the text all follow it.
 
-[`use-run.ts`](../web/app/playground/use-run.ts) moves the marker with a **spring**: the further away the goal is, the harder it pulls. This one is critically damped, which means it arrives as fast as it can without bouncing. It keeps its speed when the goal changes, so changing your mind mid-run bends the run instead of restarting it. A drag skips the spring, so the marker stays exactly under the pointer.
+[`use-run.ts`](../web/app/playground/use-run.ts) moves the crew with a **spring**: the further away the goal is, the harder it pulls. This one is critically damped, which means it arrives as fast as it can without bouncing. It keeps its speed when the goal changes, so changing your mind mid-run bends the run instead of restarting it. A drag skips the spring, so the sign stays under the pointer.
 
-The marker moves on every frame, but React only renders when the week, pose or direction changes. In between, `use-run.ts` writes `--at` straight to the field, and CSS moves the marker.
+The crew moves on every frame, but React only renders when the week, pose, direction or number of copies changes. In between, `use-run.ts` writes `--at` straight to the field, and CSS moves the crew.
 
-The keyboard and screen readers use a **range input**, the browser's own slider, which is there but invisible. It already handles the arrow keys, Home and End, and it can't go below Week 9 in Signals. With reduced motion turned on, the marker moves without running. Replay covers every week, so its field is all green and has nothing to press.
+The keyboard and screen readers use a **range input**, the browser's own slider, which is there but invisible. It already handles the arrow keys, Home and End, and it can't go below Week 9 in Signals. With reduced motion turned on, the crew moves without running, and there are no copies and no first visit step. Replay covers every week, so its field is all green and has no sign.
 
 [`chain-crew.tsx`](../web/app/playground/chain-crew.tsx) holds the crew's pixels, exported from the ChainCrew component in Paper. If the art changes there, export it again instead of editing the paths.
 
-Below 960px the week arrows come back, because 18 weeks no longer fit at a size that is easy to tap. Tapping and dragging the field still work.
+"12 weeks used" and "Not used" are painted on the grass, and each one hides when its side is too narrow. On phones the endpoint buttons scroll sideways. An IntersectionObserver watches the week panel as it passes the top of the screen. A fixed 56px bar then offers the same arrows. Replay only needs a season.
 
 ## 5. Follow one request
 
-1. The URL changes, so `playground.tsx` computes a new API path from it.
-2. `use-request.ts` sends that path with `request` from `playground-client.ts`.
-3. In the engine, the request goes from a controller to a service to a repository, which reads PostgreSQL. The answer comes back as JSON.
-4. The answer is saved together with the path that asked for it. The page draws it only while that path is still the current one.
+1. `playground.tsx` updates the controls and URL. `toPath` turns those choices into the engine path.
+2. `useAnswer` in [use-request.ts](../web/app/playground/use-request.ts) sends the first request and endpoint switches immediately. Week changes wait 300ms so several quick steps send only the last week. The loading timers start when the request goes out.
+3. `request` in `playground-client.ts` calls Spring. The controller reads the parameters, the service applies the cutoff, and repositories supply the records for the calculation. Spring serializes the Java records into JSON.
+4. On the first visit, [loading-panel.tsx](../web/app/playground/loading-panel.tsx) shows the turf pass immediately. On later requests the existing view stays unchanged for 200ms to avoid a flash on fast replies. A different endpoint or a retry without usable data then gets the turf pass and empty columns or rows. The columns name the weeks covered by the request. Week 13 uses games through Week 12. Week 1 has no earlier games. Replay covers all 18 weeks.
+5. For a change within the same endpoint, `results.tsx` keeps the previous answer paired with its original choices. The headline, numbers and charts fade to 40%. The HTML `inert` attribute prevents interaction with those old values. A football travels along the header edge. Result and Code remain usable. Code shows the new request with a blank response until it arrives.
+6. The result carries `aria-busy` while pending. A single status outside that busy area announces the loading text, which changes to “Still loading” after five seconds. Both passes repeat every 1.4 seconds. Reduced motion parks the ball halfway.
+7. A response replaces the loading state immediately. React cleans up the previous effect when the choice changes, cancelling timers and marking outstanding work stale so a late reply cannot overwrite the latest answer. A failure stops the animation and offers Try again.
 
-The last step stops a slow answer from replacing a newer one.
+To try this, throttle requests in browser developer tools. Switch from Stats to Similar matchups and open Code during the pass. Return to Result, wait for the answer, then step forward several weeks quickly. Check that only the last week wins. Block the API request, change weeks, unblock it and retry to see the full panel after an error.
 
 ## 6. Read the results
 
-[`results.tsx`](../web/app/playground/results.tsx) has one component per feature. Each opens with a band in the team's color, with the player and the main numbers on it. The charts follow, then the code card.
+`results.tsx` derives a headline and sample from the same answer as the charts. Result and Code share the panel. A small sample turns the sample line yellow. Week 1 has no earlier games.
 
+- **Similar matchups** uses `similarMatchups.games` in engine order. A bar shows the game value. The white line shows that player’s average entering the game. Changing metrics switches the value, prior, difference and summary together. The limits describe how closely roles had to match. An empty list retains the band and warnings. See [Similar matchups](similar-matchups.md).
+- **Teammate absence** first requests the directory without a teammate ID. Only this response has suggestions. The first suggestion, or the first available option, fills an unspecified choice. The page replaces the URL with the selected ID and requests the split and Stats in parallel. Stats supplies weekly bars. The split supplies the two averages, counts and changes. Gray unconfirmed weeks stay out of both groups. A zero count means the average is unavailable. See [Teammate absence](teammate-absence.md).
 - **Matchup** draws rushing yards for running backs, passing yards for quarterbacks and receiving yards for receivers and tight ends. The defense side follows: yards allowed on the ground or through the air.
 - **Stats** takes its averages from `trends`. The last 3 and last 5 show `n/a` until the player has that many games.
 - **Signals** shows one player at a time, biggest change first. The signals response has averages for the earlier weeks but no weekly values, so the page also requests that player's stats to draw those bars.
@@ -97,7 +104,7 @@ The last step stops a slow answer from replacing a newer one.
 
 A null average draws no number. A real zero shows as `0`. "none" means the player has no game that week. The stats response doesn't say whether that was a bye or a missed game, so the page doesn't guess.
 
-`code-panel.tsx` shows the request as curl, JavaScript or Python next to the response. Its docs link opens the [docs site](docs-site.md) for Stats and Matchup. Signals and Replay go to the files in `doc/` on GitHub until the docs site covers them. It shortens long lists in the JSON, because a season replay is over 800 KB. Copy still gives the full response.
+`code-panel.tsx` shows the request as curl, JavaScript or Python next to the response. Its docs link opens the [docs site](docs-site.md) for Stats and Matchup. The other four endpoints go to the files in `doc/` on GitHub until the docs site covers them. It shortens long lists in the JSON, because a season replay is over 800 KB. Copy still gives the full response.
 
 ## 7. Color a team
 
@@ -107,7 +114,14 @@ Two teams can have jerseys that look alike, such as Kansas City and San Francisc
 
 CSS receives the colors as variables. An unknown team sets none, so the matchup falls back to green and purple.
 
-## 8. Change something
+## 8. Try the comparisons
+
+- Open [similar receivers](http://localhost:3000/playground?feature=similar&player=00-0036963&season=2025&week=13). Switch to Targets and Catches. Check the same names stay in order. Try Week 2 for no qualifying matches.
+- Open [Pittman in 2023](http://localhost:3000/playground?feature=absence&player=00-0036252&season=2023&week=12). Check the suggested teammate and compare the yellow bar with the weeks in `didNotPlay`.
+- Open [Chase without Burrow](http://localhost:3000/playground?feature=absence&player=00-0036900&season=2025&week=18&without=00-0036442). Compare the gray bars with `unknownWeeks`. Without Burrow shows n/a.
+- Click Next week several times quickly on Stats, then press Back. Check that Back returns to the original week. Use the range input’s Home key for Week 1.
+
+## 9. Change something
 
 - A new feature: add its choices to `fields` and its path to `toPath` in `url-state.ts`, a tab in `playground.tsx`, and a component in `results.tsx`.
 - Positions in the signals filter: `positions` in `url-state.ts`.
