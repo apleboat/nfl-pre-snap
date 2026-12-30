@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * GET /api/players/{playerId}/matchup?season=2025&week=10&includeActual=true
+ * GET /api/teams/{team}/players?season=2025&week=10
  * GET /api/teams/{team}/defense?season=2025&beforeWeek=10
  */
 @RestController
@@ -65,6 +66,15 @@ class MatchupController {
         if (weeks.isEmpty()) throw error(HttpStatus.NOT_FOUND, "Unknown player or season");
         return new SeasonReplay(playerId, season, replays.attach(season, weeks, includeActual,
                 m -> ReplayService.Request.from(m.player())));
+    }
+
+    @GetMapping("/api/teams/{team}/players")
+    List<TeamPlayerRepository.TeamPlayer> players(@PathVariable String team, @RequestParam int season,
+                                                  @RequestParam(required = false) Integer week) {
+        requireWeek(season, week == null ? 1 : week);
+        return service.teamPlayers(team, season, week)
+                .orElseThrow(() -> error(HttpStatus.NOT_FOUND,
+                        "No " + season + " schedule for team " + team));
     }
 
     @GetMapping("/api/teams/{team}/defense")

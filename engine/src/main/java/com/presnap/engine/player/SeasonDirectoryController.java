@@ -6,15 +6,20 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.presnap.engine.matchup.TeamPlayerRepository;
 
 /** Directory metadata only. The game cutoff is applied separately by the stats endpoint. */
 @RestController
 @Profile("!fixture")
 class SeasonDirectoryController {
     private final JdbcClient jdbc;
+    private final TeamPlayerRepository directory;
 
-    SeasonDirectoryController(JdbcClient jdbc) {
+    SeasonDirectoryController(JdbcClient jdbc, TeamPlayerRepository directory) {
+        this.directory = directory;
         this.jdbc = jdbc;
     }
 
@@ -24,6 +29,12 @@ class SeasonDirectoryController {
                 SELECT DISTINCT season FROM nfl.player_week
                 WHERE season_type = 'REG' AND season IS NOT NULL ORDER BY season DESC
                 """).query(Integer.class).list();
+    }
+
+    @GetMapping(value = "/api/seasons/{season}/players", params = "playerId")
+    List<PlayerRepository.Player> player(@PathVariable int season, @RequestParam String playerId,
+                                         @RequestParam(required = false) Integer week) {
+        return directory.player(playerId, season, week);
     }
 
     @GetMapping("/api/seasons/{season}/players")

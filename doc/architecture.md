@@ -45,9 +45,11 @@ flowchart TD
         CSV[("receiving_2025_sample.csv<br/>bundled resource")]
         RC --> RS --> RR --> NFL
         PC --> PS --> RR
-        MC["MatchupController<br/>GET /api/players/{id}/matchup, /similar-matchups and /replay<br/>GET /api/teams/{team}/defense"]
+        MC["MatchupController<br/>GET /api/players/{id}/matchup, /similar-matchups and /replay<br/>GET /api/teams/{team}/defense and /players"]
         MC --> MS[MatchupService] --> MR[MatchupRepository] --> NFL
         MS --> RS
+        MS --> TPR[TeamPlayerRepository] --> NFL
+        SDC["SeasonDirectoryController<br/>GET /api/seasons and /api/seasons/{season}/players"] --> TPR
         MS --> SMR[SimilarMatchupRepository] --> NFL
         MS --> SM[SimilarMatchups] --> S
         WC["WeeklySignalController<br/>GET /api/signals"]
@@ -114,6 +116,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/matchup/MatchupController.java` | `GET /api/players/{playerId}/matchup?season=2025&week=10` and `GET /api/teams/{team}/defense?season=2025&beforeWeek=10`. See the [matchup walkthrough](matchups.md) |
 | `src/main/java/com/presnap/engine/matchup/MatchupService.java` | Combines the opponent, its defense and the player's stats; handles byes and warnings |
 | `src/main/java/com/presnap/engine/matchup/MatchupRepository.java` | Finds the player's team, the scheduled opponent and the defense's earlier games |
+| `src/main/java/com/presnap/engine/matchup/TeamPlayerRepository.java` | Puts each player on their latest team before the cutoff and adds up earlier targets. Serves `GET /api/teams/{team}/players?season=2025&week=10` and the single player lookup `GET /api/seasons/{season}/players?playerId=...&week=10`. Without `week`, both cover the whole season |
 | `src/main/java/com/presnap/engine/matchup/ReplayService.java`, `ReplayRepository.java` | Look up the selected week's result when `includeActual=true`. Pregame code never calls them. See [replay](replay.md) |
 | `src/main/java/com/presnap/engine/matchup/ReplayComparison.java`, `ReplayOutcomes.java` | Compare nullable game values with earlier averages and describe signal, teammate and connection results |
 | `src/test/java/com/presnap/engine/matchup/ReplayComparisonTests.java`, `ReplayIT.java` | Test comparison rules, attendance statuses and season replay isolation |

@@ -76,6 +76,43 @@ class MatchupIT {
                 week, team, status);
     }
 
+    @Test
+    void teamPlayersUseOnlyEarlierRegularSeasonGamesAndTheLastTeam() throws Exception {
+        db.update("UPDATE nfl.player_week SET targets=week WHERE player_id='runner'");
+        db.update("UPDATE nfl.player_week SET team='LV',targets=99 WHERE player_id='runner' AND week=6");
+        db.update("INSERT INTO nfl.players(gsis_id,display_name,position) VALUES ('alpha','Alpha','QB'),('beta','Beta','TE')");
+        db.update("INSERT INTO nfl.rosters(gsis_id,season,team) VALUES ('alpha',2019,'DET'),('beta',2019,'DET')");
+        // Neither a later roster change nor a postseason box score can affect the earlier list.
+        roster(7, "LV", "ACT");
+        db.update("INSERT INTO nfl.schedules(game_id,season,week,game_type) VALUES ('post',2019,2,'POST')");
+        db.update("INSERT INTO nfl.player_week(player_id,game_id,season,week,season_type,team,targets) VALUES ('runner','post',2019,2,'POST','DET',500)");
+        String det = "/api/teams/DET/players?season=2019";
+        mvc.perform(get(det + "&week=1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Alpha", "Beta", "Test Runner")))
+                .andExpect(jsonPath("$[*].targets", contains(0, 0, 0)));
+        mvc.perform(get(det + "&week=3")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].targets", contains(3, 0, 0)));
+        mvc.perform(get(det + "&week=6")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].name", contains("Test Runner", "Alpha", "Beta")))
+                .andExpect(jsonPath("$[0].targets").value(10));
+        mvc.perform(get(det + "&week=7")).andExpect(jsonPath("$[*].name", contains("Alpha", "Beta")));
+        mvc.perform(get("/api/teams/OAK/players?season=2019")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].playerId").value("runner"))
+                .andExpect(jsonPath("$[0].position").value("RB"))
+                .andExpect(jsonPath("$[0].team").value("LV"))
+                .andExpect(jsonPath("$[0].targets").value(109));
+        mvc.perform(get("/api/seasons/2019/players?playerId=runner&week=6"))
+                .andExpect(jsonPath("$[0].team").value("DET"));
+    }
+
+    @Test
+    void teamPlayersCheckWeekSeasonAndTeamAgainstTheSchedule() throws Exception {
+        mvc.perform(get("/api/teams/DET/players?season=2019&week=19")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/teams/DET/players?season=2019&week=18")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/teams/DET/players?season=2099")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/teams/ZZ/players?season=2019")).andExpect(status().isNotFound());
+    }
+
     private ResultActions matchup(int week) throws Exception {
         return mvc.perform(get("/api/players/runner/matchup?season=2019&week=" + week));
     }
