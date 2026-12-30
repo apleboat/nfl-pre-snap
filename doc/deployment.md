@@ -129,7 +129,7 @@ With Docker the peer may be the bridge gateway. Verify the actual proxy address 
 
 For a local playground on another port, include it explicitly, for example `PRESNAP_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3002,http://127.0.0.1:3002`. CORS controls browser access. Command-line clients are not affected by it.
 
-Route `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**`, `/actuator/health` and `/api/**` through the same HTTPS host at its root. Do not route `/internal/**`. Point monitoring at `/actuator/health`. See the [walkthrough](public-api.md) for checks and limits.
+Route `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**`, `/actuator/health` and `/api/**` through the same HTTPS host at its root. If the website runs elsewhere, such as on Vercel, also route `POST /internal/api-keys`, which [creates free keys](api-keys.md#6-how-the-website-uses-keys). Route nothing else under `/internal/`. Point monitoring at `/actuator/health`. See the [walkthrough](public-api.md) for checks and limits.
 
 ## Before you host it publicly
 
@@ -137,5 +137,5 @@ Route `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**`, `
 - Database traffic is not encrypted. That is fine inside one Compose network, but use TLS if the database is on another machine.
 - `postgres`, `engine` and `scheduler` restart after a server reboot, as long as Docker itself starts at boot. On Linux, check with `systemctl is-enabled docker`. A service you stopped yourself stays stopped.
 - Set up backups. A Docker volume is not a backup.
-- The API needs a key. The playground, Try it and the engine's own research page send none, so they get 401 in this mode.
+- The API needs a key. The website's playground and Try it use the site's own key, `PRESNAP_PLAYGROUND_API_KEY`. The engine's own research page sends none, so it gets 401 in this mode.
 - To replace a deployment password, remove that account's `*_credentials` volume while the stack is down, then start again. Never remove `postgres_data`, which holds the database.

@@ -1,7 +1,7 @@
 export const languages = ["curl", "TypeScript", "Python"] as const;
 export type Language = (typeof languages)[number];
 
-/** The address in every example. It isn't live yet, so Try it sends its request to the configured API instead. */
+/** The address in every example. Try it sends its request through our own server instead, which adds the key. */
 export const docsBase = "https://api.presnap.dev/api/v1";
 
 /** One GET request as code. The hosted API needs a key, and a local one doesn't. `named` gives curl a BASE variable, and curl lines past `longest` characters are split. */

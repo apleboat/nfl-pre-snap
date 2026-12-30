@@ -28,6 +28,7 @@
 .heroCopy h1 span { color: var(--green-on-color); }
 .heroCopy h1 + p { max-width: 490px; margin: 12px auto 20px; color: var(--soft); font-size: var(--lead); line-height: var(--lead-line); letter-spacing: -0.015em; }
 .heroCopy .actions { justify-content: center; gap: 12px; }
+:is(.heroCopy h1 + p, .questions p, .finalCopy p) a { color: var(--green-on-color); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .stage { position: relative; padding-top: 96px; }
 .stage > div:last-child { width: 816px; margin-inline: auto; }
 

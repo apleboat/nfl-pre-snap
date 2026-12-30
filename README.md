@@ -131,7 +131,7 @@ cp -n .env.example .env.local
 npm run dev
 ```
 
-Open [the preview](http://localhost:3000/) or [the development playground](http://localhost:3000/playground). The playground uses `NEXT_PUBLIC_API_URL` and redirects home in production.
+Open [the preview](http://localhost:3000/) or [the development playground](http://localhost:3000/playground). The playground reaches the engine at `NEXT_PUBLIC_API_URL` through the site's own server.
 
 ## Verify a change
 

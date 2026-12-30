@@ -101,6 +101,8 @@ const others: Record<string, string> = {
   "FAQ": "/faq",
   playground: "/playground",
   "your key": "/docs/authentication",
+  "Get a free API key": "/get-key",
+  "free API key": "/get-key",
   "run locally": "/docs/run-locally",
   "run it locally": "/docs/run-locally",
   "Data Credits": "/data-credits",

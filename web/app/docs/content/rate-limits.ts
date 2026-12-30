@@ -71,6 +71,6 @@ def get(url):
     return res.json()`,
     } },
     { type: "section", title: "Send fewer requests", text: "Use [Season replay] to get all 18 weeks in one request instead of 18.\n\nSave the answers for past seasons. They rarely change." },
-    { type: "note", title: "Need more?", text: "Builder and Pro have higher limits. The [FAQ] has the prices. If you [run it locally], there is no limit." },
+    { type: "note", title: "Need more?", text: "Builder and Pro will have higher limits. They are planned, so email [support@presnap.dev] for early access. The [FAQ] has the prices. If you [run it locally], there is no limit." },
   ],
 } satisfies Page;

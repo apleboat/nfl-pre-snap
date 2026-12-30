@@ -16,6 +16,7 @@ type Problem = { field?: string; text: string };
 
 const names: Record<number, string> = {
   200: "OK", 400: "Bad Request", 401: "Unauthorized", 404: "Not Found", 429: "Too Many Requests", 500: "Internal Server Error",
+  503: "Service Unavailable",
 };
 
 /** Which field an API message is about, and what to do there. The first match wins. */
@@ -57,7 +58,7 @@ export default function TryIt({ path, fields, example }: NonNullable<Page["api"]
     setProblem(undefined);
     try {
       if (!apiUrl) throw new Error("This page isn’t connected to an API yet.");
-      const response = await fetch(`${apiUrl}/api/v1${filled}`, { signal: AbortSignal.timeout(10_000) });
+      const response = await fetch(`/api/playground/api/v1${filled}`, { signal: AbortSignal.timeout(10_000) });
       const data = JSON.parse(await response.text());
       setAnswer({
         status: `${response.status} ${names[response.status] ?? response.statusText}`.trim(),

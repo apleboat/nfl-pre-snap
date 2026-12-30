@@ -264,7 +264,8 @@ The [homepage walkthrough](homepage.md) covers how to run the page, follow a req
 - **System status:** the footer reads the engine's `/actuator/health` once, when it comes near the screen. The answer includes the database but no details.
 - **Artwork:** `illustrations.tsx` has the drawings. `hero-stadium.tsx` places them from 1200px up at a fixed size, and `stadium.tsx` scales them as one picture on smaller screens and on the coming soon page. Below 1200px, the demo card sits under the players.
 - **Page width and type:** The homepage and playground cap content at 1184px. The docs use the full window. All three use the responsive type variables in `globals.css`. The shared width is `--page-width` in `globals.css`, used by the nav, footer, playground and homepage sections. Phone layouts start at 760px.
-- **API address:** `NEXT_PUBLIC_API_URL`. If you host the page on a new origin, add that origin to the engine’s `PRESNAP_ALLOWED_ORIGINS`. An HTTPS page needs an HTTPS API URL.
+- **Requests:** `playground-client.ts` calls `/api/playground/...`, a server route that adds the site's API key. `/get-key` creates free keys through `/api/keys`. `api/guards.ts` limits visitors for both. See [how the website uses keys](api-keys.md#6-how-the-website-uses-keys).
+- **API address:** `NEXT_PUBLIC_API_URL`, used by those routes and by the footer's status. If you host the page on a new origin, add that origin to the engine’s `PRESNAP_ALLOWED_ORIGINS`. An HTTPS page needs an HTTPS API URL.
 
 ### Playground
 
@@ -283,8 +284,8 @@ The [docs site walkthrough](docs-site.md) follows a page from its address to the
 - **Words:** one file per page in `content/`, made of blocks. No layout code.
 - **Pages:** `nav.ts` is the only list of pages. `[[...slug]]/page.tsx` serves all of them.
 - **Drawing:** `blocks.tsx`, `figures.tsx`, `code-block.tsx` and `examples.tsx`. `objects.tsx` draws the rows that open and close on the Objects page.
-- **Try it:** `try-it.tsx` sends a real request to `NEXT_PUBLIC_API_URL`. Sample code shows the planned `https://api.presnap.dev/api/v1` and an `X-API-Key` header.
-- **API address:** the site writes every path as `/api/v1/...`. The browser adds `NEXT_PUBLIC_API_URL` in front and sends it as is.
+- **Try it:** `try-it.tsx` sends a real request through `/api/playground/...`. Sample code shows the planned `https://api.presnap.dev/api/v1` and an `X-API-Key` header.
+- **API address:** the site writes every path as `/api/v1/...`. The browser adds `/api/playground` in front, and the server route swaps that for `NEXT_PUBLIC_API_URL`.
 - **Search and copy:** `search-dialog.tsx` and `markdown.ts` read the same content files.
 
 ## Stack

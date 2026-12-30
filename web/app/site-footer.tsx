@@ -12,6 +12,7 @@ const columns = [
     title: "Product",
     links: [
       { label: "Playground", href: "/playground" },
+      { label: "Get a free API key", href: "/get-key" },
       { label: "Docs", href: "/docs" },
       { label: "API reference", href: "/docs/api/search-players" },
       { label: "Quickstart", href: "/docs/quickstart" },

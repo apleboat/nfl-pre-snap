@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Minus, Plus, Star } from "lucide-react";
 import type { Matchup, ReplayWeek } from "./api-types";
 import DemoCard from "./demo-card";
+import RichText from "./docs/rich-text";
 import matchupJson from "./examples/matchup.json";
 import replayJson from "./examples/replay.json";
 import HeroStadium from "./hero-stadium";
@@ -46,7 +47,7 @@ export function Hero() {
         </h1>
         <p>
           Player trends, matchups, and role changes using only games played
-          before the week you pick. A JSON API with a free plan.
+          before the week you pick. A JSON API with a <Link href="/get-key">free API key</Link>.
         </p>
         <div className={styles.actions}>
           <Link className="action primary" href="/playground">
@@ -262,7 +263,7 @@ export function DataCoverage() {
 
 const questions = [
   { question: "Is it live data?", answer: "No. Stats arrive after games are played, and the league can correct them later." },
-  { question: "Is it free?", answer: "Yes, for personal use. The free plan starts at 5,000 requests a month with an API key. You can try the playground without a key. Paid plans allow commercial use and more requests." },
+  { question: "Is it free?", answer: "Yes, for personal use. [Get a free API key] for 5,000 requests a month. You can try the playground without a key. Paid plans with commercial use and more requests are planned." },
   { question: "Does it give betting picks?", answer: "No. It shows what happened before a week. It doesn’t predict results or suggest bets." },
   { question: "Where does the data come from?", answer: "nflverse, a public collection of NFL data. The API uses its box scores, plays, snap counts and schedules." },
 ];
@@ -275,7 +276,7 @@ export function Questions() {
         {questions.map(({ question, answer }, index) => (
           <details key={question} open={index < 2}>
             <summary>{question}<Plus aria-hidden size={20} /><Minus aria-hidden size={20} /></summary>
-            <p>{answer}</p>
+            <p><RichText text={answer} /></p>
           </details>
         ))}
       </div>
@@ -319,7 +320,7 @@ export function FinalCall() {
       <div className={`page-width ${styles.finalCopy}`}>
         <h2 id="final-title">Ready, set, <br />request.</h2>
         <p>
-          Try it in the playground without a key, then use yours to build.
+          Try it in the playground without a key, then <Link href="/get-key">get a free API key</Link> to build.
         </p>
         <div className={styles.actions}>
           <Link className="action primary" href="/playground">Try the API</Link>

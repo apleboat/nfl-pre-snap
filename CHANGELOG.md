@@ -15,5 +15,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sample sizes (`sampleSize`) and warnings about data limitations (`warnings`) in player stats, matchup and team defense responses.
 - RFC 9457 `ProblemDetail` errors with a machine-readable `code`, such as `PLAYER_NOT_FOUND`. Rate-limited requests also get a `Retry-After` header.
 - API keys in the `X-API-Key` header, with a per-minute limit and a monthly quota for each key. Responses show what is left in `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-Requests-Remaining`.
+- Free Starter keys at `/get-key`, with an email address. The playground and the docs' Try it forms work without a key.
 - Automated post-game data refresh and a Docker Compose scheduler that imports new and corrected nflverse data.
 - Open-source release: server code under [AGPL-3.0](LICENSE), and code samples and SDKs under [MIT](LICENSE-MIT). The underlying data has its own licenses, described in [DATA_NOTICE.md](DATA_NOTICE.md).

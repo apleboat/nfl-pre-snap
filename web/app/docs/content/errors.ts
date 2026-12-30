@@ -25,7 +25,7 @@ export default {
   "instance": "/api/v1/players/00-0036963/stats",
   "code": "INVALID_PARAMETER"
 }` },
-    { type: "section", title: "401 Unauthorized", text: "The key is missing (`MISSING_API_KEY`), or it is unknown or no longer active (`INVALID_API_KEY`). [Authentication] shows how to send it." },
+    { type: "section", title: "401 Unauthorized", text: "The key is missing (`MISSING_API_KEY`), or it is unknown or no longer active (`INVALID_API_KEY`). [Authentication] shows how to send it. No key yet? [Get a free API key]." },
     { type: "code", status: "401 Unauthorized", code: `{
   "type": "about:blank",
   "status": 401,

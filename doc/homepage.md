@@ -16,7 +16,7 @@ docker compose up --build -d
 npm --prefix web run dev
 ```
 
-`NEXT_PUBLIC_API_URL` in `web/.env.local` must be `http://localhost:8080`. Use `localhost` in the browser too, because the engine only accepts browser requests from the addresses listed in `ApiCorsConfiguration`.
+`NEXT_PUBLIC_API_URL` in `web/.env.local` must be `http://localhost:8080`. The site's server sends the API requests. Use `localhost` in the browser too, because the footer's status check goes straight to the engine, which only accepts the addresses in `PRESNAP_ALLOWED_ORIGINS`.
 
 ## 2. Follow the page from top to bottom
 
@@ -30,7 +30,7 @@ Two kinds of components are at work:
 ## 3. Follow one request
 
 1. Pick a preset. `demo-card.tsx` keeps the preset and week as **state**, which is data React remembers between renders. The request path is computed from that state, so the request bar always shows what Run will send.
-2. Press Run. `request` in `playground-client.ts` calls the engine and stops waiting after 10 seconds.
+2. Press Run. `request` in `playground-client.ts` calls the engine through the site's own [server route](api-keys.md#6-how-the-website-uses-keys) and stops waiting after 10 seconds.
 3. In the engine, the request goes from a controller to a service to a repository, which reads PostgreSQL. The answer comes back as JSON.
 4. The card saves the answer under the exact path that asked for it, then draws whichever answer matches the current path.
 

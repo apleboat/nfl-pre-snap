@@ -4,7 +4,7 @@ export default {
   title: "Quickstart",
   lead: "Make your first request in a few minutes. All you need is an API key.",
   blocks: [
-    { type: "section", title: "Before you start", text: "Save your key in the terminal you will use. [Authentication] explains how keys work." },
+    { type: "section", title: "Before you start", text: "[Get a free API key] with your email address. Then save it in the terminal you will use. [Authentication] explains how keys work." },
     { type: "code", title: "Terminal", code: `export PRESNAP_KEY="your-key"` },
     { type: "section", title: "1. Find a player", text: "Search by any part of a name. Capitals, accents and punctuation don’t matter, so `amon ra` finds Amon-Ra. Use enough of the name, because `amon` alone also finds every Damon." },
     { type: "request", path: "/players?name=amon%20ra" },

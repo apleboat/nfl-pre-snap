@@ -61,7 +61,7 @@ The **Project** pages repeat three Markdown files in the repository root: `CONTR
 `try-it.tsx` sends a real GET when someone presses **Send request**.
 
 - The sample code shows `https://api.presnap.dev/api/v1`, the planned public address, with an `X-API-Key` header.
-- The request goes to `NEXT_PUBLIC_API_URL` plus the same `/api/v1/...` path.
+- The request goes to `/api/playground/api/v1/...` on our own site, which adds the site's API key and passes it on to `NEXT_PUBLIC_API_URL`. [API keys](api-keys.md#6-how-the-website-uses-keys) explains this step.
 - An API error appears in the response box, and its message appears under the field that caused it.
 - Long lists are shortened on screen. Copy gives the full answer.
 
@@ -103,11 +103,10 @@ npm run build
 
 ## 10. Before release
 
-- There is no signup page. [Create keys](api-keys.md) with the internal endpoint.
-- The playground and Try it send no key. A deployed engine requires one, so both get 401 `MISSING_API_KEY` until the site has a way in.
+- Set the site's [server variables](api-keys.md#6-how-the-website-uses-keys), or Try it and `/get-key` answer 503.
 - The response examples show today's fields. The FAQ says `meta.sampleSize` and `meta.warnings`, so update the examples from real v1 answers.
 - `api.presnap.dev` doesn't answer yet. A local engine answers under `/api/v1`.
-- Allow the public docs address in `ApiCorsConfiguration`, or the browser will block Send request. **CORS** is the rule that decides which sites may read an API from the browser.
+- Add the public site address to the engine's `PRESNAP_ALLOWED_ORIGINS`, or the browser will block the footer's status check. **CORS** is the rule that decides which sites may read an API from the browser. Send request doesn't need it.
 - The last import date in `content/coverage.ts` and `lastSeason` in `content/seasons.ts` are typed by hand.
 - `openapi.json` and `llms.txt` are left out.
 - Remove the `redirect("/")` line in `[[...slug]]/page.tsx` to publish the docs.
