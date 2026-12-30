@@ -122,7 +122,7 @@ export default function TryIt({ path, fields, example }: NonNullable<Page["api"]
           </p>
         </div>
       </form>
-      <CodeBlock code={requestCode(filled, { named: true })} />
+      <CodeBlock code={requestCode(filled, { named: true, longest: 48 })} />
       {answer
         ? <CodeBlock status={answer.status} code={answer.body} copy={answer.full} />
         : <CodeBlock title="Example response" code={example} />}

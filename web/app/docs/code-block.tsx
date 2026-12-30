@@ -18,9 +18,9 @@ function Highlighted({ text }: { text: string }) {
       : part);
 }
 
-/** Lets the keyboard scroll the code, only when it is wider than its box. */
+/** Lets the keyboard scroll the code, only when it doesn’t fit its box. */
 function scrollable(box: HTMLPreElement | null) {
-  if (box && box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+  if (box && (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight)) box.tabIndex = 0;
 }
 
 export default function CodeBlock({ code, title, status, copy, flush }: {

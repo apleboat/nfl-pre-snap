@@ -8,7 +8,7 @@ export const requests = [
     detail: "Search by full or partial name.",
     endpoint: "/api/players",
     description: "Search for players by name",
-    docs: "/docs#player-search",
+    docs: "/docs/api/search-players",
   },
   {
     label: "Receiving log",
@@ -17,7 +17,7 @@ export const requests = [
     detail: "Use the receivingLogUrl from the result.",
     endpoint: "/api/players/{playerId}/receiving",
     description: "Get season totals and weekly stats",
-    docs: "/docs#receiving-log",
+    docs: "/docs/api/player-stats",
   },
 ];
 
@@ -25,21 +25,21 @@ export const requests = [
 export const homePath = "/dev";
 export const githubUrl = "https://github.com/ryukk15/nfl-pre-snap";
 
-/** The homepage API reference. Rows without their own docs section open the top of /docs. */
+/** The homepage API reference. Rows without their own docs page open the start of the docs. */
 export const endpointGroups = [
   {
     name: "Players",
     about: "Who they are and how they’ve played",
     endpoints: [
-      { path: "/api/players", text: "Search by name", docs: "/docs#player-search" },
-      { path: "/api/players/{playerId}/stats", text: "Season totals, last 3 and last 5 games", docs: "/docs#trends" },
+      { path: "/api/players", text: "Search by name", docs: "/docs/api/search-players" },
+      { path: "/api/players/{playerId}/stats", text: "Season totals, last 3 and last 5 games", docs: "/docs/api/player-stats" },
     ],
   },
   {
     name: "Research",
     about: "What you could have known before a week",
     endpoints: [
-      { path: "/api/players/{playerId}/matchup", text: "A player and the defense they face", docs: "/docs" },
+      { path: "/api/players/{playerId}/matchup", text: "A player and the defense they face", docs: "/docs/api/matchup" },
       { path: "/api/teams/{team}/defense", text: "What a defense allowed in earlier games", docs: "/docs" },
       { path: "/api/players/{playerId}/similar-matchups", text: "How similar players did against that defense", docs: "/docs" },
       { path: "/api/players/{playerId}/teammate-absence", text: "Games with and without a teammate", docs: "/docs" },

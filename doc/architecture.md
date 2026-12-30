@@ -243,7 +243,7 @@ The [homepage walkthrough](homepage.md) covers how to run the page, follow a req
 
 - **Demo card:** `demo-card.tsx` sends one of three preset requests and stores each answer under its request path. Before a request it shows a saved engine response from `examples/`, labeled Example.
 - **Shared with the playground:** `site-nav.tsx`, `request-bar.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-chart.tsx`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
-- **On every page except Coming soon:** `site-footer.tsx`. Changelog, Terms of service, Privacy policy and Data credits are left out until those pages exist.
+- **On every page except Coming soon:** `site-footer.tsx`. Terms of service, Privacy policy and Data credits are left out until those pages exist.
 - **Artwork:** `stadium.tsx` and `illustrations.tsx`. Below 1200px, the demo card sits under the players. Phone layouts start at 760px.
 - **API address:** `NEXT_PUBLIC_API_URL`. If you host the page on a new origin, add that origin to `ApiCorsConfiguration` in the engine. An HTTPS page needs an HTTPS API URL.
 
@@ -255,6 +255,16 @@ The [playground walkthrough](playground.md) follows a request from the URL to th
 - **Requests:** `use-request.ts` ties each answer to the request that asked for it, so a slow answer can't replace a newer one.
 - **Results:** `results.tsx` draws matchup, stats, signals and replay. `teams.ts` holds the team colors for the result, its charts and the helmets.
 - **Not built yet:** Similar matchups and Teammate absence.
+
+### Docs site
+
+The [docs site walkthrough](docs-site.md) follows a page from its address to the screen. The code is in `web/app/docs/`.
+
+- **Words:** one file per page in `content/`, made of blocks. No layout code.
+- **Pages:** `nav.ts` is the only list of pages. `[[...slug]]/page.tsx` serves all of them.
+- **Drawing:** `blocks.tsx`, `figures.tsx`, `code-block.tsx` and `examples.tsx`.
+- **Try it:** `try-it.tsx` sends a real request to `NEXT_PUBLIC_API_URL`. Sample code shows the planned `https://api.presnap.dev/v1`.
+- **Search and copy:** `search-dialog.tsx` and `markdown.ts` read the same content files.
 
 ## Stack
 

@@ -57,13 +57,25 @@ The list itself is [`menu.tsx`](../web/app/menu.tsx). Season, position and team 
 
 ## 4. Pick a week
 
-[`week-field.tsx`](../web/app/playground/week-field.tsx) draws the season as a strip of 18 weeks. Weeks before the green line count. Later weeks stay dark, because the answer can't use them.
+[`week-field.tsx`](../web/app/playground/week-field.tsx) draws the season as a football field with 18 weeks. The first down marker stands before the chosen week. Weeks to its left count. Later weeks stay dark, because the answer can't use them.
 
-The weeks are **radio buttons** with the round dot hidden. A group of radio buttons already means "pick one", so the browser handles the arrow keys, the focus and the screen reader text. Signals disables Weeks 1 to 8 and says why, and the arrow keys skip them. Replay covers every week, so its strip is lit and has nothing to press.
+Pointing at a week is only a **preview**. The crew runs the marker there, and the weeks change one by one as it passes them. Clicking, or letting go after a drag, sets the week in the draft. Moving the mouse away runs the marker back.
 
-The line has a handle, and pointing at a week shows where the line would go, so the strip doesn't look like a picture. Dragging needs no extra state: while the mouse button is down, each week the pointer enters becomes the picked one.
+Three things decide what you see:
 
-A week needs 44px to be easy to tap. Below 960px, 18 of them no longer fit, so the arrows come back and the strip only shows what counts.
+- `week` is the week that's set. It belongs to `playground.tsx`, which builds the request from it.
+- The **goal** is where the marker should go: the previewed week, or else the set week.
+- `--at` is where the marker is now. The colors, the week number and the text all follow it.
+
+[`use-run.ts`](../web/app/playground/use-run.ts) moves the marker with a **spring**: the further away the goal is, the harder it pulls. This one is critically damped, which means it arrives as fast as it can without bouncing. It keeps its speed when the goal changes, so changing your mind mid-run bends the run instead of restarting it. A drag skips the spring, so the marker stays exactly under the pointer.
+
+The marker moves on every frame, but React only renders when the week, pose or direction changes. In between, `use-run.ts` writes `--at` straight to the field, and CSS moves the marker.
+
+The keyboard and screen readers use a **range input**, the browser's own slider, which is there but invisible. It already handles the arrow keys, Home and End, and it can't go below Week 9 in Signals. With reduced motion turned on, the marker moves without running. Replay covers every week, so its field is all green and has nothing to press.
+
+[`chain-crew.tsx`](../web/app/playground/chain-crew.tsx) holds the crew's pixels, exported from the ChainCrew component in Paper. If the art changes there, export it again instead of editing the paths.
+
+Below 960px the week arrows come back, because 18 weeks no longer fit at a size that is easy to tap. Tapping and dragging the field still work.
 
 ## 5. Follow one request
 
@@ -85,7 +97,7 @@ The last step stops a slow answer from replacing a newer one.
 
 A null average draws no number. A real zero shows as `0`. "none" means the player has no game that week. The stats response doesn't say whether that was a bye or a missed game, so the page doesn't guess.
 
-`code-panel.tsx` shows the request as curl, JavaScript or Python next to the response. Its docs link goes to the files in `doc/` on GitHub for Matchup, Signals and Replay, until the docs page covers them. It shortens long lists in the JSON, because a season replay is over 800 KB. Copy still gives the full response.
+`code-panel.tsx` shows the request as curl, JavaScript or Python next to the response. Its docs link opens the [docs site](docs-site.md) for Stats and Matchup. Signals and Replay go to the files in `doc/` on GitHub until the docs site covers them. It shortens long lists in the JSON, because a season replay is over 800 KB. Copy still gives the full response.
 
 ## 7. Color a team
 

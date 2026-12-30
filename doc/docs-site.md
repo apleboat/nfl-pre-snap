@@ -1,0 +1,94 @@
+# Docs site walkthrough
+
+The docs site teaches people to use the PRESNAP API: how to send a first request, what the pregame cutoff does, and what every field means. It replaces the old single page at `/docs`. The homepage shows what PRESNAP is, the playground lets people ask a question, and the docs help them build with the answer. The words live apart from the layout, so later content changes don't touch any page code.
+
+It renders at `/docs` during local development. Production builds redirect every docs page to `/` until release.
+
+## 1. Run it
+
+Start the engine and the web app, then open http://localhost:3000/docs.
+
+```sh
+docker compose up --build -d
+```
+
+```sh
+npm --prefix web run dev
+```
+
+The pages work without the engine. Only **Send request** needs it.
+
+## 2. Follow a page from its address to the screen
+
+Open `/docs/pregame-cutoff`.
+
+1. Next.js opens `web/app/docs/[[...slug]]/page.tsx`. The double brackets make this an **optional catch-all route**: one file answers `/docs` and every address below it.
+2. The file looks the address up in `content/index.ts`, which matches each address to a page file. An address that isn't there is a 404.
+3. `content/pregame-cutoff.ts` holds the title, the lead and a list of **blocks**. A block is a small object such as a section, table, note or code sample.
+4. `blocks.tsx` draws each block. `figures.tsx` draws the week strip, the bar chart and the season blocks.
+5. `layout.tsx` adds the header, sidebar and footer around every page.
+
+## 3. Change the words
+
+Edit the page's file in `web/app/docs/content/`. Text understands two marks:
+
+- Backticks around `code`.
+- Square brackets around a page's name, such as `[Sample sizes]`, make a link. A misspelled name stops the page with an error, so a broken link can't go unnoticed.
+
+To add a page:
+
+1. Create its file in `content/`.
+2. Add its address to `content/index.ts`.
+3. Add its name to `nav.ts`.
+
+`nav.ts` is the only list of pages. The sidebar, phone menu, search, links and previous/next buttons all read it. Pages that are planned but not written are named there too. Their names show as plain text until the page exists.
+
+## 4. Pick a language once
+
+`use-language.ts` saves the chosen language in **localStorage**, a small store the browser keeps for each site. Every code sample listens to it, so choosing Python changes all of them, on every page and after a reload.
+
+`request-code.ts` writes the curl, TypeScript and Python versions of a request from its path. Most samples need only the path.
+
+## 5. Send a real request
+
+`try-it.tsx` sends a real GET when someone presses **Send request**.
+
+- The sample code shows `https://api.presnap.dev/v1`, the planned public address.
+- The request goes to `NEXT_PUBLIC_API_URL` plus `/api/...`, the address that works today.
+- An API error appears in the response box, and its message appears under the field that caused it.
+- Long lists are shortened on screen. Copy gives the full answer.
+
+## 6. Search and copy
+
+- **Search:** ⌘K, Ctrl+K or a click opens `search-dialog.tsx`. The text of the pages loads the first time it opens, so it doesn't slow down normal reading. `find-entries.ts` puts matches in headings above matches in the text.
+- **Copy page:** `markdown.ts` turns the same blocks into Markdown, with the code in all three languages.
+
+## 7. Sizes
+
+| Width | What changes |
+| --- | --- |
+| Above 1240px | Sidebar, page and right column |
+| 961 to 1240px | The page list goes away and Try it moves under the endpoint |
+| 761 to 960px | The sidebar moves into the menu |
+| 760px and below | Smaller type, and each table row becomes a stack |
+
+## 8. Check your work
+
+From `web/`:
+
+```sh
+node --test app/docs/docs.test.mjs
+```
+
+```sh
+npm run build
+```
+
+## 9. Before release
+
+- Rate limits, the `429` answers and the single error shape are described but not built in the engine.
+- `/v1` and `api.presnap.dev` don't answer yet. This includes the `/v1` address on the Run it locally page.
+- Allow the public docs address in `ApiCorsConfiguration`, or the browser will block Send request. **CORS** is the rule that decides which sites may read an API from the browser.
+- The last import date in `content/coverage.ts` and `lastSeason` in `content/seasons.ts` are typed by hand.
+- `openapi.json`, `llms.txt` and the undrawn pages are left out.
+- Remove the `redirect("/")` line in `[[...slug]]/page.tsx` to publish the docs.

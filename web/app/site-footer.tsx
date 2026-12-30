@@ -4,15 +4,15 @@ import PresnapLogo from "./presnap-logo";
 import { githubUrl, homePath } from "./requests";
 import styles from "./site-footer.module.css";
 
-// Left out until their pages exist: Changelog, Terms of service, Privacy policy and Data credits.
+// Left out until their pages exist: Terms of service, Privacy policy and Data credits.
 const columns = [
   {
     title: "Product",
     links: [
       { label: "Playground", href: "/playground" },
       { label: "Docs", href: "/docs" },
-      { label: "API reference", href: `${homePath}#api-reference` },
-      { label: "Quickstart", href: `${homePath}#quickstart` },
+      { label: "API reference", href: "/docs/api/search-players" },
+      { label: "Quickstart", href: "/docs/quickstart" },
     ],
   },
   {
@@ -27,7 +27,7 @@ const columns = [
   {
     title: "Data",
     links: [
-      { label: "Coverage", href: `${homePath}#coverage` },
+      { label: "Coverage", href: "/docs/coverage" },
       { label: "Data sources", href: "https://github.com/nflverse" },
       { label: "Questions", href: `${homePath}#questions` },
     ],
@@ -37,6 +37,7 @@ const columns = [
     links: [
       { label: "GitHub", href: githubUrl },
       { label: "Support", href: `${githubUrl}/issues` },
+      { label: "Changelog", href: "/docs/changelog" },
     ],
   },
 ];

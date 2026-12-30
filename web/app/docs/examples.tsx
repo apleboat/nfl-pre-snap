@@ -21,7 +21,7 @@ export default function Examples({ tasks }: { tasks: Task[] }) {
         ))}
       </div>
       <div>
-        <CodeBlock flush code={requestCode(path, { named: true })} />
+        <CodeBlock flush code={requestCode(path, { named: true, longest: 60 })} />
         <CodeBlock flush status="200 OK" code={response} />
       </div>
     </div>

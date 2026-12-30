@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import CodeTabs, { Code, samples } from "../code-tabs";
 import CopyButton from "../copy-button";
+import { outline } from "../outline";
 import { githubUrl } from "../requests";
 import styles from "./playground.module.css";
 import type { Feature } from "./url-state";
@@ -15,27 +16,13 @@ const tabs = [
   { id: "python", label: "Python" },
 ] as const;
 
-// Until the docs page covers these three, their docs are the files in the repository.
+// Until the docs site covers signals and replay, their docs are the files in the repository.
 const docs: Record<Feature, { name: string; href: string }> = {
-  stats: { name: "Stats", href: "/docs#trends" },
-  matchup: { name: "Matchup", href: `${githubUrl}/blob/main/doc/matchups.md` },
+  stats: { name: "Stats", href: "/docs/api/player-stats" },
+  matchup: { name: "Matchup", href: "/docs/api/matchup" },
   signals: { name: "Signals", href: `${githubUrl}/blob/main/doc/signals.md` },
   replay: { name: "Replay", href: `${githubUrl}/blob/main/doc/replay.md` },
 };
-
-/** Prints JSON with long parts cut to "…", because a full answer can run to thousands of lines. */
-export function outline(value: unknown, indent = ""): string {
-  const inner = `${indent}  `;
-  if (Array.isArray(value)) {
-    if (!value.some((item) => typeof item === "object" && item)) return JSON.stringify(value).replaceAll(",", ", ");
-    const more = value.length > 1 ? `,\n${inner}… ${value.length - 1} more` : "";
-    return `[\n${inner}${outline(value[0], inner)}${more}\n${indent}]`;
-  }
-  if (typeof value !== "object" || !value) return JSON.stringify(value);
-  const lines = Object.entries(value).map(([key, item]) =>
-    `${inner}${JSON.stringify(key)}: ${key === "boxScore" && item ? "{ … }" : outline(item, inner)}`);
-  return lines.length ? `{\n${lines.join(",\n")}\n${indent}}` : "{}";
-}
 
 export default function CodePanel({ feature, path, body, data }: {
   feature: Feature;

@@ -4,16 +4,13 @@ export type Language = (typeof languages)[number];
 /** The address in every example. It isn't live yet, so Try it sends its request to the configured API instead. */
 export const docsBase = "https://api.presnap.dev/v1";
 
-/** Fits the width of the reading column. */
-const LONGEST = 80;
-
-/** One GET request as code. `named` gives curl a BASE variable too, for narrow boxes. */
-export function requestCode(path: string, { base = docsBase, named = false } = {}): Record<Language, string> {
+/** One GET request as code. `named` gives curl a BASE variable, and curl lines past `longest` characters are split. */
+export function requestCode(path: string, { base = docsBase, named = false, longest = 80 } = {}): Record<Language, string> {
   const [route, query] = path.split("?");
   const more = query ? `\n    + "?${query}"` : "";
   const line = `curl "${named ? "$BASE" : base}${path}"`;
   // A backslash at the end of a line continues the address on the next one.
-  const curl = query && (named ? path.length > 48 : line.length > LONGEST) ? line.replace("?", "\\\n?") : line;
+  const curl = query && line.length > longest ? line.replace("?", "\\\n?") : line;
   return {
     curl: named ? `BASE="${base}"\n\n${curl}` : curl,
     TypeScript: `const base = "${base}";\n\nconst res = await fetch(\n  base + "${route}"${more}\n);\nconst data = await res.json();`,

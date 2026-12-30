@@ -20,7 +20,7 @@ import {
   clampWeek, defaults, firstWeek, merge, parse, positions, toHref, toPath, type Choice,
 } from "./url-state";
 import { useRequest } from "./use-request";
-import { EveryWeek, WeekStepper, WeekStrip } from "./week-field";
+import { EveryWeek, EveryWeekBox, WeekPicker, WeekStepper } from "./week-field";
 import styles from "./playground.module.css";
 
 const features = [
@@ -130,16 +130,9 @@ export default function Playground() {
               options={seasons.map((season) => ({ id: String(season), label: String(season) }))}
               onChange={(season) => change({ season: Number(season) })}
             />
-            {shown.feature === "replay" ? (
-              <div className={styles.week}>
-                <span>Week</span>
-                <p className={styles.stepper}>Every week</p>
-              </div>
-            ) : (
-              <WeekStepper {...weekField} />
-            )}
+            {shown.feature === "replay" ? <EveryWeekBox /> : <WeekStepper {...weekField} />}
           </div>
-          {shown.feature === "replay" ? <EveryWeek /> : <WeekStrip {...weekField} />}
+          {shown.feature === "replay" ? <EveryWeek /> : <WeekPicker {...weekField} />}
         </div>
         <RequestBar base={base} path={next}>
           <CopyButton iconOnly key={next} text={`${base}${next}`} label="Copy URL" />
