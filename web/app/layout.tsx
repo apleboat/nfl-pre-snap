@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import { Agentation } from "agentation";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </nav>
         {children}
         <ScrollTop />
+        <Analytics />
         {process.env.NODE_ENV === "development" && <Agentation />}
       </body>
     </html>
