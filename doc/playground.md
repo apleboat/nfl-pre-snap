@@ -74,6 +74,22 @@ Pointing at a week is only a **preview**. The chain crew runs there and the sign
 
 On a first visit, a bubble says "Drag to change the week" and the crew steps one week back and returns. Both stop for good after the first move, which the browser remembers in **localStorage**, a small store that survives closing the page.
 
+### The week being played now
+
+The season in progress has one more marker. A white "This week" tag stands on a pole at the current week. Going back leaves the pole where it is and pulls the chain out from it, like a loss of yards. The weeks given up turn brown and say how many weeks back you are. Coming forward turns them green again. Clicking the tag returns to the current week, and with the sign already there the tag joins it. Finished seasons have no tag, no chain at rest and no brown weeks.
+
+The page can't know the current week by itself, so it asks once:
+
+1. `useCurrentWeek` in [`playground.tsx`](../web/app/playground/playground.tsx) requests `/api/seasons/current`, which answers `{"season": 2026, "week": 17}`.
+2. [`SeasonDirectoryController`](../engine/src/main/java/com/presnap/engine/player/SeasonDirectoryController.java) finds the next regular-season game in `nfl.schedules`, counting games today in US Eastern time, and returns its week. Week 17 therefore starts the day after Week 16's last game and lasts through its own last game. If no game is within seven days, the season is over or hasn't started, and both values are null.
+3. If the answer is for the season you picked, `WeekPicker` gets it as `current`. For any other season, or if the request fails, `current` is undefined and the picker works as it does for a finished season.
+
+`tagAt` in `week-field.tsx` works out from the field's width whether the tag fits beside the sign. If it doesn't, which is common on phones, the text at the top says it instead, like "1 week back. Data through Week 15". The tag is also a button, so Tab and Enter reach it.
+
+To try it, open [Week 12 of 2026](http://localhost:3000/playground?feature=stats&player=00-0036963&season=2026&week=12) and click the tag. Then switch the season to 2025, and the tag and brown weeks disappear.
+
+### How the crew moves
+
 Three things decide what you see:
 
 - `week` is the week that's set. It belongs to `playground.tsx`, which builds the request from it.

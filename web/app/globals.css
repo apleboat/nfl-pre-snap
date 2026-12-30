@@ -148,6 +148,10 @@
   --week-unused-even: light-dark(#f5f8f3, #0e1710);
   --week-line: light-dark(#dce4d8, #223026);
   --week-line-used: light-dark(#ffffff, #467154);
+  --week-lost: light-dark(#f8dccb, #3a2416);
+  --week-lost-even: light-dark(#fbe6d9, #312013);
+  --week-lost-line: light-dark(#ffffff, #5a3a25);
+  --week-lost-text: light-dark(#7e3b17, #e3b79c);
   --week-locked: light-dark(#2f3f33, #9db8a2);
   --marker: light-dark(#e0601f, #ff7a33);
   --marker-shade: light-dark(#a8400f, #c24d18);

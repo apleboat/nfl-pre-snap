@@ -50,6 +50,17 @@ function useSeasons(selected: number) {
   return seasons.includes(selected) ? seasons : [selected, ...seasons].sort((a, b) => b - a);
 }
 
+/** The week being played now, or undefined in a finished season. */
+function useCurrentWeek(season: number) {
+  const [current, setCurrent] = useState<{ season: number | null; week: number | null }>();
+  useEffect(() => {
+    request("/api/seasons/current").then((run) => {
+      if ("data" in run) setCurrent(run.data as typeof current);
+    });
+  }, []);
+  return current?.season === season ? (current.week ?? undefined) : undefined;
+}
+
 function useRecent(player?: Player) {
   const [recent, setRecent] = useState<Player[]>([]);
   const { playerId, name, team, position } = player ?? {};
@@ -129,6 +140,7 @@ export default function Playground() {
   const previous = recent.filter((p) => p.playerId !== player).slice(0, 3);
   const current = selected ?? [opened, ...recent].find((p) => p?.playerId === player);
   const seasons = useSeasons(season);
+  const currentWeek = useCurrentWeek(season);
   const replay = feature === "replay";
   const signals = feature === "signals";
   const doc = docs[feature];
@@ -183,10 +195,11 @@ export default function Playground() {
     change({ player: person.playerId });
   }
   const controls = { week, first: firstWeek(feature), onChange: (week: number) => change({ week }) };
-  const when = (arrows?: ReactNode) => (
+  const when = (arrows?: ReactNode, distance = "") => (
     <div className={styles.when}>
       <p>
         <strong>{replay ? "Season" : "Week"}</strong>
+        {distance}
         {replay ? "Weeks 1 to 18" : week === 1 ? "No games yet" : `Data through Week ${week - 1}`}
       </p>
       <div>
@@ -281,7 +294,7 @@ export default function Playground() {
               <EveryWeek />
             </>
           ) : (
-            <WeekPicker {...controls}>{when}</WeekPicker>
+            <WeekPicker {...controls} current={currentWeek}>{when}</WeekPicker>
           )}
         </section>
         {sticky && !replay && (
