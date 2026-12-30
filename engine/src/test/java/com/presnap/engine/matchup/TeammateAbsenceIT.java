@@ -87,6 +87,21 @@ class TeammateAbsenceIT {
     }
 
     @Test
+    void tellsByesFromMissedGamesAndNamesTeammatePositions() throws Exception {
+        String stats = BASE + "stats?season=2024&week=9";
+        // Week 7 had a game, so the lead missed it.
+        mvc.perform(get(stats)).andExpect(jsonPath("$.byeWeeks").isEmpty())
+                .andExpect(jsonPath("$.teammateOptions[0].position").value("TE"));
+        db.update("UPDATE nfl.schedules SET home_team='CHI' WHERE week IN (7,10)");
+        mvc.perform(get(stats)).andExpect(jsonPath("$.byeWeeks").value(contains(7)));
+        mvc.perform(get(BASE + "matchup?season=2024&week=9")).andExpect(jsonPath("$.player.byeWeeks").value(contains(7)));
+        mvc.perform(get(BASE + "stats?season=2024&week=7")).andExpect(jsonPath("$.byeWeeks").isEmpty());
+        // After a trade to a team that played in week 7, it can't be called a bye.
+        db.update("UPDATE nfl.player_week SET team='GB' WHERE week=8 AND player_id='lead'");
+        mvc.perform(get(stats)).andExpect(jsonPath("$.byeWeeks").isEmpty());
+    }
+
+    @Test
     void suggestsRegularPlayersByRelativeChangeAndLimitsTheList() throws Exception {
         String stats = BASE + "stats?season=2024&beforeWeek=9";
         mvc.perform(get(stats)).andExpect(jsonPath("$.suggestedTeammates[0].strength").value(2))

@@ -14,7 +14,7 @@ class TeammateAbsenceTests {
         assertThat(from(0, 0, 0, false)).isEqualTo(DID_NOT_PLAY);
         assertThat(from(0, 0, null, false)).isEqualTo(PARTICIPATION_UNKNOWN);
         assertThat(from(0, 0, 0, true)).isEqualTo(PARTICIPATION_UNKNOWN);
-        var pending = new TeammateRepository.Evidence("g", 1, false, "id", "Name", "DET", 0, 0, 0, false);
+        var pending = new TeammateRepository.Evidence("g", 1, false, "id", "Name", "WR", "DET", 0, 0, 0, false);
         assertThat(pending.status()).isEqualTo(PARTICIPATION_UNKNOWN);
     }
 

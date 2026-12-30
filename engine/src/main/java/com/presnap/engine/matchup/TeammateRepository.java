@@ -19,8 +19,8 @@ public class TeammateRepository {
         this.jdbc = jdbc;
     }
 
-    public record Evidence(String gameId, int week, boolean finished, String id, String name, String team,
-                           Integer offense, Integer defense, Integer special, boolean hasStats) {
+    public record Evidence(String gameId, int week, boolean finished, String id, String name, String position,
+                           String team, Integer offense, Integer defense, Integer special, boolean hasStats) {
         SnapParticipation status() {
             var status = SnapParticipation.from(offense, defense, special, hasStats);
             return !finished && status == SnapParticipation.DID_NOT_PLAY
@@ -47,7 +47,7 @@ public class TeammateRepository {
                     SELECT game_id, week, home_score IS NOT NULL AND away_score IS NOT NULL AS finished
                     FROM nfl.schedules WHERE season=:season AND game_type='REG' AND game_id IN (:ids)
                 ), snaps AS (
-                    SELECT s.game_id, p.gsis_id AS id, s.team, s.player, s.offense_snaps::int AS offense,
+                    SELECT s.game_id, p.gsis_id AS id, s.team, s.player, s.position, s.offense_snaps::int AS offense,
                            s.defense_snaps::int AS defense, s.st_snaps::int AS special
                     FROM games g JOIN nfl.snaps s USING(game_id,week)
                     JOIN nfl.players p ON p.pfr_id=s.pfr_player_id
@@ -64,6 +64,7 @@ public class TeammateRepository {
                 )
                 SELECT DISTINCT ON (g.game_id,m.id) g.game_id,g.week,g.finished,m.id,
                        coalesce(w.player_display_name,s.player,r.full_name,p.display_name,m.id) AS name,
+                       coalesce(w.position,s.position,r.position,p.position) AS position,
                        coalesce(s.team,w.team,r.team) AS team,s.offense,s.defense,s.special,
                        w.player_id IS NOT NULL AS has_stats
                 FROM members m JOIN games g ON m.game_id=g.game_id

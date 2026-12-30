@@ -31,6 +31,7 @@ export default {
             ["cutoffWeek", "integer or null", "Your `beforeWeek`"],
             ["sampleSize", "integer", "Games used"],
             ["excludedFutureWeeks", "integer[]", "Weeks the cutoff left out"],
+            ["byeWeeks", "integer[]", "Earlier weeks his team was off"],
             ["caveats", "string[]", "The `warnings`, plus a note on each game with few snaps"],
             ["totals", "SeasonTotals", "Receiving totals"],
             ["games", "Game[]", "One per appearance"],
@@ -230,7 +231,7 @@ export default {
           where: "From Teammate absence, and with `without`",
           text: "From [Teammate absence], and with `without`. It shows what happened, not why.",
           rows: [
-            ["teammate", "object", "`playerId` and `playerName`"],
+            ["teammate", "object", "`playerId`, `playerName` and `position`"],
             ["played", "object", "Games the teammate played: `gameCount`, `weeks`, `averages`, `counts`"],
             ["didNotPlay", "object", "Games the teammate missed, same fields"],
             ["unknownWeeks", "integer[]", "Weeks the data can’t settle"],

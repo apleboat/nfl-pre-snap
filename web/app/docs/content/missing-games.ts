@@ -18,7 +18,7 @@ export default {
     { type: "code", status: "200 OK", code: `"sampleSize": 0,
 "totals": { "games": 0, "receivingYards": 0, "yardsPerGame": null, … },
 "warnings": ["No eligible games. Per-game averages are unavailable."]` },
-    { type: "section", title: "Bye or did not play?", text: "Both are absent from `games`. To tell them apart, add `includeActual=true` and read `actual.status`." },
+    { type: "section", title: "Bye or did not play?", text: "Both are absent from `games`. `byeWeeks` lists the byes among the earlier weeks. For the week you asked for, add `includeActual=true` and read `actual.status`." },
     {
       type: "table",
       columns: ["actual.status", "What it means"],
