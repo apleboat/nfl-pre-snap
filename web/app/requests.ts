@@ -3,7 +3,7 @@ export const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
 export const requests = [
   {
     label: "Player search",
-    path: "/api/players?name=amon",
+    path: "/api/players?name=amon%20ra",
     title: "Find a player",
     detail: "Search by full or partial name.",
     endpoint: "/api/players",

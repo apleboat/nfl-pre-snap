@@ -2,7 +2,7 @@ import { apiUrl } from "./requests";
 
 export type Run = { running: true } | { body: string; data: unknown } | { error: string };
 
-/** Sends one request, such as "/api/players?name=amon". Problems come back as text a visitor can act on. */
+/** Sends one request, such as "/api/players?name=amon%20ra". Problems come back as text a visitor can act on. */
 export async function request(path: string): Promise<Run> {
   if (!apiUrl) return { error: "This page isn’t connected to an API yet." };
   try {
