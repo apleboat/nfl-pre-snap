@@ -7,6 +7,7 @@ from time import monotonic, sleep
 from nflreadpy.utils_date import get_current_season
 from psycopg import sql
 
+from . import engine_cache
 from .catalog import download, jobs
 from .load_catalog import connect, prepare, publish, record_import
 
@@ -62,6 +63,7 @@ def main():
               "docker compose up to resume.", file=sys.stderr)
         return 1
     print(f"Catalog ready: {len(datasets)} datasets in {monotonic() - start:.1f}s")
+    engine_cache.clear()
     return 0
 
 

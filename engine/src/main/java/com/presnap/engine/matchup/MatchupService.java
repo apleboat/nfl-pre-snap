@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
@@ -33,12 +34,14 @@ class MatchupService {
         this.playerLogs = playerLogs;
     }
 
-    boolean weekExists(int season, int week) {
+    @Cacheable(cacheNames = "weekExists", sync = true)
+    public boolean weekExists(int season, int week) {
         return repository.weekExists(season, week);
     }
 
     /** Empty when the player is unknown. A bye is a normal answer with no opponent. */
-    Optional<Matchup> matchup(String playerId, int season, int week, String without) {
+    @Cacheable(cacheNames = "matchups", sync = true)
+    public Optional<Matchup> matchup(String playerId, int season, int week, String without) {
         var log = playerLogs.getLog(playerId, season, week, without).orElse(null);
         if (log == null) return Optional.empty();
 
@@ -49,7 +52,8 @@ class MatchupService {
         return repository.lastWeek(season) > 0;
     }
 
-    List<Matchup> season(String playerId, int season) {
+    @Cacheable(cacheNames = "seasonMatchups", sync = true)
+    public List<Matchup> season(String playerId, int season) {
         int last = repository.lastWeek(season);
         if (last == 0) return List.of();
         var rows = comparisons.before(season, last);
@@ -105,14 +109,16 @@ class MatchupService {
                 opponent, log, defense, similar, warnings);
     }
 
-    Optional<List<TeamPlayerRepository.TeamPlayer>> teamPlayers(String team, int season, Integer week) {
+    @Cacheable(cacheNames = "teamPlayers", sync = true)
+    public Optional<List<TeamPlayerRepository.TeamPlayer>> teamPlayers(String team, int season, Integer week) {
         return repository.teamPlaysIn(team, season)
                 ? Optional.of(directory.players(team, season, week))
                 : Optional.empty();
     }
 
     /** Empty when the team has no schedule in that season. */
-    Optional<DefenseLog> defense(String team, int season, int beforeWeek) {
+    @Cacheable(cacheNames = "defenses", sync = true)
+    public Optional<DefenseLog> defense(String team, int season, int beforeWeek) {
         return repository.teamPlaysIn(team, season)
                 ? Optional.of(defenseLog(TeamCodes.current(team), season, beforeWeek))
                 : Optional.empty();

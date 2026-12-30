@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -29,6 +30,7 @@ public class ReceivingLogService {
         this.repository = repository;
     }
 
+    @Cacheable(cacheNames = "playerStats", sync = true)
     public Optional<ReceivingLog> getLog(String playerId, int season, Integer beforeWeek, String without) {
         int cutoff = beforeWeek == null ? 19 : beforeWeek;
         var games = repository.gamesBefore(playerId, season, cutoff);

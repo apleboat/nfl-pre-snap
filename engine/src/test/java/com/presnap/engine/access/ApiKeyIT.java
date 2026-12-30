@@ -25,7 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
  * That account can't delete, so each test uses its own email. The database is thrown away afterwards.
  */
 @SpringBootTest(properties = {"spring.profiles.active=integration", "spring.autoconfigure.exclude=",
-        "spring.flyway.enabled=false", "spring.datasource.username=presnap_api",
+        "spring.flyway.enabled=false", "spring.datasource.username=presnap_api", "spring.cache.type=caffeine",
         "spring.datasource.password=${PRESNAP_TEST_API_PASSWORD}",
         "PRESNAP_API_KEY_REQUIRED=true", "PRESNAP_INTERNAL_SECRET=test-secret"})
 @AutoConfigureMockMvc
@@ -108,6 +108,16 @@ class ApiKeyIT {
         assertError(limited, 429, "RATE_LIMIT_EXCEEDED");
         assertThat(limited).containsHeader("Retry-After").hasHeader("X-Requests-Remaining", "4999");
         assertThat(keys.used(id(key), MONTH)).isEqualTo(1);
+    }
+
+    @Test
+    void savedAnswersStillCountAndNeedAKey() {
+        String saved = "/api/v1/signals?season=2099&week=10";
+        String key = text(create("test-secret", email()), "apiKey");
+        assertHeaders(send(saved, key), "60", "59", "4999");
+        assertHeaders(send(saved, key), "60", "58", "4998");
+        assertThat(keys.used(id(key), MONTH)).isEqualTo(2);
+        assertError(mvc.get().uri(saved).exchange(), 401, "MISSING_API_KEY");
     }
 
     @Test

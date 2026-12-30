@@ -48,13 +48,14 @@ flowchart TD
         MC --> MS[MatchupService] --> MR[MatchupRepository] --> NFL
         MS --> RS
         MS --> TPR[TeamPlayerRepository] --> NFL
-        SDC["SeasonDirectoryController<br/>GET /api/v1/seasons, /api/v1/seasons/current and /api/v1/seasons/{season}/players"] --> TPR
+        SDC["SeasonDirectoryController<br/>GET /api/v1/seasons, /api/v1/seasons/current and /api/v1/seasons/{season}/players"] --> SDS[SeasonDirectoryService] --> TPR
         MS --> SMR[SimilarMatchupRepository] --> NFL
         MS --> SM[SimilarMatchups] --> S
         WC["WeeklySignalController<br/>GET /api/v1/signals"]
-        WC & RS --> SR[SignalRepository] --> NFL
-        WC & RS --> SB[SignalBoard] --> S[Signal]
-        RC & MC & WC -->|after pregame, if requested| RP[ReplayService]
+        WC --> WS[WeeklySignalService]
+        WS & RS --> SR[SignalRepository] --> NFL
+        WS & RS --> SB[SignalBoard] --> S[Signal]
+        RC & MC & WS -->|after pregame, if requested| RP[ReplayService]
         RP --> RR & MR
         RP --> RPR[ReplayRepository] --> NFL
         RS & RP --> TR[TeammateRepository] --> NFL
@@ -72,6 +73,7 @@ flowchart TD
     Refresh -->|download| Catalog
     Refresh -->|one transaction| Import
     Refresh --> Ledger
+    Refresh & Bootstrap -->|clear saved answers| CC["CacheController<br/>POST /internal/cache/clear"]
     CSV -->|sample COPY on first startup| DB[("PostgreSQL 16<br/>sample.weekly_receiving")]
     C[curl or browser] -->|HTTP| P & A & RC & PC & MC & WC
     C -->|opens /| UI
@@ -103,6 +105,9 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/EngineApplication.java` | Starts the server |
 | `src/main/java/com/presnap/engine/ApiErrorHandler.java`, `ApiException.java` | Give every error one RFC 9457 body with a `code`. See [errors](public-api.md#5-read-an-error) |
 | `src/main/java/com/presnap/engine/ApiAccessConfiguration.java`, `MinuteLimiter.java` | Check the key, the minute limit and the monthly quota before a controller runs |
+| `src/main/java/com/presnap/engine/CacheConfiguration.java`, `CacheController.java` | Keep finished service answers in memory and clear them after a refresh. See [saved answers](caching.md) |
+| `src/test/java/com/presnap/engine/CacheTests.java`, `CacheIT.java` | Check that saved answers match fresh ones, never mix options and still need a key |
+| `src/main/java/com/presnap/engine/access/InternalSecret.java` | Checks `X-Internal-Secret` for the routes under `/internal/` |
 | `src/main/java/com/presnap/engine/access/ApiKeyController.java` | `POST /internal/api-keys` creates a starter key for our own server |
 | `src/main/java/com/presnap/engine/access/ApiKeyRepository.java`, `ApiKey.java` | Look up keys by hash and count monthly use. The only code that writes to the database |
 | `src/test/java/com/presnap/engine/ApiAccessTests.java`, `access/ApiKeyIT.java` | Check keys, limits and headers, then again on PostgreSQL as `presnap_api` |
@@ -117,7 +122,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/receiving/Signal.java` | Flags notable changes in the last three games with fixed rules. See [player signals](signals.md) |
 | `src/main/java/com/presnap/engine/receiving/SignalRepository.java` | Reads regular-season appearances, explicit zero snaps and recorded passing pairs before the cutoff in two bulk queries |
 | `src/main/java/com/presnap/engine/receiving/SignalBoard.java` | Matches shared games, checks teammate and quarterback context and produces the same pregame summary for stats and matchups |
-| `src/main/java/com/presnap/engine/receiving/WeeklySignalController.java` | Filters, ranks and pages GET /api/v1/signals, expanding teammate detail for the requested page |
+| `src/main/java/com/presnap/engine/receiving/WeeklySignalController.java`, `WeeklySignalService.java` | Serve `GET /api/v1/signals`. The service filters, ranks and pages, expanding teammate detail for the requested page |
 | `src/main/java/com/presnap/engine/matchup/SimilarMatchupRepository.java` | Bulk read of same-season appearances and schedule opponents before the cutoff |
 | `src/main/java/com/presnap/engine/matchup/SimilarMatchups.java` | Ranks comparable workloads and summarizes earlier games against the defense. See [similar matchups](similar-matchups.md) |
 | `src/test/java/com/presnap/engine/matchup/SimilarMatchupsTests.java`, `MatchupIT.java` | Check distance, sample counts, trades, missing values and both historical cutoffs |
@@ -130,7 +135,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/test/java/com/presnap/engine/matchup/ReplayComparisonTests.java`, `ReplayIT.java` | Test comparison rules, attendance statuses and season replay isolation |
 | `src/main/java/com/presnap/engine/matchup/Replay.java`, `ActualResult.java` | Put the finished pregame response and the actual result side by side in the JSON |
 | `src/main/java/com/presnap/engine/matchup/TeamCodes.java` | Maps old and alternate team codes to the current one |
-| `src/main/java/com/presnap/engine/player/SeasonDirectoryController.java` | `GET /api/v1/seasons` lists the seasons with data, `GET /api/v1/seasons/{season}/players` lists everyone in one, and `GET /api/v1/seasons/current` returns the week being played now, from the dates in `nfl.schedules`. See the [week picker](playground.md#the-week-being-played-now) |
+| `src/main/java/com/presnap/engine/player/SeasonDirectoryController.java`, `SeasonDirectoryService.java` | `GET /api/v1/seasons` lists the seasons with data, `GET /api/v1/seasons/{season}/players` lists everyone in one, and `GET /api/v1/seasons/current` returns the week being played now, from the dates in `nfl.schedules`. See the [week picker](playground.md#the-week-being-played-now) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/v1/players?name=amon`; returns matching players, most recent last season first and then by name (empty list if none, every player if no name) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |

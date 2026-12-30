@@ -112,7 +112,7 @@ Compose passes these settings to the engine. Put them in the repository root `.e
 | `PRESNAP_ALLOWED_ORIGINS` | `http://localhost:3000`, or `*` with `compose.deploy.yaml` | Comma-separated browser origins for API and health GETs. Include scheme and port, omit paths. `*` lets every website call the API. |
 | `PRESNAP_RATE_LIMIT_PER_MINUTE` | `60` | Positive integer shared across all `/api/**` routes for one IP in each 60-second window. Applies to requests without a valid key. |
 | `PRESNAP_API_KEY_REQUIRED` | `false`, always `true` with `compose.deploy.yaml` | Whether `/api/` requests need an [API key](api-keys.md). |
-| `PRESNAP_INTERNAL_SECRET` | Empty | Turns on `POST /internal/api-keys`. Use a long random value, such as from `openssl rand -hex 32`. |
+| `PRESNAP_INTERNAL_SECRET` | Empty | Turns on `POST /internal/api-keys` and `POST /internal/cache/clear`. Compose also gives it to `ingest` and `scheduler`, so a refresh can [clear saved answers](caching.md). Use a long random value, such as from `openssl rand -hex 32`. |
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `none` | Leave off for direct access. Use `native` only behind a trusted proxy. |
 | `PRESNAP_TRUSTED_PROXIES` | `(?!)` | Tomcat proxy allowlist. The default matches nothing. Use narrow comma-separated CIDRs for the proxy peers seen by Tomcat. |
 

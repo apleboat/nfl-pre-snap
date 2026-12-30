@@ -212,7 +212,7 @@ If you change the cutoff, add a case to [ReceivingLogControllerTests](engine/src
 | --- | --- |
 | Overview | [Documentation](doc/README.md) · [Architecture](doc/architecture.md) · [Follow a request](doc/walkthrough.md) |
 | Research | [Matchups](doc/matchups.md) · [Similar matchups](doc/similar-matchups.md) · [Teammate absence](doc/teammate-absence.md) · [Signals](doc/signals.md) · [Replay](doc/replay.md) |
-| API | [Public API and errors](doc/public-api.md) · [API keys and limits](doc/api-keys.md) |
+| API | [Public API and errors](doc/public-api.md) · [API keys and limits](doc/api-keys.md) · [Saved answers](doc/caching.md) |
 | Data | [Local PostgreSQL](doc/postgres.md) · [26-table NFL catalog](doc/postgres.md#historical-nfl-catalog) · [First import](doc/bootstrap.md) · [Data refresh](doc/data-refresh.md) · [Flyway migrations](doc/flyway.md) |
 | Web | [Homepage](doc/homepage.md) · [Playground](doc/playground.md) · [Docs site](doc/docs-site.md) · [Light mode and footer](doc/light-mode.md) |
 | Hosting | [Permissions and deployment](doc/deployment.md) |

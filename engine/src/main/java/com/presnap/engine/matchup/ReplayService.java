@@ -10,6 +10,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
@@ -52,8 +53,17 @@ public class ReplayService {
         }
     }
 
+    // These four decide everything else in the pregame log, so the key can leave the rest out.
+    @Cacheable(cacheNames = "actualResults", sync = true, key = "{#pregame.playerId(), #pregame.season(), "
+            + "#pregame.cutoffWeek(), #pregame.teammateReport().teammateAbsence()}")
     public ActualResult actual(ReceivingLog pregame) {
         return actuals(pregame.season(), List.of(Request.from(pregame))).getFirst();
+    }
+
+    /** The weeks come from MatchupService.season with the same player and season. */
+    @Cacheable(cacheNames = "seasonReplays", sync = true, key = "{#playerId, #season}")
+    public List<Replay<Matchup>> season(String playerId, int season, List<Matchup> weeks) {
+        return attach(season, weeks, true, week -> Request.from(week.player()));
     }
 
     /** Preserve the already selected order and never fetch results when replay is off. */
