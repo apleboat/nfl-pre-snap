@@ -34,6 +34,7 @@ Every refresh includes the files that cover all seasons, such as players, schedu
    - **17 tables have a key**, such as player and game. Rows are inserted, or updated if they changed. PostgreSQL calls this an *upsert*.
    - **9 tables have no reliable key**: `rosters`, `weekly_rosters`, `injuries`, `depth_charts`, `officials`, `opportunity`, `combine`, `contracts` and `trades`. The refresh deletes the rows that came from the same file, then loads the new file. It stops if the new file has fewer than half as many rows, which suggests a broken download.
 5. **Record it.** Each refreshed table's row in `public.catalog_imports` gets `method = 'refresh'`, the table's total row count and the time. These records commit with the data.
+6. **Clear saved answers.** If `PRESNAP_INTERNAL_SECRET` is set, the refresh tells the engine to [forget its saved answers](caching.md). A failure here prints a message and doesn't undo the refresh.
 
 If any step fails, PostgreSQL undoes every change and the command exits with code 1. The downloaded files stay, so they can be newer than the database until the next successful refresh.
 

@@ -9,6 +9,7 @@ import polars as pl
 from nflreadpy.utils_date import get_current_season
 from psycopg import sql
 
+from . import engine_cache
 from .bootstrap import fetch
 from .catalog import ANNUAL, jobs
 from .load_catalog import connect, prepare, publish, record_import
@@ -109,6 +110,8 @@ def main(argv=None):
     outcome = "Dry run passed, nothing saved" if args.dry_run else "Refresh committed"
     print(f"{outcome}: {label}, {len(results)} datasets, "
           f"{sum(row[2] for row in results):,} rows written in {monotonic() - start:.1f}s")
+    if not args.dry_run:
+        engine_cache.clear()
     return 0
 
 

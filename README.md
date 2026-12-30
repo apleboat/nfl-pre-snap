@@ -115,6 +115,7 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | [Replay](doc/replay.md) | Compare the pre-game research with what happened |
 | [Matchup walkthrough](doc/matchups.md) | Compare a player with the opposing defense, using earlier games only |
 | [Permissions and deployment](doc/deployment.md) | What each container can access, and the three database accounts for hosting |
+| [Saved answers](doc/caching.md) | Why repeated requests are fast, and how a data refresh clears them |
 | [API keys](doc/api-keys.md) | How keys, minute limits and monthly quotas are checked, and how to create a key |
 | [Architecture](doc/architecture.md) · [Documentation overview](doc/README.md) | Current implementation and planned analysis |
 

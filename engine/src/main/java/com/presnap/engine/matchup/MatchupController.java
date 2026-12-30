@@ -67,8 +67,8 @@ class MatchupController {
         if (!service.seasonExists(season)) throw notFound("SEASON_NOT_FOUND", "No schedule for season " + season);
         var weeks = service.season(playerId, season);
         if (weeks.isEmpty()) throw notFound("PLAYER_NOT_FOUND", "Unknown player " + playerId);
-        return new SeasonReplay(playerId, season, replays.attach(season, weeks, includeActual,
-                m -> ReplayService.Request.from(m.player())));
+        return new SeasonReplay(playerId, season, includeActual ? replays.season(playerId, season, weeks)
+                : weeks.stream().map(week -> new Replay<>(week, null)).toList());
     }
 
     @Operation(tags = "Players", summary = "List players for a team and season")
