@@ -188,7 +188,7 @@
 
 /* Side by side on a small laptop, the line above takes its space from the bars. */
 @media (min-width: 1131px) {
-  @container (max-width: 400px) { .weeks[data-tight] { --height: 82px; } }
+  @container (max-width: 400px) { .weeks[data-tight] { --height: 70px; } }
 }
 
 /* The homepage season */
