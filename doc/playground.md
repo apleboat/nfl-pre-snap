@@ -2,7 +2,7 @@
 
 The homepage, playground and docs share one text scale. The playground puts six live NFL endpoints beside a week picker so you can change the cutoff, compare results and copy the request without losing your place. The two new comparisons reuse the existing Spring API, so you can check the numbers against the response in Code.
 
-Open `/playground` in development or production. The production build still redirects `/dev` and `/docs` to the coming soon page.
+Open `/playground` in development or production.
 
 ## 1. Run it
 
@@ -119,12 +119,12 @@ The keyboard and screen readers use a **range input**, the browser's own slider,
 1. `playground.tsx` updates the controls and URL. `toPath` turns those choices into the engine path.
 2. `useAnswer` in [use-request.ts](../web/app/playground/use-request.ts) sends the first request and endpoint switches immediately. Week changes wait 300ms so several quick steps send only the last week. The loading timers start when the request goes out.
 3. `request` in `playground-client.ts` calls `/api/playground/...` on the site, which adds the API key and calls Spring. The controller reads the parameters, the service applies the cutoff, and repositories supply the records for the calculation. Spring serializes the Java records into JSON.
-4. On the first visit, [loading-panel.tsx](../web/app/playground/loading-panel.tsx) shows the turf pass immediately. On later requests the existing view stays unchanged for 200ms to avoid a flash on fast replies. A different endpoint or a retry without usable data then gets the turf pass and empty columns or rows. The columns name the weeks covered by the request. Week 13 uses games through Week 12. Week 1 has no earlier games. Replay covers all 18 weeks.
-5. For a change within the same endpoint, `results.tsx` keeps the previous answer paired with its original choices. The headline, numbers and charts fade to 40%. The HTML `inert` attribute prevents interaction with those old values. A football travels along the header edge. Result and Code remain usable. Code shows the new request with a blank response until it arrives.
-6. The result carries `aria-busy` while pending. A single status outside that busy area announces the loading text, which changes to “Still loading” after five seconds. Both passes repeat every 1.4 seconds. Reduced motion parks the ball halfway.
-7. A response replaces the loading state immediately. React cleans up the previous effect when the choice changes, cancelling timers and marking outstanding work stale so a late reply cannot overwrite the latest answer. A failure stops the animation and offers Try again.
+4. Every load shows the same thin bar, [loading-bar.tsx](../web/app/playground/loading-bar.tsx), along the top edge of the result box. On the first visit it shows at once, with only the endpoint's name and the loading text below it. Later requests change nothing for the first 200ms, so fast replies don't flash. The bar runs to 60%, slows down and waits at 90%. It can't know how long the engine needs, so it only shows that work is going on.
+5. For a new endpoint, player, week or season, the last result stays in the box at 50%, with the choice it was loaded for, and then changes once. The HTML `inert` attribute blocks clicks on those old values and hides them from screen readers. The line under the headline says what is loading: "Loading stats" for a new endpoint, or "Loading data through Week 9" for the rest. Result and Code stay usable. Code shows the new request at once, next to the old response at 50%.
+6. The result carries `aria-busy` while pending. A single status outside that busy area announces the loading text, which changes to “Still loading” after five seconds. With reduced motion the bar stands still at 60%.
+7. A response replaces the old result immediately. The bar runs to the end in 150ms and fades on top of it. A new choice during a load restarts the bar. React cleans up the previous effect when the choice changes, cancelling timers and marking outstanding work stale so a late reply cannot overwrite the latest answer. A failure removes the bar and the old result, and offers Try again.
 
-To try this, throttle requests in browser developer tools. Switch from Stats to Similar matchups and open Code during the pass. Return to Result, wait for the answer, then step forward several weeks quickly. Check that only the last week wins. Block the API request, change weeks, unblock it and retry to see the full panel after an error.
+To try this, throttle requests in browser developer tools. Switch from Stats to Similar matchups and open Code while the bar runs. Return to Result, wait for the answer, then step forward several weeks quickly. Check that only the last week wins. Block the API request, change weeks, unblock it and retry to see the empty box after an error.
 
 ## 6. Read the results
 

@@ -51,11 +51,11 @@
   --soft: light-dark(#3d4e41, #c3cdc2);
   --muted: light-dark(#55655a, #b4bfb4);
   --faint: light-dark(#5a6a5e, #a5b1a5);
-  --unused: light-dark(#5f6f63, #8b9a8b);
-  --green: light-dark(#1a7431, #80ed65);
+  --unused: light-dark(#536456, #9aa99a);
+  --green: light-dark(#176b2d, #80ed65);
   --on-green: light-dark(#ffffff, #050905);
   --green-on-color: light-dark(#14602a, #80ed65);
-  --code-accent: light-dark(#1a7431, #a4e28d);
+  --code-accent: light-dark(#176b2d, #a4e28d);
   --tap: light-dark(#1a743126, #80ed6533);
   /* Surfaces */
   --panel: light-dark(#ffffff, #0d140e);
@@ -74,7 +74,6 @@
   --keycap: light-dark(#e9f0e6, #1a241b);
   --badge: light-dark(#e9f0e6, #1a231b);
   --number-tile: light-dark(#e6f5e1, #142715);
-  --placeholder: light-dark(#e6ece3, #223026);
   --backdrop: light-dark(#0f1c1266, #050905cc);
   --menu-shadow: light-dark(#0f1c1229, #0009);
   --panel-shadow: light-dark(#0f1c121a, #0009);
@@ -83,15 +82,14 @@
   --line: light-dark(#dce4d8, #263329);
   --line-faint: light-dark(#e2e9df, #162018);
   --line-row: light-dark(#dce4d8, #1c271d);
-  --line-result: light-dark(#dce4d8, #233026);
   --card-edge: light-dark(#cbd6c7, #324236);
   --group-edge: light-dark(#cbd6c7, #304031);
   --result-edge: light-dark(#a9b8a8, #4a5e4c);
-  --field-edge: light-dark(#829382, #4a5e4c);
+  --field-edge: light-dark(#758775, #647965);
   --field-edge-hover: light-dark(#55655a, #6d7e6e);
-  --demo-field-edge: light-dark(#829382, #354336);
-  --button-edge: light-dark(#829382, #304031);
-  --art-button-edge: light-dark(#829382, #6b806d);
+  --demo-field-edge: light-dark(#758775, #647965);
+  --button-edge: light-dark(#758775, #647965);
+  --art-button-edge: light-dark(#758775, #647965);
   --split: light-dark(#0f1c1233, #ffffff4d);
   /* Picked, hovered and busy */
   --selected: light-dark(#dff3da, #1e3a20);
@@ -102,9 +100,10 @@
   --option-hover: light-dark(#eff4ed, #223024);
   --row-hover: light-dark(#eff4ed, #172619);
   --link-row-hover: light-dark(#eff6ec, #122014);
+  --load-track: light-dark(#dce4d8, #2a392d);
   --scroll-track: light-dark(#dce4d8, #26352a);
   --busy: light-dark(#dff3da, #213a20);
-  --on-busy: light-dark(#1a7431, #b9d8b1);
+  --on-busy: light-dark(#176b2d, #b9d8b1);
   /* Good, careful and wrong */
   --live: light-dark(#dff3da, #163317);
   --error: light-dark(#b3361b, #ffb09a);
@@ -144,8 +143,8 @@
   --figure-out-even: light-dark(#e9efe6, #0a100b);
   --week-used: light-dark(#a6db97, #1f5230);
   --week-used-even: light-dark(#b5e3a7, #1a4627);
-  --week-added: light-dark(#6cc257, #33844b);
-  --week-added-even: light-dark(#7acb66, #2c7642);
+  --week-added: light-dark(#6cc257, #29703f);
+  --week-added-even: light-dark(#7acb66, #27683a);
   --week-dropped: light-dark(#dfe9db, #16281b);
   --week-dropped-even: light-dark(#e7efe4, #132317);
   --week-unused: light-dark(#edf2ea, #111b13);
@@ -219,6 +218,10 @@
   --pass-fall: light-dark(#2e8b3d, #85d26b);
   --goal-post: light-dark(#f2b90f, #dde6dc);
   --goal-post-shade: light-dark(#b07a00, #647483);
+  /* Menus in the top bar. Their yard lines use the footer's colors. */
+  --nav-menu: light-dark(#ffffff, #0a110b);
+  --nav-menu-edge: light-dark(#b9c7b5, #3a4b3d);
+  --nav-row: light-dark(#e6f5e1, #1a2a1c);
   /* Footer */
   --footer-turf: light-dark(#4e9f48, #16391f);
   --footer-turf-even: light-dark(#57ac50, #1a4324);
@@ -231,10 +234,9 @@
   --switch-icon: light-dark(#55655a, #8b9a8b);
 }
 
-/* Dark is the default. The coming soon page has no light design. */
+/* Dark is the default. */
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="system"] { color-scheme: light dark; }
-:root:has(.always-dark) { color-scheme: dark; }
 
 /* Grass that keeps its mowing stripes in daylight, where the page doesn't continue below the field. */
 .mown {
@@ -273,7 +275,7 @@ a, button {
   position: fixed;
   top: 12px;
   left: 12px;
-  z-index: 2;
+  z-index: 100;
   padding: 10px 16px;
   background: var(--panel);
   transform: translateY(-160%);
@@ -290,8 +292,16 @@ button:hover:not(:disabled) {
   color: var(--green);
 }
 :focus-visible {
+  scroll-margin-block: 90px;
   outline: 2px solid var(--green);
   outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
 }
 section[id] {
   scroll-margin-top: 24px;
@@ -385,13 +395,6 @@ section[id] {
   content: "";
 }
 .day-sky i:nth-child(even)::before { background-position-x: 76px; }
-.eyebrow {
-  color: var(--green);
-  font:
-    var(--ui)/var(--ui-line) Silkscreen,
-    monospace;
-  text-transform: uppercase;
-}
 .stadium {
   top: 0;
   transform: translateY(-43.4%);
@@ -477,9 +480,6 @@ section[id] {
   .action { min-height: 44px; }
   .wordmark {
     width: min(42vw, 150px);
-  }
-  .eyebrow {
-    font-size: var(--ui);
   }
   /* Enlarge the players on phones and keep the pass between their hands. */
   .quarterback,

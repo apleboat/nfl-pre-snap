@@ -31,7 +31,6 @@ export default function PlaygroundPage() {
 
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
       <SiteNav />
       <main id="main" tabIndex={-1} className={styles.main}>
         <Stadium />
@@ -40,7 +39,7 @@ export default function PlaygroundPage() {
           <p><span>Test every endpoint with real NFL data.</span><span>Test the API with real NFL data.</span></p>
         </div>
         {/* The URL is only known in the browser, so Next.js needs a boundary here. */}
-        <Suspense>
+        <Suspense fallback={<div aria-hidden className={styles.opening} />}>
           <Playground />
         </Suspense>
       </main>

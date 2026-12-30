@@ -45,8 +45,6 @@ export default function ThemeSwitch() {
 
   useEffect(() => {
     applyTheme(read(), pageColors);
-    // The coming soon page has no footer and stays dark, so the picked theme leaves with this one.
-    return () => applyTheme(null, pageColors);
   }, [picked]);
 
   return (
@@ -56,7 +54,7 @@ export default function ThemeSwitch() {
         const { name, Icon } = options[theme];
         return (
           <label key={theme}>
-            <input type="radio" name="theme" value={theme} checked={picked === theme} onChange={() => save(theme)} />
+            <input type="radio" aria-label={name} name="theme" value={theme} checked={picked === theme} onChange={() => save(theme)} />
             <Icon aria-hidden size={16} strokeWidth={1.75} />
             <span>{name}</span>
           </label>

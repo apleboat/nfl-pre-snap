@@ -8,7 +8,6 @@ import Sidebar from "./sidebar";
 export default function DocsLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
       <DocsHeader />
       <div className={styles.frame}>
         <Sidebar />

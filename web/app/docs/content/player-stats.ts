@@ -26,23 +26,24 @@ export default {
     "receptions": 35,
     "receivingYards": 407,
     "receivingTds": 6,
-    "yardsPerGame": 81.4
+    "yardsPerGame": 81.4,
+    "healthySnapAvg": 81.4
   },
+  "games": [ … ],
   "trends": {
     "last3": {
       "sampleSize": 3,
       "weeks": [3, 4, 5],
       "receiving": {
         "yards": 247,
-        "yardsPerGame": 82.3
+        "yardsPerGame": 82.3, …
       },
       "warnings": [
         "Small sample: fewer than 4 games."
-      ]
+      ], …
     }, …
   },
-  "games": [ … ],
-  "warnings": []
+  "warnings": [], …
 }`,
   },
   blocks: [

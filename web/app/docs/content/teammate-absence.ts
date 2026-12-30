@@ -14,6 +14,7 @@ export default {
       { name: "includeActual", toggle: true },
     ],
     example: `{
+  "playerId": "00-0036252",
   "playerName": "Michael Pittman",
   "season": 2023,
   "cutoffWeek": 12,

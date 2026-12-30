@@ -98,9 +98,6 @@ export default function PlayerPicker({ recent, onPick }: {
     if (event.key === "/" && !open) {
       event.preventDefault();
       edit("");
-    } else if (event.key === "Escape" && open) {
-      event.preventDefault();
-      edit(null);
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (!open) edit("");
@@ -117,7 +114,18 @@ export default function PlayerPicker({ recent, onPick }: {
   return (
     <div className={`${styles.field} ${styles.search}`}>
       <label htmlFor={id}>Player</label>
-      <div className={styles.box}>
+      <div className={styles.box}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) edit(null);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && open) {
+            event.preventDefault();
+            input.current?.focus();
+            edit(null);
+          }
+        }}
+      >
         <Search aria-hidden size={16} />
         <input
           ref={input} id={id} role="combobox" placeholder="Search players"
@@ -126,14 +134,14 @@ export default function PlayerPicker({ recent, onPick }: {
           aria-activedescendant={open && players[active] ? `${id}-list-${active}` : undefined}
           autoComplete="off" spellCheck={false} className={styles.control}
           value={typed ?? ""}
-          onFocus={() => edit("")} onClick={() => { if (!open) edit(""); }}
-          onBlur={() => edit(null)} onChange={(event) => edit(event.target.value)}
+          onFocus={() => { if (!open) edit(""); }} onClick={() => { if (!open) edit(""); }}
+          onChange={(event) => edit(event.target.value)}
           onKeyDown={onKeyDown}
         />
         {!open && <kbd aria-hidden>/</kbd>}
         {typed && (
-          <button type="button" tabIndex={-1} aria-label="Clear search" className={styles.icon}
-            onMouseDown={(event) => event.preventDefault()} onClick={() => edit("")}>
+          <button type="button" aria-label="Clear search" className={styles.icon}
+            onMouseDown={(event) => event.preventDefault()} onClick={() => { input.current?.focus(); edit(""); }}>
             <X aria-hidden size={16} />
           </button>
         )}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Football } from "./illustrations";
 import PresnapLogo from "./presnap-logo";
 import { githubUrl, homePath } from "./requests";
+import { pages, research } from "./site-links";
 import SystemStatus from "./system-status";
 import ThemeSwitch from "./theme-switch";
 import styles from "./site-footer.module.css";
@@ -11,42 +12,35 @@ const columns = [
   {
     title: "Product",
     links: [
-      { label: "Playground", href: "/playground" },
+      pages.playground,
       { label: "Get a free API key", href: "/get-key" },
-      { label: "Docs", href: "/docs" },
-      { label: "API reference", href: "/docs/api/search-players" },
-      { label: "Quickstart", href: "/docs/quickstart" },
-      { label: "Roadmap", href: "/roadmap" },
+      pages.docs,
+      pages.reference,
+      pages.quickstart,
+      pages.roadmap,
     ],
   },
   {
     title: "Research",
-    links: [
-      { label: "Stats", href: "/playground?feature=stats" },
-      { label: "Matchup", href: "/playground?feature=matchup" },
-      { label: "Similar matchups", href: "/playground?feature=similar" },
-      { label: "Teammate absence", href: "/playground?feature=absence" },
-      { label: "Signals", href: "/playground?feature=signals" },
-      { label: "Replay", href: "/playground?feature=replay" },
-    ],
+    links: research,
   },
   {
     title: "Data",
     links: [
-      { label: "Coverage", href: "/docs/coverage" },
-      { label: "Data sources", href: "/docs/sources" },
+      pages.coverage,
+      pages.sources,
       { label: "Code licenses", href: "/docs/sources#code-licenses" },
-      { label: "FAQ", href: "/faq" },
+      pages.faq,
     ],
   },
   {
     title: "Resources",
     links: [
       { label: "GitHub", href: githubUrl },
-      { label: "Changelog", href: "/docs/changelog" },
+      pages.changelog,
       { label: "Errors", href: "/docs/errors" },
-      { label: "Rate limits", href: "/docs/rate-limits" },
-      { label: "Contributing", href: "/docs/contributing" },
+      pages.limits,
+      pages.contributing,
       { label: "Security", href: "/docs/security" },
     ],
   },
@@ -63,7 +57,7 @@ const legal = [
 function FooterLink({ label, href }: { label: string; href: string }) {
   return href.startsWith("http")
     ? <a href={href} target="_blank" rel="noreferrer">{label}</a>
-    : <Link href={href}>{label}</Link>;
+    : <Link prefetch={false} href={href}>{label}</Link>;
 }
 
 /** Placed from the 50-yard line, with the same column width as the links above it. */
@@ -85,7 +79,7 @@ export default function SiteFooter() {
       <div className={styles.inner}>
         <div className={styles.links}>
           {columns.map(({ title, links }) => (
-            <nav key={title} aria-label={title}>
+            <nav key={title} aria-label={`Footer: ${title}`}>
               <h2>{title}</h2>
               {links.map((link) => <FooterLink key={link.label} {...link} />)}
             </nav>

@@ -111,6 +111,9 @@ export default function DemoCard() {
     setRuns((all) => ({ ...all, [path]: result }));
   }
 
+  const announcement = run && "running" in run ? "Loading" : error ??
+    (games !== null ? `${games} games used. ${caveats?.join(" ") ?? ""}` : note);
+
   const facts = [
     { name: "Games used", value: games ?? "n/a", notes: [week > 1 ? weekRange(1, week - 1) : "No earlier weeks"] },
     { name: "Weeks left out", value: LAST_WEEK + 1 - week, notes: [weekRange(week, LAST_WEEK)] },
@@ -128,6 +131,7 @@ export default function DemoCard() {
 
   return (
     <div className={styles.card}>
+      <h2 className="sr-only">Interactive API examples</h2>
       <div role="group" aria-label="Example requests" className={styles.presets}>
         {presets.map((option) => (
           <button
@@ -166,7 +170,10 @@ export default function DemoCard() {
       <div className={styles.responseBar}>
         <CodeTabs label="Response view" tabs={views} value={view} onChange={setView} />
         <div className={styles.responseMeta}>
-          <span role="status">
+          <span role="status" aria-live="polite" aria-atomic="true">
+            <span className="sr-only">
+              {preset.about}, Week {week}. {announcement}
+            </span>
             {live ? <StatusBadge tone="live" />
               : isExample ? <StatusBadge tone="example" />
               : error ? <StatusBadge tone="error" /> : null}
@@ -182,7 +189,7 @@ export default function DemoCard() {
       <div className={styles.response}>
         <div className={styles.view}>
           {error && (
-            <p role="alert" className={styles.error}>
+            <p className={styles.error}>
               {error}{!apiUrl ? " The three presets still show saved examples." : isExample && " This is still the saved example."}
             </p>
           )}

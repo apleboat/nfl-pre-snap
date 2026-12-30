@@ -64,6 +64,7 @@
 .when > div > div:first-child { width: 96px; }
 .when > div > div:first-child > span { position: absolute; clip-path: inset(50%); }
 .when button[role="combobox"] { height: 36px; }
+.resultBox { position: relative; flex: 1; display: flex; flex-direction: column; }
 .result { position: relative; flex: 1; background: var(--result); border-color: var(--result-edge); box-shadow: 0 18px 48px var(--panel-shadow); overflow: clip; }
 .block { padding: 20px; display: grid; gap: 12px; }
 .head { position: relative; padding: 10px 20px 12px; }
@@ -209,7 +210,7 @@
   .right[data-replay] .result { max-height: max(488px, calc(100svh - 312px)); }
   .answer:has(.note) .chart { --height: 108px; }
   .answer:has(.note) .chart, .splitTable { padding-block: 10px; }
-  .right[data-replay] .chart { --height: 168px; }
+  .result[data-replay] .chart { --height: 168px; }
   .answer:has(.peers) .note { max-height: 60px; overflow: auto; }
 }
 
@@ -222,86 +223,26 @@
   .chart[data-season] header li:first-child { display: none; }
 }
 
-/* Keep the band backgrounds and switch at full strength during a refresh. */
+/* The last result, while the next one loads. */
 .status { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
-.head h2[inert], .pager[inert], .visual[inert] > :not(.pair, .band),
-.visual[inert] .pair > div > *, .visual[inert] .band > * { opacity: .4; }
+.head h2[inert], .pager[inert], .visual[inert], .json[inert] { opacity: .5; }
 
-.field {
-  position: relative; overflow: clip; height: 114px;
-  background: repeating-linear-gradient(90deg, var(--figure-counted) 0 10%, var(--figure-counted-even) 10% 20%);
+/* Over the box's top border, and outside its scroll area so it never moves. */
+.loadingBar { position: absolute; z-index: 1; inset: 0; border-radius: 12px; overflow: clip; pointer-events: none; }
+.loadingBar div { height: 3px; background: var(--load-track); }
+.loadingBar i {
+  display: block; height: 100%; background: var(--green); transform: scaleX(.9); transform-origin: left;
+  /* 60% after 0.5s, then slowly to 90%. */
+  transition: transform 10s linear(0, .45 2%, .667 5%, .85 25%, .95 55%, 1);
 }
-.field > svg { position: absolute; bottom: 8px; }
-.field > svg:first-child { left: 24px; }
-.field > svg:nth-child(2) { right: 36px; }
-.route { position: absolute; inset: 40px 56px auto 102px; --rise: 30px; }
-.travel { display: block; transform: translateX(50%); }
-.travel svg { display: block; width: 22px; height: 12px; }
-.route svg { position: absolute; left: -11px; top: -4px; transform: translateY(calc(5px - var(--rise))); }
-
-/* The moving clip reveals stationary dots by translating them back inside it. */
-.trail { position: absolute; right: calc(100% + 13px); width: 100%; top: -60px; height: 80px; overflow: clip; }
-.dots { position: absolute; inset: 60px -13px auto 13px; transform: translateX(50%); }
-.dots i { position: absolute; width: 4px; height: 4px; margin: -2px; background: var(--green); }
-.dots:last-child { display: none; }
-.progress { position: absolute; z-index: 1; inset: auto 0 -6px; overflow: clip; pointer-events: none; }
-.progress::before, .progress .travel::before { content: ""; position: absolute; inset: 5px 0; background: var(--result-edge); }
-.progress .travel { margin-right: 22px; }
-.progress .travel::before { left: -100%; right: 100%; background: var(--green); }
-
-@media (prefers-reduced-motion: no-preference) {
-  .travel, .dots, .route svg { animation: travel 1.4s linear infinite; }
-  .dots { animation-direction: reverse; }
-  .route svg { animation-name: arc; }
+@starting-style { .loadingBar:not([data-done]) i { transform: scaleX(0); } }
+.loadingBar[data-done] { opacity: 0; transition: opacity .15s .15s; }
+.loadingBar[data-done] i { transform: none; transition: transform .15s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .loadingBar i { transform: scaleX(.6); }
 }
-@keyframes travel {
-  from { transform: translateX(0); }
-  to { transform: translateX(100%); }
-}
-@keyframes arc {
-  from { transform: translateY(0); animation-timing-function: cubic-bezier(.333,.667,.667,1); }
-  50% { transform: translateY(calc(5px - var(--rise))); animation-timing-function: cubic-bezier(.333,0,.667,.333); }
-  to { transform: translateY(10px); }
-}
-
-.placeholders { display: flex; }
-.placeholders > * { flex: 1; min-width: 0; }
-.placeholders > * + * { border-left: 1px solid var(--line-result); }
-.placeholders i, .responsePlaceholder { display: block; background: var(--placeholder); height: 12px; border-radius: 3px; }
-.responsePlaceholder { margin: 0 20px; height: 96px; }
-.columns { padding: 16px 20px; }
-.columns > i { width: min(156px, 100%); margin-bottom: 14px; }
-.columns > div { display: flex; gap: 8px; }
-.columns small { flex: 1; min-width: 0; text-align: center; }
-.columns small i { height: 153px; margin-bottom: 5px; border-radius: 2px 2px 0 0; }
-.columns[data-season] small i { height: 193px; }
-.rows { padding: 6px 20px; }
-.rows > div, .rows span { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.rows > div { height: 38px; }
-.rows[data-similar="true"] > div { height: 31px; }
-.rows > div + div { border-top: 1px solid var(--placeholder); }
-.rows > div > i { width: 148px; }
-.rows > div > i + i { width: 396px; }
-.rows span { width: 168px; }
-.rows span i { width: 40px; }
 
 @media (max-width: 760px) {
   .head p { margin-top: 4px; }
-  .field { height: 172px; background: linear-gradient(90deg, var(--figure-counted) 50%, var(--figure-counted-even) 50%) 0 0 / calc(100% / 3) 100%; }
-  .field > svg:first-child { left: 12px; }
-  .field > svg:nth-child(2) { right: 18px; }
-  .route { inset: 82px 42px auto 84px; --rise: 52px; }
-  .dots:first-child, .rows > div > i + i, .rows span i + i { display: none; }
-  .dots:last-child { display: block; }
-  .dots i { width: 3px; height: 3px; margin: -1.5px; }
-  .placeholders { flex-direction: column; }
-  .placeholders > * + * { border: 0; border-top: 1px solid var(--line-result); }
-  .columns { padding: 20px 16px; }
-  .columns > div { gap: 4px; }
-  .columns small i { height: 129px; }
-  .columns[data-season] small i { height: 227px; }
-  .rows { padding: 8px 16px; }
-  .rows[data-similar="true"] > div { height: 44px; }
-  .rows > div > i { width: 132px; }
-  .rows span { width: 40px; }
+  .answer[data-first] { min-height: 444px; }
 }

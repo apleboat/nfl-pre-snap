@@ -2,11 +2,11 @@
 
 The homepage lets a visitor try PRESNAP before reading about it. The demo card in the hero sends real requests to the engine, and the sections below it explain why the numbers can be trusted. The request bar, code tabs, charts and Example/Live label are separate components, so the [playground](playground.md) can share them.
 
-It renders at `/dev` during local development. The coming soon page stays at `/`, and production builds redirect `/dev` to it.
+It is the page at `/`. The old address, `/dev`, redirects there.
 
 ## 1. Run it
 
-Start the engine and the web app, then open http://localhost:3000/dev.
+Start the engine and the web app, then open http://localhost:3000.
 
 ```sh
 docker compose up --build -d
@@ -20,7 +20,7 @@ npm --prefix web run dev
 
 ## 2. Follow the page from top to bottom
 
-[`dev/page.tsx`](../web/app/dev/page.tsx) lists the sections in order. Most of them live in [`home-sections.tsx`](../web/app/home-sections.tsx).
+[`page.tsx`](../web/app/page.tsx) lists the sections in order. Most of them live in [`home-sections.tsx`](../web/app/home-sections.tsx).
 
 Two kinds of components are at work:
 
@@ -64,7 +64,7 @@ Null and zero mean different things. Week 1 has no earlier games, so its average
 The hero has two stadiums, and CSS shows one of them:
 
 - **1200px and wider:** [`hero-stadium.tsx`](../web/app/hero-stadium.tsx). Each piece keeps its size and is pinned to the left or right edge. A wider window adds field between the two sides instead of making the pixels bigger. The dashes of the pass are placed by percentage, so the pass always runs from the quarterback's hand to the ball.
-- **Below 1200px:** `<Stadium redrawn />` from `stadium.tsx`, one picture that scales with the window. The demo card sits under the players.
+- **Below 1200px:** `<Stadium />` from `stadium.tsx`, one picture that scales with the window. The demo card sits under the players.
 
 Desktop uses one layout from 1200px up. The 72px nav sits over a 764px hero. From the top of that hero, the headline starts at 40px, the 816px-wide card starts at 306px and the field begins at 380px. Switching tabs keeps the card at 350px. Code scrolls inside it. The week and request share one row, with the week strip under “Games used”.
 
@@ -83,9 +83,10 @@ At 1440×800, the card should end at y = 728. Switch between all presets and res
 - Presets: the `presets` list in `demo-card.tsx`.
 - API reference rows: `endpointGroups` in `requests.ts`.
 - Colors: the variables in `globals.css`. Each has a light and a dark value.
+- Top bar links: `items` in `site-nav.tsx`. Addresses it shares with the footer are in `site-links.ts`.
 - Footer links: `columns` and `legal` in `site-footer.tsx`.
 - Homepage layout: `home.module.css`. Shared component styles: `research.module.css`. A **CSS module** keeps its class names private to the files that import it, so the homepage can't restyle `/docs` by accident.
-- Players: `illustrations.tsx` draws them, `stadium.tsx` and `home-sections.tsx` place them, and `hero-stadium.module.css` places the wide hero. Every height there counts from `--field`, the top of the grass. The hero uses `<Stadium redrawn />` for the new player art on small screens. The coming soon page leaves `redrawn` out, so it keeps the old art. At launch, delete the old `Quarterback`, `Defender` and `Receiver` along with that prop.
+- Players: `illustrations.tsx` draws them, `stadium.tsx` and `home-sections.tsx` place them, and `hero-stadium.module.css` places the wide hero. Every height there counts from `--field`, the top of the grass.
 
 Then check your work from `web/`:
 

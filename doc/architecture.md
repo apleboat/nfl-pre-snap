@@ -6,7 +6,7 @@ PRESNAP has three parts:
 
 - `pipeline/` (Python) downloads NFL data and builds a static HTML viewer.
 - `engine/` (Java, Spring Boot) is a web server. It serves [pregame statistics and trends](walkthrough.md) from PostgreSQL, plus a research page at `http://localhost:8080/` that shows that data.
-- `web/` (Next.js, TypeScript, Tailwind CSS) is the landing page. The public preview runs on sample data in the browser. In development, the [homepage](homepage.md) at `/dev` calls the engine for matchups, signals and stats, and the [playground](playground.md) calls it for player search, matchups, stats, similar matchups, teammate absence, signals and season replays.
+- `web/` (Next.js, TypeScript, Tailwind CSS) is the public site. The [homepage](homepage.md) at `/` calls the engine for matchups, signals and stats, and the [playground](playground.md) calls it for player search, matchups, stats, similar matchups, teammate absence, signals and season replays.
 
 Spring connects to PostgreSQL 16 on startup for [Flyway migrations](flyway.md). The pipeline runs separately from the engine and landing page. The engine's sample CSV was cut once from nflverse 2025 weekly player stats; the engine does not read the pipeline's Parquet files.
 
@@ -76,7 +76,7 @@ flowchart TD
     C[curl or browser] -->|HTTP| P & A & RC & PC & MC & WC
     C -->|opens /| UI
     UI -->|fetch JSON| PC & RC & WC
-    C -->|opens /dev or /playground| Web["web/ (Next.js), port 3000"]
+    C -->|opens / or /playground| Web["web/ (Next.js), port 3000"]
     Web -->|browser fetch| PC & RC & MC & WC
 ```
 
@@ -244,25 +244,33 @@ curl "localhost:8080/api/v1/players?name=amon"
 curl localhost:8080/api/v1/players/00-0036963/stats
 ```
 
-### Coming soon and development routes
+### Public routes
 
-The public homepage at `/` demonstrates how a pregame cutoff keeps later results out of player trends. It runs without Spring. The full homepage stays available for local development.
+Every page is public, in development and in production.
 
-1. In `web/`, run `npm ci` and `npm run dev`. Open http://localhost:3000 to see the coming soon page. Next.js maps `app/page.tsx` to this URL.
-2. Change the week and switch between Trend and JSON. `app/pregame-preview.tsx` uses a snapshot of the first seven Amon-Ra St. Brown games in the engine sample. Before Week 6, only Weeks 1–5 count (407 yards, 81.4 per game). The JSON is an excerpt computed from those same rows. This demo illustrates the week filter, not a live feed or a timestamp check.
-3. Open http://localhost:3000/dev for the full homepage. In production builds, `/dev` and `/docs` redirect to `/`. The playground is available at `/playground` and needs a configured API origin. These redirects only affect Next.js pages. They do not restrict access to the separate Spring API.
+| Address | File in `web/app/` |
+| --- | --- |
+| `/` | `page.tsx`, the homepage |
+| `/playground` | `playground/page.tsx` |
+| `/docs` and every page under it | `docs/[[...slug]]/page.tsx` |
+| `/faq`, `/roadmap`, `/terms`, `/privacy`, `/data-credits` | `[slug]/page.tsx` |
+| `/get-key` | `get-key/page.tsx` |
+| `/dev` | `dev/page.tsx`, which redirects to `/` |
+
+Pages load without the engine. The playground, Try it and `/get-key` need the [server variables](api-keys.md#6-how-the-website-uses-keys), on Vercel Preview as well as in production.
 
 ### Homepage
 
-The [homepage walkthrough](homepage.md) covers how to run the page, follow a request and edit each part. `web/app/dev/page.tsx` lists the sections in order.
+The [homepage walkthrough](homepage.md) covers how to run the page, follow a request and edit each part. `web/app/page.tsx` lists the sections in order.
 
 - **Demo card:** `demo-card.tsx` sends one of three preset requests and stores each answer under its request path. Before a request it shows a saved engine response from `examples/`, labeled Example.
+- **Top bar:** `site-nav.tsx` has the Research and Resources menus and the full-screen menu for screens up to 960px. The docs have their own header, `docs/docs-header.tsx`. `site-links.ts` lists the playground's endpoints and the pages that the top bar and the footer share.
 - **Shared with the playground:** `site-nav.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-bars.ts`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
-- **On every page except Coming soon:** `site-footer.tsx`, with `theme-switch.tsx` and `system-status.tsx`. Code licenses, Security and Contributing open docs pages.
-- **Text pages:** `[slug]/page.tsx` serves `/faq`, `/roadmap`, `/terms`, `/privacy` and `/data-credits` with the docs blocks. Their words are in `[slug]/content/`. Unlike the docs, they are public in production, and they describe the planned v1 launch. Don't deploy them before the hosted API, keys and plans work.
-- **Light and dark:** every color is a variable with two values in `globals.css`. Dark is the default. `theme.ts` applies a different choice before the first paint. The coming soon page is always dark. The [light mode and footer walkthrough](light-mode.md) explains both parts.
+- **On every page:** `site-footer.tsx`, with `theme-switch.tsx` and `system-status.tsx`. Code licenses, Security and Contributing open docs pages.
+- **Text pages:** `[slug]/page.tsx` serves `/faq`, `/roadmap`, `/terms`, `/privacy` and `/data-credits` with the docs blocks. Their words are in `[slug]/content/`. They describe the planned v1 launch. Don't deploy them before the hosted API, keys and plans work.
+- **Light and dark:** every color is a variable with two values in `globals.css`. Dark is the default. `theme.ts` applies a different choice before the first paint. The [light mode and footer walkthrough](light-mode.md) explains both parts.
 - **System status:** the footer reads the engine's `/actuator/health` once, when it comes near the screen. The answer includes the database but no details.
-- **Artwork:** `illustrations.tsx` has the drawings. `hero-stadium.tsx` places them from 1200px up at a fixed size, and `stadium.tsx` scales them as one picture on smaller screens and on the coming soon page. Below 1200px, the demo card sits under the players.
+- **Artwork:** `illustrations.tsx` has the drawings. `hero-stadium.tsx` places them from 1200px up at a fixed size, and `stadium.tsx` scales them as one picture on smaller screens. Below 1200px, the demo card sits under the players.
 - **Page width and type:** The homepage and playground cap content at 1184px. The docs use the full window. All three use the responsive type variables in `globals.css`. The shared width is `--page-width` in `globals.css`, used by the nav, footer, playground and homepage sections. Phone layouts start at 760px.
 - **Requests:** `playground-client.ts` calls `/api/playground/...`, a server route that adds the site's API key. `/get-key` creates free keys through `/api/keys`. `api/guards.ts` limits visitors for both. See [how the website uses keys](api-keys.md#6-how-the-website-uses-keys).
 - **API address:** `NEXT_PUBLIC_API_URL`, used by those routes and by the footer's status. The deployed engine allows every origin. A local one allows only those in `PRESNAP_ALLOWED_ORIGINS`. An HTTPS page needs an HTTPS API URL.
@@ -284,7 +292,7 @@ The [docs site walkthrough](docs-site.md) follows a page from its address to the
 - **Words:** one file per page in `content/`, made of blocks. No layout code.
 - **Pages:** `nav.ts` is the only list of pages. `[[...slug]]/page.tsx` serves all of them.
 - **Drawing:** `blocks.tsx`, `figures.tsx`, `code-block.tsx` and `examples.tsx`. `objects.tsx` draws the rows that open and close on the Objects page.
-- **Try it:** `try-it.tsx` sends a real request through `/api/playground/...`. Sample code shows the planned `https://api.presnap.dev/api/v1` and an `X-API-Key` header.
+- **Try it:** `try-it.tsx` sends a real request through `/api/playground/...`. Sample code shows the public `https://api.presnap.dev/api/v1` and an `X-API-Key` header.
 - **API address:** the site writes every path as `/api/v1/...`. The browser adds `/api/playground` in front, and the server route swaps that for `NEXT_PUBLIC_API_URL`.
 - **Search and copy:** `search-dialog.tsx` and `markdown.ts` read the same content files.
 

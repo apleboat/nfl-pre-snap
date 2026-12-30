@@ -2,11 +2,9 @@
 
 Visitors can read the site in light, dark or the theme their device uses. It starts in dark. The switch for it is in the new footer, which also links to every endpoint and says whether the API is working. The two were built together because the footer holds the switch. Later pages get both themes by using the same color variables, and a new page needs one line to appear in the footer.
 
-The coming soon page at `/` has no light design, so it is always dark.
-
 ## 1. Try it
 
-Start the engine and the web app, then open http://localhost:3002/dev.
+Start the engine and the web app, then open http://localhost:3002.
 
 ```sh
 docker compose up --build -d
@@ -30,7 +28,7 @@ Every color that changes is a **CSS variable** in [`globals.css`](../web/app/glo
 
 **`light-dark()`** is a CSS function that holds both values. The browser picks one from `color-scheme`, a property that says which themes an element supports. It is `dark` unless the visitor picks something else. Light sets it to `light`, and System sets it to `light dark`, so the device decides. Changing one property therefore changes every color, and also the browser's own scrollbars and form controls.
 
-In a CSS file, write `var(--panel)` and never a color. The exceptions are the coming soon page, players, helmets and jerseys, which look the same in both themes.
+In a CSS file, write `var(--panel)` and never a color. The exceptions are players, helmets and jerseys, which look the same in both themes.
 
 A variable name can only have one meaning. `--note` is the size of small text, so the color of a docs note is `--note-panel`.
 

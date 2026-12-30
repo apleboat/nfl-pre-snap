@@ -7,6 +7,7 @@ import { ChevronRight, Menu, Search, X } from "lucide-react";
 import GitHubIcon from "../github-icon";
 import PresnapLogo from "../presnap-logo";
 import { githubUrl, homePath } from "../requests";
+import { pages } from "../site-links";
 import styles from "./docs-header.module.css";
 import { findPage, tabHref, tabs } from "./nav";
 import SearchDialog from "./search-dialog";
@@ -67,8 +68,9 @@ export default function DocsHeader() {
           <Search aria-hidden size={17} /> Search the docs <kbd>{shortcut}</kbd>
         </button>
         <div className={styles.links}>
+          <Link href={pages.playground.href}>{pages.playground.label}</Link>
           <a href={githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub"><GitHubIcon /></a>
-          <Link href="/playground">Open playground</Link>
+          <Link href="/get-key" className="action secondary">Get API key</Link>
         </div>
         <div className={styles.icons}>
           {searchIcon}

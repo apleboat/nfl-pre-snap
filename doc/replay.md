@@ -49,7 +49,7 @@ A box score or positive snap count confirms participation. To infer a missed fin
 ## 5. Try the API
 
 ```sh
-base=http://localhost:8080/api
+base=http://localhost:8080/api/v1
 curl "$base/players/00-0033908/stats?season=2024&beforeWeek=17&includeActual=true"
 curl "$base/players/00-0033908/matchup?season=2024&week=17&includeActual=true"
 curl "$base/players/00-0033908/replay?season=2024&includeActual=true"

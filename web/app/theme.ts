@@ -30,5 +30,5 @@ export function applyTheme(theme: string | null, colors: typeof pageColors) {
   document.head.prepend(meta);
 }
 
-/** Storage can be blocked. Then the page stays dark, like the coming soon page always is. */
-export const themeScript = `try{if(location.pathname!=="/")(${applyTheme})(localStorage.getItem("${THEME_KEY}"),${JSON.stringify(pageColors)})}catch{}`;
+/** Storage can be blocked. Then the page stays dark. */
+export const themeScript = `try{(${applyTheme})(localStorage.getItem("${THEME_KEY}"),${JSON.stringify(pageColors)})}catch{}`;

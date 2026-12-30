@@ -1,29 +1,37 @@
-import LaunchScreen from "./launch-screen";
-import PresnapLogo from "./presnap-logo";
-import PregamePreview from "./pregame-preview";
-import { Sky, Stadium } from "./stadium";
-import styles from "./launch.module.css";
+import type { Metadata } from "next";
+import {
+  ApiReference,
+  DataCoverage,
+  FinalCall,
+  Hero,
+  NothingPastTheLine,
+  Questions,
+  SeasonReplay,
+} from "./home-sections";
+import Quickstart from "./quickstart";
+import SiteFooter from "./site-footer";
+import SiteNav from "./site-nav";
 
-export const metadata = {
-  title: "PRESNAP — NFL Pregame Research API | Coming soon",
+export const metadata: Metadata = {
+  title: "PRESNAP | NFL pregame research API",
   description: "Explore NFL player trends and matchups using only the data available before each kickoff.",
 };
 
-export default function ComingSoon() {
+export default function Home() {
   return (
-    <LaunchScreen>
-      <Sky />
-      <PresnapLogo />
-      <p className="eyebrow">Coming soon</p>
-      <h1>NFL pregame<br /><span>research API</span></h1>
-      <p className={styles.summary}>
-        Explore up-to-date NFL stats or revisit a past matchup.{" "}
-        <span>Player trends and matchup analysis use only data available before kickoff.</span>
-      </p>
-      <div className={styles.field}>
-        <Stadium />
-        <PregamePreview />
-      </div>
-    </LaunchScreen>
+    <>
+      <SiteNav />
+      <main id="main" tabIndex={-1}>
+        <Hero />
+        <NothingPastTheLine />
+        <SeasonReplay />
+        <Quickstart />
+        <ApiReference />
+        <DataCoverage />
+        <Questions />
+        <FinalCall />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

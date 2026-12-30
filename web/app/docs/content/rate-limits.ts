@@ -34,11 +34,11 @@ X-Requests-Remaining: 4210
 Retry-After: 12
 
 {
-  "type": "about:blank",
-  "status": 429,
-  "title": "Too Many Requests",
   "detail": "Try again in 12 seconds.",
   "instance": "/api/v1/players",
+  "status": 429,
+  "title": "Too Many Requests",
+  "type": "about:blank",
   "code": "RATE_LIMIT_EXCEEDED"
 }` },
     { type: "text", text: "After a minute limit, wait and send the same request again." },

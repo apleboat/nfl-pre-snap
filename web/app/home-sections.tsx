@@ -57,7 +57,7 @@ export function Hero() {
         </div>
       </div>
       <div className={styles.stage}>
-        <Stadium redrawn />
+        <Stadium />
         <HeroStadium />
         <DemoCard />
       </div>

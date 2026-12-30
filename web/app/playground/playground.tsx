@@ -2,13 +2,15 @@
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Hash, History, Users, UserMinus, EqualApproximately } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Absence } from "../api-types";
 import Dropdown from "../dropdown";
 import { request } from "../playground-client";
+import { features } from "../site-links";
 import TeamHelmet from "../team-helmet";
 import { city, teams } from "../teams";
 import CodePanel, { docs } from "./code-panel";
+import LoadingBar from "./loading-bar";
 import PlayerPicker, { type Player } from "./player-picker";
 import TeamList from "./team-list";
 import { Result, playerInfo } from "./results";
@@ -23,15 +25,6 @@ function loadingText({ feature, week }: Choice) {
   if (feature === "replay") return "Loading Weeks 1 to 18";
   return week === 1 ? "Loading Week 1" : `Loading data through Week ${week - 1}`;
 }
-
-const features = [
-  { id: "stats", label: "Stats", description: "Averages and totals", Icon: Hash },
-  { id: "matchup", label: "Matchup", description: "Player vs. defense", Icon: Users },
-  { id: "similar", label: "Similar matchups", description: "Comparable players", Icon: EqualApproximately },
-  { id: "absence", label: "Teammate absence", description: "With and without splits", Icon: UserMinus },
-  { id: "signals", label: "Signals", description: "Role and usage changes", Icon: ArrowUpRight },
-  { id: "replay", label: "Replay", description: "Week-by-week results", Icon: History },
-] as const;
 
 const teamOptions = [
   { id: "all", label: "All teams" },
@@ -147,7 +140,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
   }
 
   const { feature, week, season, player, without } = draft;
-  const { answer, pending, notice } = useAnswer(draft, attempt);
+  const { answer, pending, notice, loads } = useAnswer(draft, attempt);
   const live = answer && "data" in answer.run ? answer.run : undefined;
   const opened = live && answer ? playerInfo(answer.choice, live.data, answer.stats) : undefined;
   const selected = picked?.playerId === player ? picked : undefined;
@@ -162,11 +155,16 @@ function Builder({ calendar }: { calendar?: Calendar }) {
   const replay = feature === "replay";
   const signals = feature === "signals";
   const doc = docs[feature];
-  const loading = notice && (notice.slow ? "Still loading" : loadingText(notice.choice));
   const target = notice?.choice ?? answer?.choice ?? draft;
-  const keep = live && answer && answer.choice.feature === target.feature;
-  const displayed = keep ? answer.choice : target;
-  const response = notice ? undefined : live;
+  // The last result stays, with its own choice, until the next one is ready.
+  const displayed = live && answer ? answer.choice : target;
+  const loading =
+    notice &&
+    (notice.slow
+      ? "Still loading"
+      : displayed.feature === target.feature
+        ? loadingText(target)
+        : `Loading ${docs[target.feature].name.toLowerCase()}`);
 
   useEffect(() => {
     const nav = endpoints.current!;
@@ -185,7 +183,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
     };
     window.addEventListener("popstate", reset);
     return () => window.removeEventListener("popstate", reset);
-  }, [target.feature]);
+  }, [feature]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setSticky(entry.boundingClientRect.bottom <= 0));
@@ -195,7 +193,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
 
   useEffect(() => {
     result.current?.scrollTo(0, 0);
-  }, [answer, code, target.feature]);
+  }, [answer, code]);
 
   function change(part: Partial<Choice>) {
     const next = { ...draft, ...part };
@@ -245,7 +243,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
           {features.map(({ id, label, description, Icon }) => (
             <button
               key={id}
-              aria-current={id === target.feature ? "page" : undefined}
+              aria-current={id === feature ? "page" : undefined}
               onClick={() => change({ feature: id, week: clampWeek(id, week) })}
             >
               <Icon aria-hidden size={16} />
@@ -300,7 +298,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
         </div>
         <a href={doc.href}>
           {doc.name} docs
-          <ArrowUpRight size={16} />
+          <ArrowUpRight aria-hidden size={16} />
         </a>
       </aside>
 
@@ -326,41 +324,52 @@ function Builder({ calendar }: { calendar?: Calendar }) {
             <WeekControl {...controls} shown={week} />
           </div>
         )}
-        <span className={styles.status} role="status">{loading}</span>
-        <section ref={result} className={styles.result} aria-label="Result" aria-busy={pending}>
-          {!notice && answer && "error" in answer.run ? (
-            <div role="alert" className={styles.block}>
-              <h2>That request didn’t work</h2>
-              <p>{answer.run.error}</p>
-              <button className="action secondary" disabled={pending} onClick={() => setAttempt(attempt + 1)}>
-                Try again
-              </button>
-            </div>
-          ) : (
-            <div className={styles.answer}>
-              <Result
-                choice={displayed}
-                data={keep ? live.data : undefined}
-                stats={keep ? answer.stats : undefined}
-                endpoint={docs[target.feature].name}
-                loading={loading}
-                code={code}
-                toggle={
-                  <div className={styles.toggle}>
-                    <button aria-pressed={!code} onClick={() => setCode(false)}>
-                      Result
-                    </button>
-                    <button aria-pressed={code} onClick={() => setCode(true)}>
-                      Code
-                    </button>
-                  </div>
-                }
-              >
-                <CodePanel path={toPath(target)} body={response?.body} data={response?.data} />
-              </Result>
-            </div>
-          )}
-        </section>
+        <span className={styles.status} role="status" aria-live="polite">
+          {loading ?? (!pending && answer && "error" in answer.run ? answer.run.error : "")}
+        </span>
+        <div className={styles.resultBox}>
+          {(notice || live) && <LoadingBar key={loads} done={!notice} />}
+          <section
+            ref={result}
+            className={styles.result}
+            data-replay={displayed.feature === "replay" || undefined}
+            aria-label="Result"
+            aria-busy={pending}
+          >
+            {!notice && answer && "error" in answer.run ? (
+              <div className={styles.block}>
+                <h2>That request didn’t work</h2>
+                <p>{answer.run.error}</p>
+                <button className="action secondary" disabled={pending} onClick={() => setAttempt(attempt + 1)}>
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <div className={styles.answer} data-first={!live || undefined}>
+                <Result
+                  choice={displayed}
+                  data={live?.data}
+                  stats={answer?.stats}
+                  endpoint={docs[target.feature].name}
+                  loading={loading}
+                  code={code}
+                  toggle={
+                    <div role="group" aria-label="Response view" className={styles.toggle}>
+                      <button aria-pressed={!code} onClick={() => setCode(false)}>
+                        Result
+                      </button>
+                      <button aria-pressed={code} onClick={() => setCode(true)}>
+                        Code
+                      </button>
+                    </div>
+                  }
+                >
+                  {code && <CodePanel path={toPath(target)} body={live?.body} data={live?.data} stale={!!notice} />}
+                </Result>
+              </div>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );

@@ -18,7 +18,7 @@
 
 .main {
   display: grid; flex: 1; grid-template: auto 1fr / minmax(0, 736px) 232px; justify-content: space-between; align-content: start;
-  gap: 20px 40px; min-width: 0; padding: 40px 56px 72px; outline: none;
+  gap: 20px 40px; min-width: 0; padding: 40px 56px 72px;
 }
 .main[data-kind="api"] { grid-template-columns: minmax(0, 536px) 460px; }
 .main[data-kind="welcome"] { grid-template-columns: minmax(0, 1fr); padding-top: 40px; }

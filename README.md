@@ -105,8 +105,8 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | [Java engine](engine/src/main/java/com/presnap/engine/receiving) | How one cutoff controls the weekly rows, totals and warnings |
 | [Local PostgreSQL](doc/postgres.md) | Reproduce Week 10 or explore the [26-table NFL catalog](doc/postgres.md#historical-nfl-catalog) |
 | [Python pipeline](pipeline/README.md) | How Polars joins schedules, snaps and plays into a standalone HTML viewer |
-| [Next.js app](web/app) | How the public sample preview and development API playground work |
-| [Homepage walkthrough](doc/homepage.md) | Run the new homepage and follow a demo request to the engine and back |
+| [Next.js app](web/app) | How the homepage, API playground, docs site and key page work |
+| [Homepage walkthrough](doc/homepage.md) | Run the homepage and follow a demo request to the engine and back |
 | [Light mode and footer walkthrough](doc/light-mode.md) | See how the theme, the footer and its status check work |
 | [Playground walkthrough](doc/playground.md) | Pick a player and week, then follow the request from the URL to the chart |
 | [Data refresh walkthrough](doc/data-refresh.md) | Refresh a season safely, by hand or on a schedule |
@@ -131,7 +131,7 @@ cp -n .env.example .env.local
 npm run dev
 ```
 
-Open [the preview](http://localhost:3000/) or [the development playground](http://localhost:3000/playground). The playground reaches the engine at `NEXT_PUBLIC_API_URL` through the site's own server.
+Open [the homepage](http://localhost:3000/), [the playground](http://localhost:3000/playground) or [the docs](http://localhost:3000/docs). The playground reaches the engine at `NEXT_PUBLIC_API_URL` through the site's own server.
 
 ## Verify a change
 
@@ -150,3 +150,7 @@ For a change to the cutoff, add a case to [ReceivingLogControllerTests](engine/s
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a bug or send a change. Report security problems privately, as described in [SECURITY.md](SECURITY.md). [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 
 The server code is licensed under [AGPL-3.0](LICENSE), and code samples and SDKs under [MIT](LICENSE-MIT). The data comes from nflverse and has its own licenses. See [DATA_NOTICE.md](DATA_NOTICE.md) for the sources and how to credit them.
+
+## Not affiliated with the NFL
+
+PRESNAP is not affiliated with, endorsed by, or sponsored by the National Football League (NFL), any NFL team/club, or nflverse. All league, team and third-party trademarks belong to their respective owners. PRESNAP uses player and team names only to identify them in research data.

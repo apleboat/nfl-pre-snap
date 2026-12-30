@@ -5,7 +5,6 @@ import StatusBadge from "../status-badge";
 import CodeTabs, { Code, samples } from "../code-tabs";
 import CopyButton from "../copy-button";
 import { outline } from "../outline";
-import { githubUrl } from "../requests";
 import styles from "./playground.module.css";
 import type { Feature } from "./url-state";
 
@@ -15,17 +14,27 @@ const tabs = [
   { id: "python", label: "Python" },
 ] as const;
 
-// Endpoints without a docs page link to their walkthrough in the repository.
 export const docs: Record<Feature, { name: string; href: string }> = {
-  similar: { name: "Similar matchups", href: `${githubUrl}/blob/main/doc/similar-matchups.md` },
-  absence: { name: "Teammate absence", href: `${githubUrl}/blob/main/doc/teammate-absence.md` },
+  similar: { name: "Similar matchups", href: "/docs/api/similar-matchups" },
+  absence: { name: "Teammate absence", href: "/docs/api/teammate-absence" },
   stats: { name: "Stats", href: "/docs/api/player-stats" },
   matchup: { name: "Matchup", href: "/docs/api/matchup" },
-  signals: { name: "Signals", href: `${githubUrl}/blob/main/doc/signals.md` },
-  replay: { name: "Replay", href: `${githubUrl}/blob/main/doc/replay.md` },
+  signals: { name: "Signals", href: "/docs/api/weekly-signals" },
+  replay: { name: "Replay", href: "/docs/api/season-replay" },
 };
 
-export default function CodePanel({ path, body, data }: { path: string; body?: string; data?: unknown }) {
+export default function CodePanel({
+  path,
+  body,
+  data,
+  stale,
+}: {
+  path: string;
+  body?: string;
+  data?: unknown;
+  /** The response belongs to an earlier request. */
+  stale?: boolean;
+}) {
   const [language, setLanguage] = useState<(typeof tabs)[number]["id"]>("curl");
   const code = samples(path)[language];
   const json = body === undefined ? "" : outline(data);
@@ -44,15 +53,13 @@ export default function CodePanel({ path, body, data }: { path: string; body?: s
           <Code text={code} language={language} />
         </pre>
       </div>
-      <div className={styles.json}>
+      <div className={styles.json} inert={stale}>
         <header>
           <h3>Response</h3>
           {body !== undefined && <StatusBadge tone="live" />}
           {body !== undefined && <CopyButton key={path} text={body} label="Copy the full JSON" />}
         </header>
-        {body === undefined ? (
-          <div aria-hidden className={styles.responsePlaceholder} />
-        ) : (
+        {body !== undefined && (
           <>
             <pre tabIndex={0} role="region" aria-label="JSON response, shortened">
               <Code text={json} language="json" />

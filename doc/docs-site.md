@@ -2,7 +2,7 @@
 
 The docs site teaches people to use the PRESNAP API: how to send a first request, what the pregame cutoff does, and what every field means. It replaces the old single page at `/docs`. The homepage shows what PRESNAP is, the playground lets people ask a question, and the docs help them build with the answer. The words live apart from the layout, so later content changes don't touch any page code.
 
-It renders at `/docs` during local development. Production builds redirect every docs page to `/` until release.
+It renders at `/docs`, in development and in production.
 
 ## 1. Run it
 
@@ -60,7 +60,7 @@ The **Project** pages repeat three Markdown files in the repository root: `CONTR
 
 `try-it.tsx` sends a real GET when someone presses **Send request**.
 
-- The sample code shows `https://api.presnap.dev/api/v1`, the planned public address, with an `X-API-Key` header.
+- The sample code shows `https://api.presnap.dev/api/v1`, the public address, with an `X-API-Key` header.
 - The request goes to `/api/playground/api/v1/...` on our own site, which adds the site's API key and passes it on to `NEXT_PUBLIC_API_URL`. [API keys](api-keys.md#6-how-the-website-uses-keys) explains this step.
 - An API error appears in the response box, and its message appears under the field that caused it.
 - Long lists are shortened on screen. Copy gives the full answer.
@@ -104,9 +104,9 @@ npm run build
 ## 10. Before release
 
 - Set the site's [server variables](api-keys.md#6-how-the-website-uses-keys), or Try it and `/get-key` answer 503.
-- The response examples show today's fields. The FAQ says `meta.sampleSize` and `meta.warnings`, so update the examples from real v1 answers.
+- The response examples were compared with real `/api/v1` answers on December 30, 2026. Compare them again when a field changes. `…` marks the parts an example leaves out.
 - `api.presnap.dev` doesn't answer yet. A local engine answers under `/api/v1`.
 - **CORS** is the rule that decides which sites may read an API from the browser. The deployed engine allows every site by default. If you set `PRESNAP_ALLOWED_ORIGINS` to a list, include the public site address, or the browser will block the footer's status check. Send request doesn't need it.
 - The last import date in `content/coverage.ts` and `lastSeason` in `content/seasons.ts` are typed by hand.
 - `openapi.json` and `llms.txt` are left out.
-- Remove the `redirect("/")` line in `[[...slug]]/page.tsx` to publish the docs.
+- Merging to the production branch publishes the docs. No page redirects visitors away anymore.

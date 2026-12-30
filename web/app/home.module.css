@@ -20,7 +20,8 @@
 
 /* Hero. The art sits behind the card. From 1200px it is HeroStadium, and below that one picture that scales with the screen. */
 .section, .hero, .final { font-size: var(--ui); line-height: var(--ui-line); }
-.hero { position: relative; isolation: isolate; overflow: clip; padding-bottom: 64px; }
+/* Open at the top, so the stadium lights reach up behind the top bar. */
+.hero { position: relative; isolation: isolate; overflow-x: clip; clip-path: inset(-72px 0 0); padding-bottom: 64px; }
 .heroCopy { position: relative; padding: 40px var(--gutter) 0; text-align: center; }
 /* Below 1200px the field scales with the screen, so the horizon is a share of the width below the words. */
 .heroSky { z-index: -2; height: calc(100% + 20.06vw); }

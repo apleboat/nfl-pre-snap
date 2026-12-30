@@ -12,7 +12,7 @@ import privacy from "./content/privacy";
 import roadmap from "./content/roadmap";
 import terms from "./content/terms";
 
-/** Pages of text outside the docs, by address. Unlike the docs, production shows them. */
+/** Pages of text outside the docs, by address. */
 const pages: Record<string, Page> = { faq, roadmap, terms, privacy, "data-credits": dataCredits };
 
 type Props = PageProps<"/[slug]">;
@@ -34,7 +34,6 @@ export default async function TextPage({ params }: Props) {
 
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
       <SiteNav />
       <div className="page-width">
         <div className={styles.frame}>

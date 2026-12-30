@@ -34,5 +34,5 @@ export default function SystemStatus() {
   }, []);
 
   if (!apiUrl) return null;
-  return <p ref={element} className={styles.status} data-status={status}>{texts[status]}</p>;
+  return <p role="status" aria-live="polite" ref={element} className={styles.status} data-status={status}>{texts[status]}</p>;
 }

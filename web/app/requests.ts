@@ -23,8 +23,8 @@ export const requests = [
   },
 ];
 
-/** Where the logo links. Change this when the homepage moves to "/". */
-export const homePath = "/dev";
+/** Where the logo links. */
+export const homePath = "/";
 export const githubUrl = "https://github.com/apleboat/nfl-pre-snap";
 
 /** The homepage API reference. */

@@ -1,4 +1,4 @@
-.main { display: grid; justify-content: center; grid-template-columns: minmax(0, 520px); gap: 28px; padding-block: 72px 104px; outline: none; letter-spacing: -0.01em; }
+.main { display: grid; justify-content: center; grid-template-columns: minmax(0, 520px); gap: 28px; padding-block: 72px 104px; letter-spacing: -0.01em; }
 .intro h1 { font-size: var(--title); font-weight: 600; line-height: var(--title-line); letter-spacing: -0.035em; }
 .intro p { margin-top: 12px; color: var(--soft); font-size: var(--lead); line-height: var(--lead-line); }
 
@@ -23,7 +23,7 @@
 .send svg { animation: turn 1s linear infinite; }
 @keyframes turn { to { rotate: 360deg; } }
 
-.card h2 { font-size: var(--lead); font-weight: 550; line-height: var(--lead-line); outline: none; }
+.card h2 { font-size: var(--lead); font-weight: 550; line-height: var(--lead-line); }
 .key { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border: 1px solid var(--field-edge); border-radius: 8px; background: var(--input); }
 .key code { flex: 1; min-width: 0; font-size: var(--secondary); line-height: var(--secondary-line); overflow-wrap: anywhere; }
 .card p.warning { color: var(--warning); font-size: var(--ui); line-height: var(--ui-line); }
