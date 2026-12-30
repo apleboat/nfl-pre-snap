@@ -44,7 +44,6 @@ export const tabs = [
       {
         title: "Project",
         pages: [
-          { name: "Data notice", href: "/docs/data-notice" },
           { name: "Contributing", href: "/docs/contributing" },
           { name: "Code of conduct", href: "/docs/code-of-conduct" },
           { name: "Security", href: "/docs/security" },
@@ -98,9 +97,12 @@ export type Tab = (typeof tabs)[number];
 /** Names in [brackets] that aren't page names. */
 const others: Record<string, string> = {
   "rate limit": "/docs/rate-limits",
+  "Data credits": "/data-credits",
   GitHub: "https://github.com/apleboat/nfl-pre-snap/issues",
   "AGPL-3.0": "https://github.com/apleboat/nfl-pre-snap/blob/main/LICENSE",
   MIT: "https://github.com/apleboat/nfl-pre-snap/blob/main/LICENSE-MIT",
+  "GNU Affero General Public License v3.0 (AGPL-3.0)": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "MIT License": "https://opensource.org/license/mit",
   README: "https://github.com/apleboat/nfl-pre-snap/blob/main/README.md",
   "pipeline README": "https://github.com/apleboat/nfl-pre-snap/blob/main/pipeline/README.md",
   "apleboat/nfl-pre-snap": "https://github.com/apleboat/nfl-pre-snap",

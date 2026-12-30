@@ -7,7 +7,6 @@ import codeOfConduct from "./code-of-conduct";
 import contributing from "./contributing";
 import coverage from "./coverage";
 import dataModel from "./data-model";
-import dataNotice from "./data-notice";
 import errors from "./errors";
 import introduction from "./introduction";
 import matchup from "./matchup";
@@ -50,7 +49,6 @@ export const content: Record<string, Page> = {
   "/docs/rate-limits": rateLimits,
   "/docs/coverage": coverage,
   "/docs/sources": sources,
-  "/docs/data-notice": dataNotice,
   "/docs/contributing": contributing,
   "/docs/code-of-conduct": codeOfConduct,
   "/docs/security": security,

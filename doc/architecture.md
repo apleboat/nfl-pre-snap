@@ -252,7 +252,7 @@ The [homepage walkthrough](homepage.md) covers how to run the page, follow a req
 
 - **Demo card:** `demo-card.tsx` sends one of three preset requests and stores each answer under its request path. Before a request it shows a saved engine response from `examples/`, labeled Example.
 - **Shared with the playground:** `site-nav.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-bars.ts`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
-- **On every page except Coming soon:** `site-footer.tsx`, with `theme-switch.tsx` and `system-status.tsx`. Data credits, Code licenses, Security and Contributing open docs pages. Terms of service and Privacy policy are left out until those pages exist.
+- **On every page except Coming soon:** `site-footer.tsx`, with `theme-switch.tsx` and `system-status.tsx`. Data credits opens `/data-credits`, a page of its own that is also public in production. Code licenses, Security and Contributing open docs pages. Terms of service and Privacy policy are left out until those pages exist.
 - **Light and dark:** every color is a variable with two values in `globals.css`. Dark is the default. `theme.ts` applies a different choice before the first paint. The coming soon page is always dark. The [light mode and footer walkthrough](light-mode.md) explains both parts.
 - **System status:** the footer reads the engine's `/actuator/health` once, when it comes near the screen. The answer includes the database but no details.
 - **Artwork:** `illustrations.tsx` has the drawings. `hero-stadium.tsx` places them from 1200px up at a fixed size, and `stadium.tsx` scales them as one picture on smaller screens and on the coming soon page. Below 1200px, the demo card sits under the players.

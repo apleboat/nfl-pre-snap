@@ -45,7 +45,9 @@ To add a page:
 
 `nav.ts` is the only list of pages. The sidebar, phone menu, search, links and previous/next buttons all read it.
 
-The **Project** pages repeat the Markdown files in the repository root: `DATA_NOTICE.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`. GitHub shows the files and the site shows the pages, so change both.
+The **Project** pages repeat three Markdown files in the repository root: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` and `SECURITY.md`. GitHub shows the files and the site shows the pages, so change both.
+
+`DATA_NOTICE.md` has a page too, at `/data-credits`. It sits outside the docs, so production shows it before the docs are released. `web/app/data-credits/page.tsx` draws it with the docs blocks, and its words are in `content/data-credits.ts`.
 
 ## 4. Pick a language once
 

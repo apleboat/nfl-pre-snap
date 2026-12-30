@@ -50,7 +50,7 @@ const columns = [
 
 /** Up to four. To add Terms of service or Privacy policy, move one of these to a column above. */
 const legal = [
-  { label: "Data credits", href: "/docs/data-notice" },
+  { label: "Data credits", href: "/data-credits" },
   { label: "Code licenses", href: "/docs/sources#code-licenses" },
   { label: "Security", href: "/docs/security" },
   { label: "Report a problem", href: `${githubUrl}/issues/new/choose` },

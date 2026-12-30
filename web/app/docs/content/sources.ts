@@ -17,7 +17,7 @@ export default {
         ["Play by play", "Targets from each quarterback", "[CC BY 4.0]"],
       ],
     },
-    { type: "text", text: "These are the licenses nflverse gives for its files. The original data belongs to its owners and may have its own terms. PRESNAP filters the data by season and week, then works out the totals, trends and comparisons. nflverse doesn’t make or review those changes. [Data notice] has the full terms." },
+    { type: "text", text: "These are the licenses nflverse gives for its files. The original data belongs to its owners and may have its own terms. PRESNAP filters the data by season and week, then works out the totals, trends and comparisons. nflverse doesn’t make or review those changes. [Data credits] has the full terms." },
     { type: "section", title: "Give credit", text: "If you publish something made with PRESNAP, credit nflverse and the original providers, link to the license and say if you changed the data. You can copy this line." },
     { type: "code", title: "Credit line", code: `Data from nflverse; snap counts from Pro Football Reference via nflverse;
 schedules maintained by Lee Sharpe via nflverse. Licensed under CC BY 4.0
