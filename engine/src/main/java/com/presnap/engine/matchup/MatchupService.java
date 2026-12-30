@@ -11,6 +11,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
+import com.presnap.engine.HeavyWork;
 import com.presnap.engine.matchup.DefenseLog.Allowed;
 import com.presnap.engine.matchup.DefenseLog.Game;
 import com.presnap.engine.matchup.Matchup.Status;
@@ -25,9 +26,11 @@ class MatchupService {
     private final ReceivingLogService playerLogs;
     private final SimilarMatchupRepository comparisons;
     private final TeamPlayerRepository directory;
+    private final HeavyWork heavy;
 
     MatchupService(MatchupRepository repository, ReceivingLogService playerLogs,
-                   SimilarMatchupRepository comparisons, TeamPlayerRepository directory) {
+                   SimilarMatchupRepository comparisons, TeamPlayerRepository directory, HeavyWork heavy) {
+        this.heavy = heavy;
         this.directory = directory;
         this.comparisons = comparisons;
         this.repository = repository;
@@ -42,10 +45,8 @@ class MatchupService {
     /** Empty when the player is unknown. A bye is a normal answer with no opponent. */
     @Cacheable(cacheNames = "matchups", sync = true)
     public Optional<Matchup> matchup(String playerId, int season, int week, String without) {
-        var log = playerLogs.getLog(playerId, season, week, without).orElse(null);
-        if (log == null) return Optional.empty();
-
-        return Optional.of(build(log, () -> comparisons.forPosition(season, week, log.position())));
+        return heavy.run(() -> playerLogs.getLog(playerId, season, week, without)
+                .map(log -> build(log, () -> comparisons.forPosition(season, week, log.position()))));
     }
 
     boolean seasonExists(int season) {
@@ -56,8 +57,10 @@ class MatchupService {
     public List<Matchup> season(String playerId, int season) {
         int last = repository.lastWeek(season);
         if (last == 0) return List.of();
-        var rows = comparisons.before(season, last);
-        return playerLogs.seasonLogs(playerId, season, last).stream().map(log -> build(log, () -> rows)).toList();
+        return heavy.run(() -> {
+            var rows = comparisons.before(season, last);
+            return playerLogs.seasonLogs(playerId, season, last).stream().map(log -> build(log, () -> rows)).toList();
+        });
     }
 
     private Matchup build(ReceivingLog log, Supplier<List<SimilarMatchupRepository.Appearance>> rows) {
@@ -112,7 +115,7 @@ class MatchupService {
     @Cacheable(cacheNames = "teamPlayers", sync = true)
     public Optional<List<TeamPlayerRepository.TeamPlayer>> teamPlayers(String team, int season, Integer week) {
         return repository.teamPlaysIn(team, season)
-                ? Optional.of(directory.players(team, season, week))
+                ? Optional.of(heavy.run(() -> directory.players(team, season, week)))
                 : Optional.empty();
     }
 

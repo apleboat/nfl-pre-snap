@@ -14,6 +14,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
+import com.presnap.engine.HeavyWork;
 import com.presnap.engine.matchup.ActualResult.Status;
 import com.presnap.engine.player.PlayerRepository;
 import com.presnap.engine.receiving.ReceivingLog.Game;
@@ -32,9 +33,11 @@ public class ReplayService {
     private final ReplayRepository results;
 
     private final TeammateRepository teammates;
+    private final HeavyWork heavy;
 
     ReplayService(PlayerRepository players, MatchupRepository matchups, ReplayRepository results,
-                  TeammateRepository teammates) {
+                  TeammateRepository teammates, HeavyWork heavy) {
+        this.heavy = heavy;
         this.teammates = teammates;
         this.players = players;
         this.matchups = matchups;
@@ -57,13 +60,13 @@ public class ReplayService {
     @Cacheable(cacheNames = "actualResults", sync = true, key = "{#pregame.playerId(), #pregame.season(), "
             + "#pregame.cutoffWeek(), #pregame.teammateReport().teammateAbsence()}")
     public ActualResult actual(ReceivingLog pregame) {
-        return actuals(pregame.season(), List.of(Request.from(pregame))).getFirst();
+        return heavy.run(() -> actuals(pregame.season(), List.of(Request.from(pregame))).getFirst());
     }
 
     /** The weeks come from MatchupService.season with the same player and season. */
     @Cacheable(cacheNames = "seasonReplays", sync = true, key = "{#playerId, #season}")
     public List<Replay<Matchup>> season(String playerId, int season, List<Matchup> weeks) {
-        return attach(season, weeks, true, week -> Request.from(week.player()));
+        return heavy.run(() -> attach(season, weeks, true, week -> Request.from(week.player())));
     }
 
     /** Preserve the already selected order and never fetch results when replay is off. */

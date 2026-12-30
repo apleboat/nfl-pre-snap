@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.presnap.engine.HeavyWork;
 import com.presnap.engine.matchup.Replay;
 import com.presnap.engine.matchup.ReplayService;
 import org.springframework.cache.annotation.Cacheable;
@@ -17,8 +18,10 @@ import org.springframework.stereotype.Service;
 class WeeklySignalService {
     private final SignalRepository source;
     private final ReplayService replay;
+    private final HeavyWork heavy;
 
-    WeeklySignalService(SignalRepository source, ReplayService replay) {
+    WeeklySignalService(SignalRepository source, ReplayService replay, HeavyWork heavy) {
+        this.heavy = heavy;
         this.source = source;
         this.replay = replay;
     }
@@ -30,6 +33,11 @@ class WeeklySignalService {
     @Cacheable(cacheNames = "weeklySignals", sync = true)
     public Page weekly(int season, int week, String team, String position, boolean connectionsOnly,
                        boolean includeActual, int page, int size) {
+        return heavy.run(() -> rank(season, week, team, position, connectionsOnly, includeActual, page, size));
+    }
+
+    private Page rank(int season, int week, String team, String position, boolean connectionsOnly,
+                      boolean includeActual, int page, int size) {
         var passes = source.passes(season, week, team);
         var board = new SignalBoard(source.rows(season, week), passes, week, team);
         // Only expand teammate history for the requested page.

@@ -5,7 +5,7 @@ import { engineUrl, limiter, problem, visitor } from "../../guards";
 // Longer than the 20 seconds the engine gets to answer.
 export const maxDuration = 30;
 
-const perMinute = limiter(60, 60_000);
+const perMinute = limiter(30, 60_000);
 const perDay = limiter(1_000, 24 * 60 * 60_000);
 
 /** Sends a playground or Try it request to the engine with the site's own key, which never leaves this server. */

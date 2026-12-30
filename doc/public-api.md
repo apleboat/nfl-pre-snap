@@ -67,6 +67,7 @@ This is **RFC 9457**, a standard shape for API errors. Spring has a class for it
 | 429 | `RATE_LIMIT_EXCEEDED` | Too many requests. `Retry-After` holds the seconds to wait |
 | 429 | `MONTHLY_QUOTA_EXCEEDED` | The key has used its month. There is no `Retry-After` |
 | 500 | `INTERNAL_ERROR` | A crash. The cause is only in the server log |
+| 503 | `SERVER_BUSY` | Too many [slow calculations](caching.md#5-refuse-extra-work-quickly) at once. `Retry-After` holds the seconds to wait. It still counts toward the key's limits |
 
 How an error gets its body:
 

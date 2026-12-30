@@ -48,7 +48,17 @@ The general limits are in [application.properties](../engine/src/main/resources/
 
 The call goes from container to container, so the public proxy needs no new route. Without `PRESNAP_INTERNAL_SECRET` it is skipped. If the engine is off, the refresh prints a message and still succeeds.
 
-## 5. Try it
+## 5. Refuse extra work quickly
+
+Saved answers don't help when many people ask for different things at once. Each new answer needs its own calculation, and two processors can only do so many. [HeavyWork.java](../engine/src/main/java/com/presnap/engine/HeavyWork.java) lets 8 run at a time. The next one gets 503 `SERVER_BUSY` straight away, with `Retry-After: 3`.
+
+It uses a **semaphore**, a counter of free places. A calculation takes a place when it starts and gives it back when it ends, even if it fails. A matchup also calculates player stats, and that inner step shares the same place.
+
+Eight leaves two of the engine's ten database connections free, so key checks and saved answers keep working while it is busy. `PRESNAP_MAX_HEAVY_REQUESTS` changes the number.
+
+Player stats, matchups, season replays, actual results, signals and team players need a place. Seasons, team defense and player search are quick and don't. A refused request still counts toward the key's minute and month.
+
+## 6. Try it
 
 With the stack running, send the same request twice. The second should take a few milliseconds.
 
@@ -68,7 +78,7 @@ Measured on a Mac on December 30, 2026:
 
 ## Limits
 
-- The first request for each player and week still takes the full time. Many different ones at once still queue.
+- The first request for each player and week still takes the full time. With many different ones at once, some get `SERVER_BUSY`.
 - A restart empties the caches.
 - A calculation already running when a refresh clears the caches can save an answer from the old data. It lasts 30 minutes at most.
 - After editing NFL tables by hand, clear the caches or wait 30 minutes.

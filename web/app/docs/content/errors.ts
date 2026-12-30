@@ -61,6 +61,15 @@ export default {
   "type": "about:blank",
   "code": "INTERNAL_ERROR"
 }` },
+    { type: "section", title: "503 Service Unavailable", text: "The server is working on too many requests at once. Wait for the number of seconds in the `Retry-After` header, then send the same request again. This request still counts toward your [rate limit]." },
+    { type: "code", status: "503 Service Unavailable", code: `{
+  "detail": "The server is busy. Try again in a few seconds.",
+  "instance": "/api/v1/players/00-0036963/matchup",
+  "status": 503,
+  "title": "Service Unavailable",
+  "type": "about:blank",
+  "code": "SERVER_BUSY"
+}` },
     { type: "section", title: "What isn’t an error", text: "A search with no match and a player with no earlier games both return `200 OK`. [Missing games] shows what they look like." },
   ],
 } satisfies Page;
