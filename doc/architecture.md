@@ -135,7 +135,6 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/resources/static/index.html` | [Player research](research-page.md) at `/` shares one player directory and game window across eight tabs. Plain HTML, CSS and JavaScript, no build step |
 | `src/main/resources/static/css/tokens.css` | Design tokens: the rose/carbon/paper palette plus semantic names (`--bg`, `--ink`, `--accent`, `--data`); a dark theme is defined but off. Load before `style.css` |
 | `src/main/resources/static/css/style.css` | Shared page styles, served at `/css/style.css`; uses only semantic tokens from `tokens.css` |
-| `src/main/resources/static/fonts/` | Font files, served at `/fonts/...`; README shows the `@font-face` rule |
 | `src/main/resources/sample/receiving_2025_sample.csv` | 165 regular-season games for the ten 2025 receiving-yard leaders (nflverse `stats_player_week_2025`, plus snaps from `snap_counts_2025`) |
 | `src/main/resources/application.properties` | Settings (only the app name so far) |
 | `src/test/java/com/presnap/engine/EngineApplicationTests.java` | Checks that the app starts |
@@ -246,7 +245,7 @@ curl localhost:8080/api/players/00-0036963/receiving
 
 The public homepage at `/` demonstrates how a pregame cutoff keeps later results out of player trends. It runs without Spring. The full homepage stays available for local development.
 
-1. In `web/`, run `npm ci` and `npm run dev`. Open http://localhost:3000 to see the [Coming soon design](https://app.paper.design/file/01MANWFQE6XE4D0SWS2R668Z9R/PaE). Next.js maps `app/page.tsx` to this URL.
+1. In `web/`, run `npm ci` and `npm run dev`. Open http://localhost:3000 to see the coming soon page. Next.js maps `app/page.tsx` to this URL.
 2. Change the week and switch between Trend and JSON. `app/pregame-preview.tsx` uses a snapshot of the first seven Amon-Ra St. Brown games in the engine sample. Before Week 6, only Weeks 1–5 count (407 yards, 81.4 per game). The JSON is an excerpt computed from those same rows. This demo illustrates the week filter, not a live feed or a timestamp check.
 3. Open http://localhost:3000/dev for the full homepage. In production builds, `/dev` and `/docs` redirect to `/`. The playground is available at `/playground` and needs a configured API origin. These redirects only affect Next.js pages. They do not restrict access to the separate Spring API.
 

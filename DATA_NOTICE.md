@@ -12,6 +12,8 @@ The licenses for PRESNAP's code are separate from the licenses for the data.
 
 The AGPL-3.0 and MIT licenses do not cover or apply to the underlying data. If you self-host PRESNAP or redistribute its data, you must follow the data licenses. The `nflreadpy` loader is a separate project licensed under MIT.
 
+The Courbe Sans font (`web/public/fonts/CourbeSans.otf.otf`) is also licensed separately, under its own [license](web/public/fonts/COURBE_SANS_LICENSE.txt). AGPL-3.0 does not cover it.
+
 ## Data source
 
 PRESNAP data comes from [nflverse](https://nflverse.com/). Most nflverse data is available under the [Creative Commons Attribution 4.0 International license (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). This license allows commercial and noncommercial use if you give appropriate credit, link to the license and indicate any changes.

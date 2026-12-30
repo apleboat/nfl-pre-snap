@@ -3,37 +3,8 @@
   Spring Boot serves this file at /css/style.css. Pages link it with:
     <link rel="stylesheet" href="/css/style.css">
   Colours come from tokens.css (load it first). Only use semantic tokens here.
-  Custom fonts: put the files in ../fonts/ and add an @font-face rule here
-  (see fonts/README.md).
+  Fonts: each page loads Geist from Google Fonts in its <head>; tokens.css names the families.
 */
-/* FK Grotesk (trial). Weights 400, 500, 700; the browser uses 700 where CSS asks for 600.
-   The trial files lack some characters (for example % # $ + = ·); those fall back to the
-   system font listed after it in font-family. */
-@font-face {
-  font-family: 'FK Grotesk';
-  src: url('/fonts/FKGroteskTrial-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'FK Grotesk';
-  src: url('/fonts/FKGroteskTrial-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'FK Grotesk';
-  src: url('/fonts/FKGroteskTrial-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-/* FK Raster Grotesk (trial), Sharp cut: pixel-style numerals for the stat tiles. One weight only. */
-@font-face {
-  font-family: 'FK Raster Grotesk';
-  src: url('/fonts/fk-raster-grotesk/FKRasterGroteskTrial-Sharp.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
 
 * {
   box-sizing: border-box;
