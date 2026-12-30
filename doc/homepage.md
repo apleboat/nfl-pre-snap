@@ -24,7 +24,7 @@ npm --prefix web run dev
 
 Two kinds of components are at work:
 
-- A **server component** is turned into HTML ahead of time and sends no JavaScript of its own to the browser. Text, tables and the season chart are server components.
+- A **server component** is turned into HTML ahead of time and sends no JavaScript of its own to the browser. Text and tables are server components. The season chart is a client component, because it reacts to the pointer and the keyboard.
 - A **client component** starts with `"use client"` and also runs in the browser, because it reacts to clicks. The demo card, Quickstart, navigation and Copy button are client components.
 
 ## 3. Follow one request
@@ -38,7 +38,7 @@ Step 4 is why a slow answer never appears under the wrong request. If you press 
 
 ## 4. Tell Example from Live
 
-The files in `web/app/examples/` are real engine responses. `replay.json` keeps only the fields the season chart uses.
+The files in `web/app/examples/` are real engine responses. `replay.json` keeps only the fields the season chart uses, including each week’s opponent.
 
 | Situation | What the card shows |
 |---|---|
@@ -55,9 +55,9 @@ curl 'http://localhost:8080/api/players/00-0036963/matchup?season=2025&week=6' -
 
 ## 5. Read the charts
 
-The charts are plain `div` elements whose height or width comes from the data. The season replay uses one set of elements for both layouts: CSS draws columns on wide screens and rows on phones.
+The charts are plain `div` elements whose height or width comes from the data. The season replay puts a soft block behind each bar for the average before that game. It uses one set of elements for both layouts: CSS draws columns on wide screens and rows on phones. Pointing at a week, tapping it or using the arrow keys shows its opponent, yards and average. The playground uses the same component; [How a weekly chart is drawn](playground.md#how-a-weekly-chart-is-drawn) explains it.
 
-Null and zero mean different things. Week 1 has no earlier games, so its average is null and no marker is drawn. Week 8 is a bye, shown as text. Week 13 is a real 0-yard game, shown as `0`.
+Null and zero mean different things. Week 1 has no earlier games, so its average is null and no block is drawn. Week 8 is a bye, shown as text. Week 13 is a real 0-yard game, shown as `0`.
 
 ## 6. See how the hero fits every screen
 

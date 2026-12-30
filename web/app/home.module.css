@@ -12,6 +12,10 @@
   display: grid; flex-shrink: 0; place-items: center; width: 32px; height: 32px; border-radius: 6px;
   background: #142715; color: var(--green); font: 500 var(--ui)/var(--ui-line) var(--mono);
 }
+.replayKey { display: flex; align-items: center; justify-content: space-between; gap: 6px 24px; padding-top: 14px; }
+.replayKey ul { gap: 8px 24px; color: var(--soft); font-size: var(--secondary); line-height: var(--secondary-line); }
+.replayKey li { gap: 8px; }
+.replayKey li::before { width: 12px; height: 12px; }
 .textLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--green); font-weight: 550; letter-spacing: -0.01em; }
 
 /* Hero. The art sits behind the card. From 1200px it is HeroStadium, and below that one picture that scales with the screen. */
@@ -155,6 +159,8 @@
   .wide { display: none; }
   .narrow { display: inline; }
   .section, .line { padding-top: 64px; }
+  .replayKey { flex-direction: column; align-items: flex-start; padding-top: 20px; }
+  .replayKey ul { gap: 8px 20px; font-size: var(--ui); }
   .heading { flex-direction: column; align-items: flex-start; padding-bottom: 28px; }
   .heading p { flex-basis: auto; font-size: var(--lead); line-height: var(--lead-line); }
   .number { width: 28px; height: 28px; font-size: var(--ui); }

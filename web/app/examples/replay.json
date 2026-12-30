@@ -5,6 +5,9 @@
     {
       "week": 1,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "GB"
+      },
       "player": {
         "sampleSize": 0,
         "totals": {
@@ -21,6 +24,9 @@
     {
       "week": 2,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "CHI"
+      },
       "player": {
         "sampleSize": 1,
         "totals": {
@@ -37,6 +43,9 @@
     {
       "week": 3,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "BAL"
+      },
       "player": {
         "sampleSize": 2,
         "totals": {
@@ -53,6 +62,9 @@
     {
       "week": 4,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "CLE"
+      },
       "player": {
         "sampleSize": 3,
         "totals": {
@@ -69,6 +81,9 @@
     {
       "week": 5,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "CIN"
+      },
       "player": {
         "sampleSize": 4,
         "totals": {
@@ -85,6 +100,9 @@
     {
       "week": 6,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "KC"
+      },
       "player": {
         "sampleSize": 5,
         "totals": {
@@ -101,6 +119,9 @@
     {
       "week": 7,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "TB"
+      },
       "player": {
         "sampleSize": 6,
         "totals": {
@@ -117,6 +138,7 @@
     {
       "week": 8,
       "status": "BYE",
+      "opponent": null,
       "player": {
         "sampleSize": 7,
         "totals": {
@@ -131,6 +153,9 @@
     {
       "week": 9,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "MIN"
+      },
       "player": {
         "sampleSize": 7,
         "totals": {
@@ -147,6 +172,9 @@
     {
       "week": 10,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "WAS"
+      },
       "player": {
         "sampleSize": 8,
         "totals": {
@@ -163,6 +191,9 @@
     {
       "week": 11,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "PHI"
+      },
       "player": {
         "sampleSize": 9,
         "totals": {
@@ -179,6 +210,9 @@
     {
       "week": 12,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "NYG"
+      },
       "player": {
         "sampleSize": 10,
         "totals": {
@@ -195,6 +229,9 @@
     {
       "week": 13,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "GB"
+      },
       "player": {
         "sampleSize": 11,
         "totals": {
@@ -211,6 +248,9 @@
     {
       "week": 14,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "DAL"
+      },
       "player": {
         "sampleSize": 12,
         "totals": {
@@ -227,6 +267,9 @@
     {
       "week": 15,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "LA"
+      },
       "player": {
         "sampleSize": 13,
         "totals": {
@@ -243,6 +286,9 @@
     {
       "week": 16,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "PIT"
+      },
       "player": {
         "sampleSize": 14,
         "totals": {
@@ -259,6 +305,9 @@
     {
       "week": 17,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "MIN"
+      },
       "player": {
         "sampleSize": 15,
         "totals": {
@@ -275,6 +324,9 @@
     {
       "week": 18,
       "status": "SCHEDULED",
+      "opponent": {
+        "team": "CHI"
+      },
       "player": {
         "sampleSize": 16,
         "totals": {

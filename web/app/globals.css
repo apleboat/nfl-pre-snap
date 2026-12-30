@@ -45,6 +45,12 @@
   --faint: #a5b1a5;
   --bar: #5db84c;
   --bar-low: #2f6b31;
+  /* Weekly charts */
+  --bar-average: #34473a;
+  --bar-below: #8d9c8e;
+  --bar-early: #4a5e4c;
+  --baseline: #324236;
+  --picked: #1a241c;
   --defense: #8462fa;
   --defense-text: #b3a1ff;
   --gutter: clamp(16px, 5vw, 64px);

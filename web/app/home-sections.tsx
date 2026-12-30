@@ -21,9 +21,10 @@ import {
   WestStand,
 } from "./illustrations";
 import { weekRange } from "./matchup-chart";
-import ReplayChart from "./replay-chart";
+import { replayBars, replayKey } from "./replay-bars";
 import { endpointGroups, githubUrl } from "./requests";
 import { Sky, Stadium } from "./stadium";
+import WeekBars, { Key } from "./week-bars";
 import styles from "./home.module.css";
 
 const LAST_WEEK = 18;
@@ -153,11 +154,13 @@ export function SeasonReplay() {
           against the average he took into the game.
         </p>
       </div>
-      <ReplayChart weeks={replay}>
+      <WeekBars season rows bars={replayBars(replay)} />
+      <div className={styles.replayKey}>
+        <Key items={replayKey} />
         <Link className={styles.textLink} href="/playground?feature=replay">
           Replay a season <ArrowRight aria-hidden size={17} />
         </Link>
-      </ReplayChart>
+      </div>
     </section>
   );
 }

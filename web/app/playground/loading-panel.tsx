@@ -39,11 +39,11 @@ function Pass() {
   );
 }
 
-function Columns({ count }: { count: number }) {
+function Columns({ count, season }: { count: number; season?: boolean }) {
   return (
-    <div className={styles.columns}>
+    <div className={styles.columns} data-season={season}>
       <i />
-      <div data-dense={count > 12}>
+      <div>
         {Array.from({ length: count }, (_, index) => (
           <small key={index}><i />{index + 1}</small>
         ))}
@@ -72,7 +72,7 @@ export default function LoadingPanel({ choice: { feature, week } }: { choice: Ch
     <div aria-hidden>
       <Pass />
       <div className={styles.placeholders}>
-        {feature === "similar" ? <Rows similar /> : <Columns count={count} />}
+        {feature === "similar" ? <Rows similar /> : <Columns count={count} season={feature === "replay" || undefined} />}
         {feature === "matchup" && <Columns count={count} />}
         {(feature === "absence" || feature === "signals") && <Rows />}
       </div>

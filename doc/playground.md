@@ -106,14 +106,28 @@ To try this, throttle requests in browser developer tools. Switch from Stats to 
 
 `results.tsx` derives a headline and sample from the same answer as the charts. Result and Code share the panel. A small sample turns the sample line yellow. Week 1 has no earlier games.
 
-- **Similar matchups** uses `similarMatchups.games` in engine order. A bar shows the game value. The white line shows that player’s average entering the game. Changing metrics switches the value, prior, difference and summary together. The limits describe how closely roles had to match. An empty list retains the band and warnings. See [Similar matchups](similar-matchups.md).
+- **Similar matchups** uses `similarMatchups.games` in engine order. The bar in front shows the game value. The soft block behind it shows that player’s average entering the game. Changing metrics switches the value, prior, difference and summary together. The limits describe how closely roles had to match. An empty list retains the band and warnings. See [Similar matchups](similar-matchups.md).
 - **Teammate absence** first requests the directory without a teammate ID. Only this response has suggestions. The first suggestion, or the first available option, fills an unspecified choice. The page replaces the URL with the selected ID and requests the split and Stats in parallel. Stats supplies weekly bars. The split supplies the two averages, counts and changes. Gray unconfirmed weeks stay out of both groups. A zero count means the average is unavailable. See [Teammate absence](teammate-absence.md).
 - **Matchup** draws rushing yards for running backs, passing yards for quarterbacks and receiving yards for receivers and tight ends. The defense side follows: yards allowed on the ground or through the air.
 - **Stats** takes its averages from `trends`. The last 3 and last 5 show `n/a` until the player has that many games.
 - **Signals** shows one player at a time, biggest change first. The signals response has averages for the earlier weeks but no weekly values, so the page also requests that player's stats to draw those bars.
-- **Replay** shares the homepage chart. Here the weeks he beat his average use his team's color, and the chart keeps its columns on phones.
+- **Replay** shares the homepage chart. Here the weeks he met or beat his average use his team's color, and the chart keeps its columns on phones.
 
-A null average draws no number. A real zero shows as `0`. "none" means the player has no game that week. The stats response doesn't say whether that was a bye or a missed game, so the page doesn't guess.
+### How a weekly chart is drawn
+
+Every weekly chart is one component, [`week-bars.tsx`](../web/app/week-bars.tsx). It draws divs, and the CSS in `research.module.css` sizes them from two numbers per week: the value and the average, each as a share of the largest one in the chart.
+
+| Chart | Block behind the bar | Bar color |
+|---|---|---|
+| Replay | The average before that game | Team color at or above it, gray below it, dark green with no earlier games |
+| Stats, Matchup | One average for the whole chart | Team color |
+| Teammate absence, Signals | None, so the bar fills the column | The key explains it |
+
+A null average draws no block. A real zero is a 2px bar with `0` above it. "n/a" on a player's chart means no game that week. The stats response doesn't say whether that was a bye or a missed game, so the page doesn't guess.
+
+In a replay, pointing at a week or tapping it opens a card with the opponent, the yards and the average before the game. The keyboard gets one **slider**, a control with one Tab stop whose value changes with the arrow keys. Left and right move a week, Home and End jump to the ends, and Escape closes the card. Screen readers also get a sentence for every week.
+
+A chart with more than 12 weeks in 400px or less has no room for numbers. It hides them and keeps a line above the chart for the picked week, starting with the latest one played. Tapping another week changes the line, and its space is always reserved, so nothing moves.
 
 `code-panel.tsx` shows the request as curl, JavaScript or Python next to the response. Its docs link opens the [docs site](docs-site.md) for Stats and Matchup. The other four endpoints go to the files in `doc/` on GitHub until the docs site covers them. It shortens long lists in the JSON, because a season replay is over 800 KB. Copy still gives the full response.
 
@@ -130,13 +144,14 @@ CSS receives the colors as variables. An unknown team sets none, so the matchup 
 - Open [similar receivers](http://localhost:3000/playground?feature=similar&player=00-0036963&season=2025&week=13). Switch to Targets and Catches. Check the same names stay in order. Try Week 2 for no qualifying matches.
 - Open [Pittman in 2023](http://localhost:3000/playground?feature=absence&player=00-0036252&season=2023&week=12). Check the suggested teammate and compare the yellow bar with the weeks in `didNotPlay`.
 - Open [Chase without Burrow](http://localhost:3000/playground?feature=absence&player=00-0036900&season=2025&week=18&without=00-0036442). Compare the gray bars with `unknownWeeks`. Without Burrow shows n/a.
+- Open [St. Brown’s 2025 replay](http://localhost:3000/playground?feature=replay&player=00-0036963&season=2025). Point at Week 12, then press Tab until the chart has the focus ring and use the arrow keys. Week 1 has no block, Week 8 is a bye and Week 13 is 0 yards. Narrow the window to a phone and tap a week.
 - Click Next week several times quickly on Stats, then press Back. Check that Back returns to the original week. Use the range input’s Home key for Week 1.
 
 ## 9. Change something
 
 - A new feature: add its choices to `fields` and its path to `toPath` in `url-state.ts`, a tab in `playground.tsx`, and a component in `results.tsx`.
 - Positions in the signals filter: `positions` in `url-state.ts`.
-- Layout: `playground.module.css`. Crowded bars use **container queries**, which react to the width of their own chart instead of the whole window.
+- Layout: `playground.module.css`. Chart colors are the `--bar-…` variables in `globals.css`. Crowded bars use **container queries**, which react to the width of their own chart instead of the whole window.
 - The stadium behind the title: `Stadium` in `page.tsx`. Each piece is placed on its own, so wide screens get more field without larger art.
 
 Then check your work from `web/`:

@@ -26,10 +26,9 @@ import {
 } from "../illustrations";
 import { toPath, type Choice } from "./url-state";
 import TeamHelmet from "../team-helmet";
-import ReplayChart, { replayRows } from "../replay-chart";
+import { replayBars, replayKey } from "../replay-bars";
 import { city, jerseysClash, kit, teams } from "../teams";
-import WeekBars, { type WeekBar } from "../week-bars";
-import shared from "../research.module.css";
+import WeekBars, { Key, type KeyItem, type WeekBar } from "../week-bars";
 import styles from "./playground.module.css";
 import LoadingPanel, { LoadingLine } from "./loading-panel";
 import { useRequest } from "./use-request";
@@ -58,16 +57,20 @@ const noYards =
   "This page charts yards for quarterbacks, running backs, receivers and tight ends. Everything else about this player is in the JSON.";
 
 /** Every week before the cutoff, with a gap where there was no game. */
-function weekly(games: { week: number; yards: number | null }[], before: number, missing: string): WeekBar[] {
+function weekly(
+  games: { week: number; yards: number | null; opponent?: string }[],
+  before: number,
+  missing: "bye" | "none",
+): WeekBar[] {
   return Array.from({ length: before - 1 }, (_, index) => {
     const game = games.find(({ week }) => week === index + 1);
-    return { week: index + 1, value: game?.yards ?? null, missing: game ? undefined : missing };
+    return { week: index + 1, value: game?.yards ?? null, opponent: game?.opponent, missing: game ? undefined : missing };
   });
 }
 
 const playerBars = ({ games }: PlayerLog, kind: Yards, before: number) =>
   weekly(
-    games.map((game) => ({ week: game.week, yards: game[`${kind}Yards`] })),
+    games.map((game) => ({ week: game.week, opponent: game.opponent, yards: game[`${kind}Yards`] })),
     before,
     "none",
   );
@@ -156,22 +159,26 @@ function Chart({
   team = "",
   average,
   bars,
-  children,
+  items,
+  unit,
+  season,
 }: {
   title: string;
   team?: string;
   average?: number | null;
   bars: WeekBar[];
-  children?: ReactNode;
+  items?: KeyItem[];
+  unit?: string;
+  season?: boolean;
 }) {
   return (
-    <div className={styles.chart} style={sideStyle(team)}>
+    <div className={styles.chart} data-season={season} style={sideStyle(team)}>
       <header>
         <h3>{title} by week</h3>
-        {average != null && <small>┄ Avg {average.toFixed(1)}</small>}
-        {children}
+        {average != null && <Key items={[[`Avg ${average.toFixed(1)}`, "average"]]} />}
+        {items && <Key items={items} />}
       </header>
-      <WeekBars bars={bars} average={average} />
+      <WeekBars bars={bars} average={average} unit={unit} season={season} />
     </div>
   );
 }
@@ -349,7 +356,7 @@ function similarView(data: Similar, selected: string, select: (key: string) => v
               ))}
             </div>
             <small>vs. {defense}</small>
-            <small>Avg</small>
+            <small><i />Avg</small>
             <small>Diff</small>
           </div>
           {rows.map(({ playerId, playerName, team, week, stat }) => (
@@ -362,14 +369,14 @@ function similarView(data: Similar, selected: string, select: (key: string) => v
                 </small>
               </span>
               <div className={styles.track}>
+                {stat.prior.value != null && (
+                  <i style={{ width: `${(Math.max(0, stat.prior.value) / max) * 100}%` }} />
+                )}
                 {stat.value != null && (
-                  <i
+                  <b
                     data-up={(stat.difference ?? 0) > 0}
                     style={{ width: `${(Math.max(0, stat.value) / max) * 100}%` }}
                   />
-                )}
-                {stat.prior.value != null && (
-                  <b style={{ left: `${(Math.max(0, stat.prior.value) / max) * 100}%` }} />
                 )}
               </div>
               <code>{stat.value ?? "n/a"}</code>
@@ -402,11 +409,13 @@ function absenceView(report: Absence, stats?: Stats): View {
   const excluded = unknownWeeks.length ? `${count(unknownWeeks.length, "unconfirmed game")} excluded` : "";
   const bars =
     stats &&
-    playerBars(stats, kind, report.cutoffWeek).map((bar) => ({
-      ...bar,
-      muted: unknownWeeks.includes(bar.week),
-      absence: unknownWeeks.includes(bar.week) ? "Unconfirmed" : out.weeks.includes(bar.week) ? "Out" : undefined,
-    }));
+    playerBars(stats, kind, report.cutoffWeek).map((bar): WeekBar =>
+      unknownWeeks.includes(bar.week)
+        ? { ...bar, tone: "muted", note: `${name} unconfirmed` }
+        : out.weeks.includes(bar.week)
+          ? { ...bar, tone: "absent", note: `${name} out` }
+          : bar,
+    );
   return {
     title: !confirmed
       ? `No confirmed games without ${name}`
@@ -441,24 +450,16 @@ function absenceView(report: Absence, stats?: Stats): View {
         </div>
         <div className={styles.halves} data-confirmed={confirmed}>
           {bars ? (
-            <Chart title={`${sentence(kind)} yards`} team={team} bars={bars}>
-              <small>
-                <i />
-                {name} in{" "}
-                {confirmed && (
-                  <>
-                    <i data-out />
-                    {name} out
-                  </>
-                )}
-                {!!unknownWeeks.length && (
-                  <>
-                    <i data-unknown />
-                    Unconfirmed
-                  </>
-                )}
-              </small>
-            </Chart>
+            <Chart
+              title={`${sentence(kind)} yards`}
+              team={team}
+              bars={bars}
+              items={[
+                [`${name} in`],
+                ...(confirmed ? [[`${name} out`, "absent"] as KeyItem] : []),
+                ...(unknownWeeks.length ? [["Unconfirmed", "muted"] as KeyItem] : []),
+              ]}
+            />
           ) : (
             <p className={styles.block}>Couldn’t load weekly stats.</p>
           )}
@@ -509,24 +510,23 @@ function SignalChart({ player, season, week }: { player: SignalPlayer; season: n
   recentWeeks.forEach((w, i) => known.set(w, recentValues[i]));
   const bars = [...earlierWeeks, ...recentWeeks]
     .sort((a, b) => a - b)
-    .map((week) => {
+    .map((week): WeekBar => {
       const value = known.get(week) ?? null;
       return {
         week,
         value: value != null && share ? Math.round(value * 100) : value,
-        muted: !recentWeeks.includes(week),
+        tone: recentWeeks.includes(week) ? undefined : "muted",
       };
     });
   return (
     <>
-      <Chart team={player.team} title={sentence(name) + (share ? " (%)" : "")} bars={bars}>
-        <small>
-          <i />
-          Last {recentWeeks.length}
-          <i data-unknown />
-          Previous {earlierWeeks.length}
-        </small>
-      </Chart>
+      <Chart
+        team={player.team}
+        title={sentence(name) + (share ? " (%)" : "")}
+        bars={bars}
+        unit={`${share ? "%" : ""} ${name}`}
+        items={[[`Last ${recentWeeks.length}`], [`Previous ${earlierWeeks.length}`, "muted"]]}
+      />
       {"error" in log && <p className={styles.note}>Couldn’t load earlier games.</p>}
     </>
   );
@@ -554,7 +554,7 @@ function signalsView(page: SignalPage, index: number, choice: Choice): View {
           <Big value={amount(metric, signal.earlierAverage)} label={`previous ${earlierWeeks.length}`} />
         </Band>
         <div className={styles.halves}>
-          <SignalChart player={player} season={choice.season} week={choice.week} />
+          <SignalChart key={player.playerId} player={player} season={choice.season} week={choice.week} />
           <div className={styles.mates}>
             <h3>Teammates</h3>
             {player.teammates.map(({ player: mate, change }) => (
@@ -589,11 +589,10 @@ function replayView({ weeks }: SeasonReplay): View {
   const latest = weeks.at(-1);
   const kind = latest && yardsFor(latest.player.position);
   if (!latest || !kind) return { title: "No games to replay", sample: latest ? noYards : "Try another season." };
-  const rows = replayRows(weeks, kind);
-  const compared = rows.filter((r) => r.yards !== null && r.average !== null);
-  const beat = compared.filter((r) => r.yards! >= r.average!).length;
-  const first = rows.find((r) => r.yards !== null && r.average === null);
-  const byes = rows.filter((r) => r.missing === "bye" && r.yards === null).map((r) => r.week);
+  const bars = replayBars(weeks, kind);
+  const compared = bars.filter(({ value, average }) => value !== null && average !== null);
+  const beat = compared.filter(({ tone }) => !tone).length;
+  const first = bars.find(({ value, average }) => value !== null && average === null);
   return {
     title: compared.length
       ? `${lastName(latest.playerName)} topped his average in ${beat} of ${count(compared.length, "game")}`
@@ -606,20 +605,14 @@ function replayView({ weeks }: SeasonReplay): View {
           <Big main value={String(beat)} label="above average" />
           <Big value={String(compared.length - beat)} label="below average" />
         </Band>
-        <div className={styles.chart} style={sideStyle(latest.team?.code ?? "")}>
-          <h3>{sentence(kind)} yards by week</h3>
-          <div className={shared.compact}>
-            <ReplayChart
-              weeks={weeks}
-              kind={kind}
-              legend={{ beat: "Above", short: "Below", average: "Average entering the week" }}
-            />
-          </div>
-        </div>
-        <p className={styles.note}>
-          {first && `Week ${first.week} has no prior average. `}
-          {!!byes.length && `${list(byes)} bye.`}
-        </p>
+        <Chart
+          season
+          title={`${sentence(kind)} yards`}
+          team={latest.team?.code}
+          bars={bars}
+          items={replayKey}
+        />
+        {first && <p className={styles.note}>Week {first.week} has no average yet.</p>}
       </>
     ),
   };
@@ -711,7 +704,7 @@ export function Result({
       {code ? children : data === undefined ? (
         <LoadingPanel choice={choice} />
       ) : (
-        <div className={styles.visual} inert={refreshing}>{visual}</div>
+        <div key={path} className={styles.visual} inert={refreshing}>{visual}</div>
       )}
     </>
   );
