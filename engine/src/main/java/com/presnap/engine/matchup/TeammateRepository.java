@@ -65,10 +65,11 @@ public class TeammateRepository {
                 SELECT DISTINCT ON (g.game_id,m.id) g.game_id,g.week,g.finished,m.id,
                        coalesce(w.player_display_name,s.player,r.full_name,p.display_name,m.id) AS name,
                        coalesce(s.team,w.team,r.team) AS team,s.offense,s.defense,s.special,
-                       w.id IS NOT NULL AS has_stats
+                       w.player_id IS NOT NULL AS has_stats
                 FROM members m JOIN games g ON m.game_id=g.game_id
                 LEFT JOIN snaps s ON s.game_id=m.game_id AND s.id=m.id
-                LEFT JOIN stats w ON w.game_id=m.game_id AND w.id=m.id
+                LEFT JOIN nfl.player_week w ON w.game_id=m.game_id AND w.player_id=m.id AND w.week=g.week
+                  AND w.season=:season AND w.season_type='REG'
                 LEFT JOIN nfl.players p ON p.gsis_id=m.id
                 LEFT JOIN nfl.weekly_rosters r ON r.gsis_id=m.id AND r.week=g.week AND r.season=:season
                   AND r.game_type='REG' AND coalesce(r.status,'') NOT IN ('CUT','RET')

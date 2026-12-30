@@ -28,7 +28,7 @@ INSERT INTO nfl.snaps(game_id,pfr_player_id,offense_snaps) VALUES ('game','pfr',
 INSERT INTO nfl.player_week(game_id,player_id) VALUES ('game','historical');
 SQL
 migrate
-test "$(query -c 'select count(*) from public.flyway_schema_history where success')" = 6
+test "$(query -c 'select count(*) from public.flyway_schema_history where success')" = 7
 test "$(query -c 'select count(*) from nfl.player_games')" = 2
 test "$(query -c 'select player_id from nfl.player_games where not has_stats and offense_snaps=10')" = player
 query -c "insert into nfl.player_week(game_id,player_id) values ('game','player')"

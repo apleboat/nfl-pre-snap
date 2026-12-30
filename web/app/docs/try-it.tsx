@@ -58,7 +58,7 @@ export default function TryIt({ path, fields, example }: NonNullable<Page["api"]
     setProblem(undefined);
     try {
       if (!apiUrl) throw new Error("This page isn’t connected to an API yet.");
-      const response = await fetch(`/api/playground/api/v1${filled}`, { signal: AbortSignal.timeout(10_000) });
+      const response = await fetch(`/api/playground/api/v1${filled}`, { signal: AbortSignal.timeout(22_000) });
       const data = JSON.parse(await response.text());
       setAnswer({
         status: `${response.status} ${names[response.status] ?? response.statusText}`.trim(),
