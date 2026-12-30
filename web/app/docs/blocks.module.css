@@ -12,23 +12,23 @@
 :is(.section, .table, .fields, .note, .changes) a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Code */
-.code { min-width: 0; overflow: clip; border: 1px solid #324236; border-radius: 10px; background: var(--panel); }
+.code { min-width: 0; overflow: clip; border: 1px solid var(--card-edge); border-radius: 10px; background: var(--panel); }
 .code[data-flush] { border: 0; border-radius: 0; background: none; }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 49px; padding: 0 8px 0 20px; border-bottom: 1px solid var(--line); }
 .bar > p { font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
-.bar > button { min-width: 44px; padding: 0 8px; color: #d3dcd2; }
+.bar > button { min-width: 44px; padding: 0 8px; color: var(--strong); }
 .bar > div { gap: 22px; }
 .bar > div button { height: 49px; }
 .bar > .status { display: flex; align-items: center; gap: 8px; color: var(--green); }
 .status::before { width: 8px; height: 8px; background: currentColor; content: ""; }
-.bar > .status[data-bad] { color: #ffb09a; }
-.code pre { padding: 16px 20px; overflow-x: auto; color: #d3dcd2; font-size: var(--secondary); line-height: var(--docs-code-line); letter-spacing: 0; outline-offset: -4px; scrollbar-width: thin; }
+.bar > .status[data-bad] { color: var(--error); }
+.code pre { padding: 16px 20px; overflow-x: auto; color: var(--strong); font-size: var(--secondary); line-height: var(--docs-code-line); letter-spacing: 0; outline-offset: -4px; scrollbar-width: thin; }
 .string { color: var(--green); }
 .comment { color: var(--faint); }
 
 /* Tables */
 .table { width: 100%; table-layout: fixed; text-align: left; }
-.table thead th { padding: 0 20px 10px 0; border-bottom: 1px solid #4a5e4c; font-size: var(--secondary); font-weight: 550; line-height: var(--ui-line); }
+.table thead th { padding: 0 20px 10px 0; border-bottom: 1px solid var(--field-edge); font-size: var(--secondary); font-weight: 550; line-height: var(--ui-line); }
 .table tbody :is(th, td) { padding: 13px 20px 13px 0; border-bottom: 1px solid var(--line); color: var(--soft); font-size: var(--ui); font-weight: 400; line-height: var(--ui-line); vertical-align: top; }
 .table tr > :last-child { padding-right: 0; }
 .table tbody th { color: var(--green); font: 500 var(--ui)/var(--ui-line) var(--mono); letter-spacing: 0; overflow-wrap: anywhere; }
@@ -40,42 +40,42 @@
 .fields dt { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; color: var(--green); font: 500 var(--ui)/var(--ui-line) var(--mono); letter-spacing: 0; }
 .fields dt span { color: var(--muted); font-size: var(--secondary); font-weight: 400; }
 .fields dt small { margin-left: auto; color: var(--muted); font: var(--ui)/var(--ui-line) "Geist Variable", sans-serif; letter-spacing: -0.01em; }
-.fields dt small[data-required] { color: #ffd479; font-weight: 500; }
+.fields dt small[data-required] { color: var(--warning); font-weight: 500; }
 .fields dd { margin-top: 4px; color: var(--soft); font-size: var(--ui); line-height: var(--ui-line); }
 
 /* Notes */
-.note { display: flex; gap: 14px; padding: 16px 18px; border: 1px solid #2e4a31; border-radius: 10px; background: #0c170d; }
+.note { display: flex; gap: 14px; padding: 16px 18px; border: 1px solid var(--note-edge); border-radius: 10px; background: var(--note-panel); }
 .note svg { flex: none; margin-top: 2px; color: var(--green); }
 .note strong { font-size: var(--lead); font-weight: 550; line-height: var(--lead-line); }
 .note p { margin-top: 2px; color: var(--soft); font-size: var(--ui); line-height: var(--ui-line); }
-.note[data-tone="warning"] { border-color: #5a4a22; background: #171307; }
-.note[data-tone="warning"] svg { color: #ffd479; }
+.note[data-tone="warning"] { border-color: var(--note-warning-edge); background: var(--note-warning); }
+.note[data-tone="warning"] svg { color: var(--warning); }
 
 /* Changelog */
 .changes { padding-top: 28px; }
-.changes h2 { padding-bottom: 14px; border-bottom: 1px solid #4a5e4c; font-size: var(--medium); font-weight: 600; line-height: var(--medium-line); letter-spacing: -0.02em; scroll-margin-top: 32px; }
+.changes h2 { padding-bottom: 14px; border-bottom: 1px solid var(--field-edge); font-size: var(--medium); font-weight: 600; line-height: var(--medium-line); letter-spacing: -0.02em; scroll-margin-top: 32px; }
 .changes li { display: flex; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .changes li > span { flex: none; width: 84px; color: var(--green); font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
-.changes li > span[data-tag="Changed"] { color: #ffd479; }
+.changes li > span[data-tag="Changed"] { color: var(--warning); }
 .changes h3 { font-size: var(--lead); font-weight: 550; line-height: var(--card-line); }
 .changes p { margin-top: 4px; color: var(--soft); font-size: var(--ui); line-height: var(--ui-line); }
 
 /* Try a task */
-.examples { display: flex; overflow: clip; border: 1px solid #324236; border-radius: 12px; background: var(--panel); }
+.examples { display: flex; overflow: clip; border: 1px solid var(--card-edge); border-radius: 12px; background: var(--panel); }
 .examples > :first-child { display: flex; flex: 0 1 340px; flex-direction: column; border-right: 1px solid var(--line); }
 .examples > :first-child button {
   display: flex; flex: 1; align-items: center; justify-content: space-between; min-height: 72px; padding: 0 16px 0 18px;
   border-left: 3px solid transparent; text-align: left; outline-offset: -4px;
 }
-.examples > :first-child button + button { border-top: 1px solid #1c271d; }
-.examples strong { display: block; color: #d3dcd2; font-size: var(--lead); font-weight: 500; line-height: var(--lead-line); }
+.examples > :first-child button + button { border-top: 1px solid var(--line-row); }
+.examples strong { display: block; color: var(--strong); font-size: var(--lead); font-weight: 500; line-height: var(--lead-line); }
 .examples small { display: block; margin-top: 1px; color: var(--muted); font-size: var(--ui); line-height: var(--ui-line); }
 .examples svg { flex: none; }
 .examples > :first-child svg { color: var(--green); }
-.examples > :first-child button[aria-pressed="true"] { border-left-color: var(--green); background: #142817; }
+.examples > :first-child button[aria-pressed="true"] { border-left-color: var(--green); background: var(--selected-row); }
 .examples [aria-pressed="true"] strong, .examples button:hover strong { color: var(--ink); }
 .examples > :last-child { flex: 1 1 0; min-width: 0; }
-.examples > :last-child > :last-child { border-top: 1px solid var(--line); background: #0a100b; }
+.examples > :last-child > :last-child { border-top: 1px solid var(--line); background: var(--quiet); }
 
 /* The drawn widths need the full page. Below that, the last two of three columns share what is left. */
 @media (max-width: 1400px) {

@@ -8,6 +8,9 @@
 .art > div { position: absolute; }
 .art svg { display: block; max-width: none; }
 .sky { top: 0; left: -260px; }
+.daySky { height: var(--horizon); }
+.cloud { top: 20px; right: 480px; }
+.sun { top: 30px; right: 436px; }
 .light { top: 20px; right: 342px; }
 .stand { top: calc(var(--horizon) - 217px); right: -48px; }
 .turf { top: var(--horizon); left: 0; }
@@ -18,19 +21,21 @@
 
 .words { width: min(460px, 100% - 260px); }
 .words h1 { font: var(--docs-hero)/var(--docs-hero-line) var(--display); text-transform: uppercase; }
-.words p { margin-top: 14px; color: #d3dcd2; font-size: var(--lead); line-height: var(--lead-line); letter-spacing: -0.012em; }
+.words p { margin-top: 14px; color: var(--strong); font-size: var(--lead); line-height: var(--lead-line); letter-spacing: -0.012em; }
 .actions { display: flex; gap: 12px; }
 .actions a {
   display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 20px;
-  border: 1px solid #6b806d; border-radius: 8px; background: #0a100b; font-size: var(--ui); font-weight: 550;
+  border: 1px solid var(--art-button-edge); border-radius: 8px; background: var(--art-button); font-size: var(--ui); font-weight: 550;
 }
-.actions a:first-child { border-color: var(--green); background: var(--green); color: var(--night); }
+.actions a:first-child { border-color: var(--green); background: var(--green); color: var(--on-green); }
 .actions a:hover { filter: brightness(1.15); }
 
 @media (max-width: 760px) {
   .hero { --horizon: 292px; height: 440px; padding: 20px; }
   .sky { left: -700px; }
   .light { top: 150px; right: -6px; }
+  .cloud { display: none; }
+  .sun { top: 164px; right: 24px; }
   .stand { right: -286px; }
   .shadow { top: 346px; right: 42px; }
   .shadow svg { width: 94px; }

@@ -3,7 +3,7 @@
  * Nothing here stretches: the left side counts from the left edge, and data-right counts from the right edge.
  */
 .stadium { --field: 380px; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.stadium div, .stadium span, .stadium i { position: absolute; }
+.stadium div, .stadium span, .pass i { position: absolute; }
 /* The wrappers only group a side, so their parts are placed from .stadium. */
 .stadium > div:not([class]) { position: static; }
 
@@ -13,6 +13,12 @@
 .stars svg { max-width: none; }
 /* Closer to the edge on narrow screens, to stay clear of the headline */
 .moon { top: calc(var(--field) - 308px); right: clamp(104px, 50% - 568px, 152px); }
+
+/* By day the moon and stars are clear, and these show instead. */
+.daySky { height: var(--field); }
+.sun { top: 138px; right: 276px; }
+.cloud { top: 36px; left: 250px; }
+.cloud[data-right] { top: 48px; right: 242px; left: auto; }
 
 .light { top: calc(var(--field) - 510px); left: -10px; }
 .light[data-right] { right: -9px; left: auto; }
@@ -27,22 +33,22 @@
 .field {
   top: var(--field); right: 0; left: 0; height: 384px; mask-image: linear-gradient(black 78%, transparent);
   background:
-    linear-gradient(#355837 6px, #050905 0 9px, #192e1b 0 13px, #050905 0) 0 0 / 100% 14px,
-    linear-gradient(#24462a, #24462a) 0 33px / 100% 2px,
-    linear-gradient(#24462a, #24462a) 0 84px / 100% 2px,
-    repeating-linear-gradient(90deg, #345d37 0 12px, transparent 0 24px) 0 138px / 100% 4px,
-    linear-gradient(#24462a, #24462a) 0 172px / 100% 2px,
-    linear-gradient(#1b3520, #1b3520) 0 276px / 100% 2px,
-    repeating-linear-gradient(90deg, #1b3520 0 12px, transparent 0 24px) 0 312px / 100% 4px,
+    linear-gradient(var(--sideline) 6px, var(--sideline-gap) 0 9px, var(--sideline-inner) 0 13px, var(--sideline-gap) 0) 0 0 / 100% 14px,
+    linear-gradient(var(--chalk), var(--chalk)) 0 33px / 100% 2px,
+    linear-gradient(var(--chalk), var(--chalk)) 0 84px / 100% 2px,
+    repeating-linear-gradient(90deg, var(--hash-mark) 0 12px, transparent 0 24px) 0 138px / 100% 4px,
+    linear-gradient(var(--chalk), var(--chalk)) 0 172px / 100% 2px,
+    linear-gradient(var(--chalk-far), var(--chalk-far)) 0 276px / 100% 2px,
+    repeating-linear-gradient(90deg, var(--chalk-far) 0 12px, transparent 0 24px) 0 312px / 100% 4px,
     linear-gradient(
-      #15381f 58px, #12311c 0 102px, #112c19 0 146px, #102716 0 190px, #0d2112 0 234px,
-      #0b1c0f 0 278px, #09170c 0 322px, #081409 0 366px, #071009 0 410px, #060d07 0
+      var(--turf-1) 58px, var(--turf-2) 0 102px, var(--turf-3) 0 146px, var(--turf-4) 0 190px, var(--turf-5) 0 234px,
+      var(--turf-6) 0 278px, var(--turf-7) 0 322px, var(--turf-8) 0 366px, var(--turf-9) 0 410px, var(--turf-10) 0
     );
   background-repeat: no-repeat;
 }
 .yards {
   top: calc(var(--field) + 194px); left: 24px; width: 110px;
-  color: #24492d; font: var(--yard-number)/60px Silkscreen, monospace; letter-spacing: 0.04em; text-align: center;
+  color: var(--yard-number-paint); font: var(--yard-number)/60px Silkscreen, monospace; letter-spacing: 0.04em; text-align: center;
 }
 .yards[data-inner] { left: 160px; }
 .yards[data-right] { right: 24px; left: auto; }
@@ -64,8 +70,8 @@
 
 /* The endpoints move with the hand and ball. The arc stays below the buttons. */
 .pass { --climb: 71px; --fall: 80px; top: 270px; right: 33px; left: calc(var(--passer) + 93px); }
-.pass i { width: 6px; height: 4px; background: #4d8f49; }
-.pass i[data-falling] { background: #85d26b; }
+.pass i { width: 6px; height: 4px; background: var(--pass-rise); }
+.pass i[data-falling] { background: var(--pass-fall); }
 
 @media (max-width: 1279px) {
   .defender { display: none; }

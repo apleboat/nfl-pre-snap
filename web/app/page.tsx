@@ -2,7 +2,11 @@ import LaunchScreen from "./launch-screen";
 import PresnapLogo from "./presnap-logo";
 import PregamePreview from "./pregame-preview";
 import { Sky, Stadium } from "./stadium";
+import { pageColors } from "./theme";
 import styles from "./launch.module.css";
+
+/** This page has no light design. */
+export const viewport = { themeColor: pageColors.dark };
 
 export const metadata = {
   title: "PRESNAP — NFL Pregame Research API | Coming soon",

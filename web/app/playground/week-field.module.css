@@ -12,13 +12,13 @@
 .stepper b { display: none; white-space: nowrap; }
 .stepper button {
   display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; height: 36px;
-  border: 1px solid #4a5e4c; border-radius: 8px; background: #060b07; font-weight: 500;
+  border: 1px solid var(--field-edge); border-radius: 8px; background: var(--input); font-weight: 500;
 }
 .stepper button:disabled { opacity: .5; }
 .stepper button:hover:enabled { border-color: var(--green); }
 .season { display: flex; margin-top: 14px; }
-.season span { flex: 1; background: #1a4627; text-align: center; font: var(--secondary)/32px var(--mono); }
-.season span:nth-child(odd) { background: #1f5230; }
+.season span { flex: 1; background: var(--week-used-even); text-align: center; font: var(--secondary)/32px var(--mono); }
+.season span:nth-child(odd) { background: var(--week-used); }
 
 /* The sign sticks out above the field, so nothing here may clip it. */
 .field {
@@ -34,7 +34,7 @@
 /* One stripe a week, with its yard line on the left and hash marks at the quarters */
 .weeks { display: flex; height: 100%; }
 .weeks > span {
-  --yard: #223026; --grass: #0e1710;
+  --yard: var(--week-line); --grass: var(--week-unused-even);
   --paint: linear-gradient(var(--yard), var(--yard));
   position: relative; display: flex; flex: 1 1 0; align-items: flex-end; justify-content: center; min-width: 0; padding-bottom: 4px;
   background:
@@ -43,36 +43,36 @@
     var(--grass);
   background-repeat: no-repeat;
   transition: background-color 120ms, color 120ms, --yard 120ms;
-  color: #8b9a8b; font: 500 var(--ui)/var(--ui-line) var(--mono); letter-spacing: -0.05em;
+  color: var(--unused); font: 500 var(--ui)/var(--ui-line) var(--mono); letter-spacing: -0.05em;
 }
 .weeks > span:first-child { --line-top: 0; }
-.weeks > span:nth-child(odd) { --grass: #111b13; }
-.weeks > [data-state="used"], .weeks > [data-state="added"] { --yard: #467154; color: var(--ink); }
-.weeks > [data-state="used"] { --grass: #1a4627; }
-.weeks > [data-state="used"]:nth-child(odd) { --grass: #1f5230; }
-.weeks > [data-state="added"] { --grass: #2c7642; }
-.weeks > [data-state="added"]:nth-child(odd) { --grass: #33844b; }
-.weeks > [data-state="dropped"] { --grass: #132317; }
-.weeks > [data-state="dropped"]:nth-child(odd) { --grass: #16281b; }
-.weeks > [data-locked] { color: #9db8a2; cursor: not-allowed; }
+.weeks > span:nth-child(odd) { --grass: var(--week-unused); }
+.weeks > [data-state="used"], .weeks > [data-state="added"] { --yard: var(--week-line-used); color: var(--ink); }
+.weeks > [data-state="used"] { --grass: var(--week-used-even); }
+.weeks > [data-state="used"]:nth-child(odd) { --grass: var(--week-used); }
+.weeks > [data-state="added"] { --grass: var(--week-added-even); }
+.weeks > [data-state="added"]:nth-child(odd) { --grass: var(--week-added); }
+.weeks > [data-state="dropped"] { --grass: var(--week-dropped-even); }
+.weeks > [data-state="dropped"]:nth-child(odd) { --grass: var(--week-dropped); }
+.weeks > [data-locked] { color: var(--week-locked); cursor: not-allowed; }
 .weeks > [data-near] { font-size: var(--ui); }
-.weeks > [data-target] { color: #ff8a4a; font-size: var(--ui); font-weight: 700; }
+.weeks > [data-target] { color: var(--marker-text); font-size: var(--ui); font-weight: 700; }
 .weeks > [data-split]:not(:first-child) { --line-top: 20px; --line-bottom: calc(var(--height) - 48px); }
 .weeks p {
   position: absolute; top: 14px; translate: -50%; pointer-events: none; white-space: nowrap;
   font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); letter-spacing: -0.02em;
 }
-.weeks p[data-unused] { color: #8b9a8b; }
-.weeks svg { position: absolute; top: calc(var(--feet) / 2); left: 50%; width: 12.5px; height: 17.5px; translate: -50% -43%; fill: #ff7a33; }
+.weeks p[data-unused] { color: var(--unused); }
+.weeks svg { position: absolute; top: calc(var(--feet) / 2); left: 50%; width: 12.5px; height: 17.5px; translate: -50% -43%; fill: var(--marker); }
 .weeks svg[data-left] { scale: -1 1; }
 
 .old, .line, .chain, .crew, .copy, .sign, .bubble { position: absolute; }
-.old, .line { top: 0; bottom: 0; background: #ff7a33; }
+.old, .line { top: 0; bottom: 0; background: var(--marker); }
 .old { left: var(--x-from); width: 2px; margin-left: -1px; opacity: .55; }
 .line { left: var(--x); width: calc(var(--s) * 2); margin-left: calc(var(--s) * -1); }
 .chain {
   top: calc(var(--feet) - var(--s)); right: calc(100% - max(var(--x), var(--x-from))); left: min(var(--x), var(--x-from)); height: var(--s);
-  background: repeating-linear-gradient(90deg, #ff7a33 0 calc(var(--s) * 2), transparent 0 calc(var(--s) * 3));
+  background: repeating-linear-gradient(90deg, var(--marker) 0 calc(var(--s) * 2), transparent 0 calc(var(--s) * 3));
 }
 
 /* The foot of the marker is at x 48 of 66, or 18 when the crew faces left. The crew ignores the pointer, so it can't start a hover.
@@ -82,7 +82,11 @@
   width: calc(66 * var(--s)); height: calc(62 * var(--s)); clip-path: inset(21px -78px 0); pointer-events: none;
 }
 .crew[data-left] { left: calc(var(--x) - 18 * var(--s)); transform: scaleX(-1); }
-.art { display: block; width: 100%; height: 100%; }
+.art {
+  display: block; width: 100%; height: 100%;
+  /* The crew wears white, so it needs an edge on light grass. */
+  filter: drop-shadow(1px 0 var(--crew-outline)) drop-shadow(-1px 0 var(--crew-outline)) drop-shadow(0 1px var(--crew-outline)) drop-shadow(0 -1px var(--crew-outline));
+}
 /* Faded copies trail the crew, cut off at the top of the field. */
 .copy { top: 0; left: calc(-26 * var(--s)); width: 100%; height: 100%; opacity: .28; clip-path: inset(calc(var(--top) * -1) 0 0); }
 .copy[data-far] { left: calc(-52 * var(--s)); opacity: .12; }
@@ -92,7 +96,7 @@
   --wide: 108px;
   top: calc(var(--top) - 6px); left: clamp(-8px, calc(var(--x) - var(--wide) / 2), calc(100% - var(--wide) + 8px));
   display: flex; align-items: center; justify-content: space-between; width: var(--wide); height: 28px; padding: 0 10px;
-  border-bottom: var(--s) solid #c24d18; background: #ff7a33; cursor: grab; transition: translate 120ms;
+  border-bottom: var(--s) solid var(--marker-shade); background: var(--marker); cursor: grab; transition: translate 120ms;
   color: #1b0e06; font-size: var(--ui); font-weight: 700; line-height: var(--ui-line); letter-spacing: -0.02em; white-space: nowrap;
 }
 /* On a run the marker leans back, and the sign goes with it. */

@@ -32,33 +32,218 @@
   --number-line: var(--headline-line);
   /* Decorative field paint in the stadium artwork. */
   --yard-number: 56px;
-  color-scheme: dark;
-  --night: #050905;
-  --ink: #edf2ec;
-  --muted: #b4bfb4;
-  --green: #80ed65;
-  --line: #263329;
-  --panel: #0d140e;
+  color-scheme: light dark;
   --mono: "Geist Mono Variable", monospace;
   --display: "Courbe Sans", monospace;
-  --soft: #c3cdc2;
-  --faint: #a5b1a5;
-  --bar: #5db84c;
-  --bar-low: #2f6b31;
-  /* Weekly charts */
-  --bar-average: #34473a;
-  --bar-below: #8d9c8e;
-  --bar-early: #4a5e4c;
-  --baseline: #324236;
-  --picked: #1a241c;
-  --defense: #8462fa;
-  --defense-text: #b3a1ff;
   --gutter: clamp(16px, 5vw, 64px);
   --page-width: min(1184px, 100% - 2 * var(--gutter));
+
+  /* Every color has a light and a dark value. The browser picks one from color-scheme above. */
+  /* Page and text */
+  --page: light-dark(#fafcf8, #050905);
+  --page-tinted: light-dark(#f3f7f0, #050905);
+  --ink: light-dark(#0f1c12, #edf2ec);
+  --strong: light-dark(#2f3f33, #d3dcd2);
+  --soft: light-dark(#3d4e41, #c3cdc2);
+  --muted: light-dark(#55655a, #b4bfb4);
+  --faint: light-dark(#5a6a5e, #a5b1a5);
+  --unused: light-dark(#5f6f63, #8b9a8b);
+  --green: light-dark(#1a7431, #80ed65);
+  --on-green: light-dark(#ffffff, #050905);
+  --green-on-color: light-dark(#14602a, #80ed65);
+  --code-accent: light-dark(#1a7431, #a4e28d);
+  --tap: light-dark(#1a743126, #80ed6533);
+  /* Surfaces */
+  --panel: light-dark(#ffffff, #0d140e);
+  --quiet: light-dark(#f6f9f4, #0a100b);
+  --quiet-panel: light-dark(#fafcf8, #0a100b);
+  --result: light-dark(#ffffff, #121b14);
+  --menu: light-dark(#ffffff, #121b13);
+  --search-menu: light-dark(#ffffff, #0e150f);
+  --input: light-dark(#ffffff, #060b07);
+  --button: light-dark(#ffffff, #151c15);
+  --button-hover: light-dark(#eff4ed, #223023);
+  --art-button: light-dark(#ffffff, #0a100b);
+  --switch-knob: light-dark(#ffffff, #edf2ec);
+  --toggle: light-dark(#e9efe6, #060b07);
+  --toggle-on: light-dark(#ffffff, #26332a);
+  --keycap: light-dark(#e9f0e6, #1a241b);
+  --badge: light-dark(#e9f0e6, #1a231b);
+  --number-tile: light-dark(#e6f5e1, #142715);
+  --placeholder: light-dark(#e6ece3, #223026);
+  --backdrop: light-dark(#0f1c1266, #050905cc);
+  --menu-shadow: light-dark(#0f1c1229, #0009);
+  --panel-shadow: light-dark(#0f1c121a, #0009);
+  --tooltip-shadow: light-dark(#0f1c1229, #00000080);
+  /* Lines */
+  --line: light-dark(#dce4d8, #263329);
+  --line-faint: light-dark(#e2e9df, #162018);
+  --line-row: light-dark(#dce4d8, #1c271d);
+  --line-result: light-dark(#dce4d8, #233026);
+  --card-edge: light-dark(#cbd6c7, #324236);
+  --group-edge: light-dark(#cbd6c7, #304031);
+  --result-edge: light-dark(#a9b8a8, #4a5e4c);
+  --field-edge: light-dark(#829382, #4a5e4c);
+  --field-edge-hover: light-dark(#55655a, #6d7e6e);
+  --demo-field-edge: light-dark(#829382, #354336);
+  --button-edge: light-dark(#829382, #304031);
+  --art-button-edge: light-dark(#829382, #6b806d);
+  --split: light-dark(#0f1c1233, #ffffff4d);
+  /* Picked, hovered and busy */
+  --selected: light-dark(#dff3da, #1e3a20);
+  --selected-hover: light-dark(#cdebc5, #284b2b);
+  --selected-preset: light-dark(#e6f5e1, #17301a);
+  --selected-row: light-dark(#e6f5e1, #142817);
+  --current: light-dark(#e6f0e2, #1a251c);
+  --option-hover: light-dark(#eff4ed, #223024);
+  --row-hover: light-dark(#eff4ed, #172619);
+  --link-row-hover: light-dark(#eff6ec, #122014);
+  --scroll-track: light-dark(#dce4d8, #26352a);
+  --busy: light-dark(#dff3da, #213a20);
+  --on-busy: light-dark(#1a7431, #b9d8b1);
+  /* Good, careful and wrong */
+  --live: light-dark(#dff3da, #163317);
+  --error: light-dark(#b3361b, #ffb09a);
+  --error-tile: light-dark(#fce6e0, #331a14);
+  --fell: light-dark(#b3361b, #ffa38d);
+  --warning: light-dark(#8a5a00, #ffd479);
+  --caution: light-dark(#8a5a00, #f4cf65);
+  --note-panel: light-dark(#f0f9ed, #0c170d);
+  --note-edge: light-dark(#b5dbab, #2e4a31);
+  --note-warning: light-dark(#fff7e3, #171307);
+  --note-warning-edge: light-dark(#e3c98a, #5a4a22);
+  /* Charts */
+  --bar: light-dark(#3f9a3a, #5db84c);
+  --bar-low: light-dark(#a8d29f, #2f6b31);
+  --bar-average: light-dark(#d3dfcf, #34473a);
+  --bar-below: light-dark(#8fa091, #8d9c8e);
+  --bar-early: light-dark(#bcc7bc, #4a5e4c);
+  --bar-earlier: light-dark(#8fa091, #778578);
+  --baseline: light-dark(#cbd6c7, #324236);
+  --picked: light-dark(#f1f5ef, #1a241c);
+  --defense: light-dark(#7657e6, #8462fa);
+  --defense-text: light-dark(#5a3bd0, #b3a1ff);
+  --team-bar: light-dark(#0b7dc0, #2a9fe3);
+  --season-playing: light-dark(#a8d29f, #2f6b35);
+  --season-in-progress: light-dark(#a8d29f, #2a5a2a);
+  --season-none: light-dark(#e6ece3, #19221a);
+  --season-missing: light-dark(#a3b09f, #4b5c4d);
+  --band: light-dark(#e3efe0, #19341c);
+  --teammate-out: light-dark(#0f1c12, #ffffff);
+  /* Weeks drawn as a field */
+  --counted: light-dark(#a6db97, #1b4a28);
+  --counted-even: light-dark(#b5e3a7, #174022);
+  --left-out: light-dark(#f5f8f3, #070b07);
+  --figure-counted: light-dark(#a6db97, #1d4b29);
+  --figure-counted-even: light-dark(#b5e3a7, #183f23);
+  --figure-out: light-dark(#f1f5ef, #0f1710);
+  --figure-out-even: light-dark(#e9efe6, #0a100b);
+  --week-used: light-dark(#a6db97, #1f5230);
+  --week-used-even: light-dark(#b5e3a7, #1a4627);
+  --week-added: light-dark(#6cc257, #33844b);
+  --week-added-even: light-dark(#7acb66, #2c7642);
+  --week-dropped: light-dark(#dfe9db, #16281b);
+  --week-dropped-even: light-dark(#e7efe4, #132317);
+  --week-unused: light-dark(#edf2ea, #111b13);
+  --week-unused-even: light-dark(#f5f8f3, #0e1710);
+  --week-line: light-dark(#dce4d8, #223026);
+  --week-line-used: light-dark(#ffffff, #467154);
+  --week-locked: light-dark(#2f3f33, #9db8a2);
+  --marker: light-dark(#e0601f, #ff7a33);
+  --marker-shade: light-dark(#a8400f, #c24d18);
+  --marker-text: light-dark(#a8400f, #ff8a4a);
+  --crew-outline: light-dark(#3c4c42, transparent);
+  /* Stadium. The night game becomes a day game by changing these. A transparent color hides what only one of them has. */
+  --sky-1: light-dark(#9fd3ee, transparent);
+  --sky-2: light-dark(#aedaf0, transparent);
+  --sky-3: light-dark(#bde1f2, transparent);
+  --sky-4: light-dark(#cbe8f4, transparent);
+  --sky-5: light-dark(#d8eef5, transparent);
+  --sky-6: light-dark(#e4f4f4, transparent);
+  --sky-7: light-dark(#eff8f1, transparent);
+  --sun: light-dark(#ffd84d, transparent);
+  --cloud: light-dark(#ffffff, transparent);
+  --cloud-shade: light-dark(#dcebf1, transparent);
+  --star: light-dark(transparent, #81ad71);
+  --star-glint: light-dark(transparent, #4a7952);
+  --star-dim: light-dark(transparent, #22442f);
+  --moon: light-dark(transparent, #d6ffb7);
+  --moon-shade: light-dark(transparent, #84b987);
+  --bulb: light-dark(#f7fbf8, #a2dc8a);
+  --pole: light-dark(#7c8f86, #1e3721);
+  --stand: light-dark(#a3ca9f, #0c1c12);
+  --stand-rim: light-dark(#f1f8ee, #29472b);
+  --stand-aisle: light-dark(#86b283, #193b22);
+  --fan-1: light-dark(#84b082, #16331d);
+  --fan-2: light-dark(#ddedd9, #436246);
+  --fan-3: light-dark(#6fa072, #285333);
+  --fan-4: light-dark(#94be91, #102516);
+  --fan-5: light-dark(#5f9468, #1b3c23);
+  --fan-6: light-dark(#ffffff, #6d8e55);
+  --deck: light-dark(#b9d6b4, #09150d);
+  --deck-rim: light-dark(#f1f8ee, #1f3823);
+  --deck-fan-1: light-dark(#a6c7a1, #10231a);
+  --deck-fan-2: light-dark(#93ba8f, #1a3823);
+  --deck-fan-3: light-dark(#e3f0df, #2f4e35);
+  --deck-front: light-dark(#9cc097, #0e2014);
+  --deck-light: light-dark(#f7fbf5, #5f8f52);
+  --sideline: light-dark(#ffffff, #355837);
+  --sideline-gap: light-dark(#4fa449, #050905);
+  --sideline-backing: light-dark(#4fa449, transparent);
+  --sideline-inner: light-dark(#4fa449, #192e1b);
+  --chalk: light-dark(#d9f0d2, #24462a);
+  --chalk-far: light-dark(#eef8ea, #1b3520);
+  --hash-mark: light-dark(#f1faee, #345d37);
+  --yard-number-paint: light-dark(#e4f3df, #24492d);
+  --turf-1: light-dark(#4fa449, #15381f);
+  --turf-2: light-dark(#5bac54, #12311c);
+  --turf-3: light-dark(#6bb663, #112c19);
+  --turf-4: light-dark(#7fc177, #102716);
+  --turf-5: light-dark(#96cd8e, #0d2112);
+  --turf-6: light-dark(#add8a6, #0b1c0f);
+  --turf-7: light-dark(#c3e3bd, #09170c);
+  --turf-8: light-dark(#d7ecd2, #081409);
+  --turf-9: light-dark(#e8f4e4, #071009);
+  --turf-10: light-dark(#f3f9f0, #060d07);
+  --shadow-edge: light-dark(#3f8e3c, #09180d);
+  --shadow-center: light-dark(#357f34, #0a1b0f);
+  --pass-rise: light-dark(#1a7431, #4d8f49);
+  --pass-fall: light-dark(#2e8b3d, #85d26b);
+  --goal-post: light-dark(#f2b90f, #dde6dc);
+  --goal-post-shade: light-dark(#b07a00, #647483);
+  /* Footer */
+  --footer-turf: light-dark(#4e9f48, #16391f);
+  --footer-turf-even: light-dark(#57ac50, #1a4324);
+  --footer-chalk: light-dark(#d9f0d2, #3d7348);
+  --footer-number: light-dark(#ffffff, #8db795);
+  --footer-midfield: light-dark(#ffd84d, #80ed65);
+  --switch: light-dark(#e9efe6, #0d150f);
+  --switch-edge: light-dark(#cbd6c7, #263329);
+  --switch-on: light-dark(#ffffff, #26332a);
+  --switch-icon: light-dark(#55655a, #8b9a8b);
+}
+
+/* A picked theme wins over the device. The coming soon page has no light design. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"], :root:has(.always-dark) { color-scheme: dark; }
+
+/* Grass that keeps its mowing stripes in daylight, where the page doesn't continue below the field. */
+.mown {
+  --turf-1: light-dark(#4fa449, #15381f);
+  --turf-2: light-dark(#5baf54, #12311c);
+  --turf-3: light-dark(#4fa449, #112c19);
+  --turf-4: light-dark(#5baf54, #102716);
+  --turf-5: light-dark(#4fa449, #0d2112);
+  --turf-6: light-dark(#5baf54, #0b1c0f);
+  --turf-7: light-dark(#4fa449, #09170c);
+  --turf-8: light-dark(#5baf54, #081409);
+  --turf-9: light-dark(#4fa449, #071009);
+  --turf-10: light-dark(#5baf54, #060d07);
+  --hash-mark: light-dark(#d9f0d2, #345d37);
 }
 
 body {
-  background: var(--night);
+  background: var(--page);
   color: var(--ink);
   font-family: "Geist Variable", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -73,7 +258,7 @@ button {
 }
 a, button {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: #80ed6533;
+  -webkit-tap-highlight-color: var(--tap);
 }
 .skip-link {
   position: fixed;
@@ -115,7 +300,7 @@ section[id] {
   width: 144px;
   height: 36px;
 }
-.wordmark img {
+.wordmark svg {
   width: 100%;
   height: auto;
 }
@@ -133,7 +318,7 @@ section[id] {
   font-size: var(--ui);
   font-weight: 550;
   letter-spacing: -0.02em;
-  color: var(--night);
+  color: var(--on-green);
 }
 .action:active:not(:disabled) {
   transform: translateY(1px);
@@ -141,20 +326,20 @@ section[id] {
 
 .action:hover:not(:disabled) {
   filter: brightness(1.09);
-  color: var(--night);
+  color: var(--on-green);
 }
 .primary {
   background: var(--green);
   width: 174px;
 }
 .secondary {
-  background: #151c15;
-  border: 1px solid #304031;
+  background: var(--button);
+  border: 1px solid var(--button-edge);
   color: var(--ink);
   width: 168px;
 }
 .secondary:hover:not(:disabled) {
-  background: #223023;
+  background: var(--button-hover);
   color: var(--ink);
 }
 .sky,
@@ -167,6 +352,30 @@ section[id] {
 .sky {
   top: 13px;
 }
+.day-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+.day-sky i {
+  position: relative;
+  flex: 1;
+  background: var(--sky-band);
+}
+/* A broken edge between two bands */
+.day-sky i + i::before {
+  position: absolute;
+  inset: -4px 0 auto;
+  height: 4px;
+  background:
+    repeating-linear-gradient(90deg, var(--sky-band) 0 20px, transparent 0 184px),
+    repeating-linear-gradient(90deg, transparent 0 60px, var(--sky-band) 0 88px, transparent 0 268px);
+  content: "";
+}
+.day-sky i:nth-child(even)::before { background-position-x: 76px; }
 .eyebrow {
   color: var(--green);
   font:
@@ -192,7 +401,7 @@ section[id] {
   padding: 14px 20px;
   border-radius: 8px;
   background: var(--ink);
-  color: var(--night);
+  color: var(--page);
   font-size: var(--ui);
   font-weight: 550;
   transform: translateX(-50%);

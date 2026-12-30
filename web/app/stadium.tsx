@@ -10,6 +10,7 @@ import {
   Receiver,
   ReleaseQuarterback,
   StrideReceiver,
+  Sun,
   TrailDefender,
   Turf,
   WestStand,
@@ -19,6 +20,7 @@ export function Sky() {
   return (
     <svg className="sky" aria-hidden="true" viewBox="0 0 1440 370">
       <NightSky />
+      <Sun x={1168} y={60} />
       <Moon x={1180} y={69} scale={0.75} />
     </svg>
   );

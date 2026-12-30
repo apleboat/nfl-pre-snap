@@ -1,21 +1,21 @@
 /* A field with a menu: season, position, team and the player search. */
 .field { display: grid; gap: 7px; min-width: 0; }
-.field > :is(label, span) { color: #d3dcd2; font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
+.field > :is(label, span) { color: var(--strong); font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
 .box { position: relative; }
 .control {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 44px; padding: 0 12px 0 14px;
-  border: 1px solid #4a5e4c; border-radius: 8px; background: #060b07; color: var(--ink); font-size: var(--ui); text-align: left; letter-spacing: -0.01em;
+  border: 1px solid var(--field-edge); border-radius: 8px; background: var(--input); color: var(--ink); font-size: var(--ui); text-align: left; letter-spacing: -0.01em;
 }
-.control:hover:not(:disabled) { border-color: #6d7e6e; color: var(--ink); }
+.control:hover:not(:disabled) { border-color: var(--field-edge-hover); color: var(--ink); }
 .control:is(:focus-visible, [aria-expanded="true"]) { border-color: var(--green); outline: 1px solid var(--green); outline-offset: 0; }
 .control > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.control svg { flex: none; color: #d3dcd2; }
+.control svg { flex: none; color: var(--strong); }
 .control[aria-expanded="true"] svg { rotate: 180deg; color: var(--green); }
 
 .menu {
   --row: 40px;
   position: absolute; top: calc(100% + 7px); right: 0; left: 0; z-index: 2; overflow: clip;
-  border: 1px solid #4a5e4c; border-radius: 8px; background: #121b13; box-shadow: 0 16px 40px #0009;
+  border: 1px solid var(--field-edge); border-radius: 8px; background: var(--menu); box-shadow: 0 16px 40px var(--menu-shadow);
 }
 .menu[data-above] { top: auto; bottom: calc(100% + 7px); }
 /* Six and a half rows, so the cut-off one shows there is more. */
@@ -32,9 +32,9 @@
 .menu li > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu li svg { flex: none; }
 .menu small { color: var(--muted); font: var(--secondary)/var(--secondary-line) var(--mono); white-space: nowrap; }
-.menu li[data-active] { background: #223024; }
-.menu li[aria-selected="true"] { background: #1e3a20; color: var(--green); font-weight: 500; }
-.menu li[aria-selected="true"][data-active] { background: #284b2b; }
+.menu li[data-active] { background: var(--option-hover); }
+.menu li[aria-selected="true"] { background: var(--selected); color: var(--green); font-weight: 500; }
+.menu li[aria-selected="true"][data-active] { background: var(--selected-hover); }
 
 /* The scrollbar is a column of blocks, 9px tall with 2px between them. The wider box is easier to grab. */
 .scrollbar {
@@ -42,10 +42,10 @@
   position: absolute; top: 6px; right: 0; width: 18px; height: calc(var(--blocks) * 11px - 2px); touch-action: none; cursor: pointer;
 }
 .scrollbar::before, .scrollbar > div { position: absolute; right: 6px; width: 6px; mask: var(--shape); }
-.scrollbar::before { content: ""; inset-block: 0; background: #26352a; }
+.scrollbar::before { content: ""; inset-block: 0; background: var(--scroll-track); }
 .scrollbar > div { top: calc(var(--first) * 11px); height: calc(var(--lit) * 11px - 2px); background: var(--green); }
 
-.message { display: flex; align-items: center; gap: 10px; padding: 14px; color: #d3dcd2; font-size: var(--ui); line-height: var(--ui-line); }
+.message { display: flex; align-items: center; gap: 10px; padding: 14px; color: var(--strong); font-size: var(--ui); line-height: var(--ui-line); }
 .menu ul:not(:empty) ~ .message { border-top: 1px solid var(--line); }
 .message svg { flex: none; color: var(--muted); animation: turn 1s linear infinite; }
 @keyframes turn { to { rotate: 360deg; } }
@@ -67,11 +67,11 @@
 .search .box > svg { left: 11px; pointer-events: none; }
 .search kbd { right: 9px; width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: var(--note); line-height: var(--note-line); pointer-events: none; }
 .icon { right: 0; height: 100%; width: 34px; display: grid; place-items: center; }
-.search .menu { --row: 44px; width: 320px; right: auto; top: calc(100% + 6px); background: #0e150f; border-radius: 10px; box-shadow: 0 18px 48px #0009; }
+.search .menu { --row: 44px; width: 320px; right: auto; top: calc(100% + 6px); background: var(--search-menu); border-radius: 10px; box-shadow: 0 18px 48px var(--menu-shadow); }
 .search .menu[data-above] { top: auto; bottom: calc(100% + 6px); }
 .search .menu ul { gap: 0; max-height: calc(4 * var(--row) + 12px); }
-.search .menu li { gap: 12px; padding: 0 10px; color: #d3dcd2; border-radius: 6px; }
-.search .menu li[data-active] { background: #1a251c; }
+.search .menu li { gap: 12px; padding: 0 10px; color: var(--strong); border-radius: 6px; }
+.search .menu li[data-active] { background: var(--current); }
 .search .menu strong { font-weight: 600; color: var(--ink); }
 .search .menu small { display: block; font: inherit; font-size: var(--note); font-weight: 400; line-height: var(--note-line); }
 .heading { padding: 12px 16px 0; }

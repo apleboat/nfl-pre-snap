@@ -5,13 +5,13 @@
 .bar nav a { position: relative; }
 .bar nav a::after { position: absolute; inset: 0 -4px; content: ""; }
 .bar nav a[aria-current] { color: var(--green); border-color: var(--green); }
-.bar nav .github { gap: 8px; height: 36px; padding: 0 16px 0 14px; border: 1px solid #304031; border-radius: 7px; background: #151c15; }
-.bar nav .github:hover { background: #223023; color: var(--ink); }
+.bar nav .github { gap: 8px; height: 36px; padding: 0 16px 0 14px; border: 1px solid var(--button-edge); border-radius: 7px; background: var(--button); }
+.bar nav .github:hover { background: var(--button-hover); color: var(--ink); }
 .bar button { display: none; place-items: center; width: 48px; height: 48px; margin-right: -12px; }
 
 .bar > a { min-height: 44px; }
 
-.menu { width: 100%; max-width: none; height: 100dvh; max-height: none; background: var(--night); color: var(--ink); }
+.menu { width: 100%; max-width: none; height: 100dvh; max-height: none; background: var(--page); color: var(--ink); }
 .menu[open] { display: flex; flex-direction: column; }
 .menu .bar { flex-shrink: 0; min-height: 64px; }
 .menu .bar button { display: grid; }

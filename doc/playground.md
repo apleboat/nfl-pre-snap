@@ -139,6 +139,8 @@ Two teams can have jerseys that look alike, such as Kansas City and San Francisc
 
 CSS receives the colors as variables. An unknown team sets none, so the matchup falls back to green and purple.
 
+The listed `side` and `chart` are for dark mode. `daylight` works out the light ones with one rule for every team; see [Light mode and footer](light-mode.md#3-work-out-32-light-teams).
+
 ## 8. Try the comparisons
 
 - Open [similar receivers](http://localhost:3000/playground?feature=similar&player=00-0036963&season=2025&week=13). Switch to Targets and Catches. Check the same names stay in order. Try Week 2 for no qualifying matches.
@@ -151,7 +153,7 @@ CSS receives the colors as variables. An unknown team sets none, so the matchup 
 
 - A new feature: add its choices to `fields` and its path to `toPath` in `url-state.ts`, a tab in `playground.tsx`, and a component in `results.tsx`.
 - Positions in the signals filter: `positions` in `url-state.ts`.
-- Layout: `playground.module.css`. Chart colors are the `--bar-…` variables in `globals.css`. Crowded bars use **container queries**, which react to the width of their own chart instead of the whole window.
+- Layout: `playground.module.css`. Chart colors are the `--bar-…` variables in `globals.css`, each with a light and a dark value. Crowded bars use **container queries**, which react to the width of their own chart instead of the whole window.
 - The stadium behind the title: `Stadium` in `page.tsx`. Each piece is placed on its own, so wide screens get more field without larger art.
 
 Then check your work from `web/`:
