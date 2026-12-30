@@ -17,7 +17,7 @@ const pending = new Map<string, Promise<Run>>();
 async function fetchResult(path: string): Promise<Run> {
   if (!apiUrl) return { error: "This page isn’t connected to an API yet." };
   try {
-    const response = await fetch(`/api/playground${path}`, { signal: AbortSignal.timeout(10_000) });
+    const response = await fetch(`/api/playground${path}`, { signal: AbortSignal.timeout(22_000) });
     const data = JSON.parse(await response.text());
     // Large season responses only need formatting when someone opens Code or copies JSON.
     let formatted: string | undefined;
@@ -39,5 +39,5 @@ async function fetchResult(path: string): Promise<Run> {
 export function explain(error: unknown) {
   if (error instanceof SyntaxError) return "The API sent something that isn’t JSON. Try again in a minute.";
   const slow = error instanceof DOMException && error.name === "TimeoutError";
-  return slow ? "The API took longer than 10 seconds. Try again." : "Couldn’t reach the API. Check that it’s running, then try again.";
+  return slow ? "The API took too long to answer. Try again." : "Couldn’t reach the API. Check that it’s running, then try again.";
 }

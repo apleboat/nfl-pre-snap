@@ -2,6 +2,9 @@ import type { NextRequest } from "next/server";
 import { apiUrl } from "../../../requests";
 import { engineUrl, limiter, problem, visitor } from "../../guards";
 
+// Longer than the 20 seconds the engine gets to answer.
+export const maxDuration = 30;
+
 const perMinute = limiter(60, 60_000);
 const perDay = limiter(1_000, 24 * 60 * 60_000);
 
@@ -26,7 +29,7 @@ export async function GET(request: NextRequest) {
       cache: "no-store",
       // Following a redirect could hand the key to another site.
       redirect: "error",
-      signal: AbortSignal.timeout(9_000),
+      signal: AbortSignal.timeout(20_000),
     });
     const body = await answer.text();
     // These are about the site's key, which the visitor can't fix.
