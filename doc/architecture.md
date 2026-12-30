@@ -265,7 +265,7 @@ The [homepage walkthrough](homepage.md) covers how to run the page, follow a req
 - **Artwork:** `illustrations.tsx` has the drawings. `hero-stadium.tsx` places them from 1200px up at a fixed size, and `stadium.tsx` scales them as one picture on smaller screens and on the coming soon page. Below 1200px, the demo card sits under the players.
 - **Page width and type:** The homepage and playground cap content at 1184px. The docs use the full window. All three use the responsive type variables in `globals.css`. The shared width is `--page-width` in `globals.css`, used by the nav, footer, playground and homepage sections. Phone layouts start at 760px.
 - **Requests:** `playground-client.ts` calls `/api/playground/...`, a server route that adds the site's API key. `/get-key` creates free keys through `/api/keys`. `api/guards.ts` limits visitors for both. See [how the website uses keys](api-keys.md#6-how-the-website-uses-keys).
-- **API address:** `NEXT_PUBLIC_API_URL`, used by those routes and by the footer's status. If you host the page on a new origin, add that origin to the engine’s `PRESNAP_ALLOWED_ORIGINS`. An HTTPS page needs an HTTPS API URL.
+- **API address:** `NEXT_PUBLIC_API_URL`, used by those routes and by the footer's status. The deployed engine allows every origin. A local one allows only those in `PRESNAP_ALLOWED_ORIGINS`. An HTTPS page needs an HTTPS API URL.
 
 ### Playground
 

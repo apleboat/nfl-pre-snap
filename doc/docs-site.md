@@ -106,7 +106,7 @@ npm run build
 - Set the site's [server variables](api-keys.md#6-how-the-website-uses-keys), or Try it and `/get-key` answer 503.
 - The response examples show today's fields. The FAQ says `meta.sampleSize` and `meta.warnings`, so update the examples from real v1 answers.
 - `api.presnap.dev` doesn't answer yet. A local engine answers under `/api/v1`.
-- Add the public site address to the engine's `PRESNAP_ALLOWED_ORIGINS`, or the browser will block the footer's status check. **CORS** is the rule that decides which sites may read an API from the browser. Send request doesn't need it.
+- **CORS** is the rule that decides which sites may read an API from the browser. The deployed engine allows every site by default. If you set `PRESNAP_ALLOWED_ORIGINS` to a list, include the public site address, or the browser will block the footer's status check. Send request doesn't need it.
 - The last import date in `content/coverage.ts` and `lastSeason` in `content/seasons.ts` are typed by hand.
 - `openapi.json` and `llms.txt` are left out.
 - Remove the `redirect("/")` line in `[[...slug]]/page.tsx` to publish the docs.

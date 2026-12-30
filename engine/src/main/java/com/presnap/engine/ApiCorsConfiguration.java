@@ -23,13 +23,20 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @ConditionalOnWebApplication
 public class ApiCorsConfiguration {
 
-    /** A filter, because Spring MVC's own CORS settings don't reach the health check. */
+    /**
+     * A filter, because Spring MVC's own CORS settings don't reach the health check.
+     *
+     * PRESNAP_ALLOWED_ORIGINS=* lets every website in. Cookies and logins stay off, so that is safe.
+     */
     @Bean
     CorsFilter corsFilter(@Value("${PRESNAP_ALLOWED_ORIGINS:http://localhost:3000}") List<String> origins,
                           @Qualifier("handlerExceptionResolver") HandlerExceptionResolver errors) {
         var website = new CorsConfiguration();
         website.setAllowedOrigins(origins);
         website.setAllowedMethods(List.of("GET"));
+        website.setAllowedHeaders(List.of("X-API-Key"));
+        // Browsers hide these from the website's code unless they are named here.
+        website.setExposedHeaders(List.of("Retry-After", "X-RateLimit-Limit", "X-RateLimit-Remaining", "X-Requests-Remaining"));
         website.setMaxAge(1800L);
 
         var paths = new UrlBasedCorsConfigurationSource();

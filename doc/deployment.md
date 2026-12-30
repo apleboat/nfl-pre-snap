@@ -109,7 +109,7 @@ Compose passes these settings to the engine. Put them in the repository root `.e
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `PRESNAP_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated browser origins for API and health GETs. Include scheme and port, omit paths. |
+| `PRESNAP_ALLOWED_ORIGINS` | `http://localhost:3000`, or `*` with `compose.deploy.yaml` | Comma-separated browser origins for API and health GETs. Include scheme and port, omit paths. `*` lets every website call the API. |
 | `PRESNAP_RATE_LIMIT_PER_MINUTE` | `60` | Positive integer shared across all `/api/**` routes for one IP in each 60-second window. Applies to requests without a valid key. |
 | `PRESNAP_API_KEY_REQUIRED` | `false`, always `true` with `compose.deploy.yaml` | Whether `/api/` requests need an [API key](api-keys.md). |
 | `PRESNAP_INTERNAL_SECRET` | Empty | Turns on `POST /internal/api-keys`. Use a long random value, such as from `openssl rand -hex 32`. |
@@ -119,7 +119,7 @@ Compose passes these settings to the engine. Put them in the repository root `.e
 For example, if Caddy connects directly from IPv4 loopback to a standalone engine, use these settings.
 
 ```dotenv
-PRESNAP_ALLOWED_ORIGINS=https://presnap.dev,https://www.presnap.dev
+PRESNAP_ALLOWED_ORIGINS=*
 PRESNAP_RATE_LIMIT_PER_MINUTE=60
 SERVER_FORWARD_HEADERS_STRATEGY=native
 PRESNAP_TRUSTED_PROXIES=127.0.0.1/32
@@ -127,7 +127,7 @@ PRESNAP_TRUSTED_PROXIES=127.0.0.1/32
 
 With Docker the peer may be the bridge gateway. Verify the actual proxy address before setting the allowlist. Keep port 8080 private. Configure Caddy to overwrite untrusted forwarded headers. If Cloudflare fronts Caddy, have Caddy accept client IPs only from verified Cloudflare peers and pass the verified address in `X-Forwarded-For`. Tomcat reads the chain from the right through trusted hops. Never trust every address. Without forwarding, all visitors behind a proxy share its quota.
 
-For a local playground on another port, include it explicitly, for example `PRESNAP_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3002,http://127.0.0.1:3002`. CORS controls browser access. Command-line clients are not affected by it.
+For a local playground on another port, include it explicitly, for example `PRESNAP_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3002,http://127.0.0.1:3002`. CORS controls browser access. Command-line clients are not affected by it. Browsers may send `X-API-Key` and read the rate limit headers. The engine never allows cookies or logins from other websites, which is why `*` is safe. Use `*` on its own, not in a list.
 
 Route `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**`, `/actuator/health` and `/api/**` through the same HTTPS host at its root. If the website runs elsewhere, such as on Vercel, also route `POST /internal/api-keys`, which [creates free keys](api-keys.md#6-how-the-website-uses-keys). Route nothing else under `/internal/`. Point monitoring at `/actuator/health`. See the [walkthrough](public-api.md) for checks and limits.
 

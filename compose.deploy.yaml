@@ -68,6 +68,8 @@ services:
     environment:
       SPRING_DATASOURCE_USERNAME: presnap_api
       PRESNAP_API_KEY_REQUIRED: "true"
+      # Any website may call the API from a browser. The key decides who gets an answer.
+      PRESNAP_ALLOWED_ORIGINS: "${PRESNAP_ALLOWED_ORIGINS:-*}"
       SPRING_FLYWAY_ENABLED: "false"
     volumes: !override
       - api_credentials:/database:ro
