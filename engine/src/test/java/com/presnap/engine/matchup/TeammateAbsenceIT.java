@@ -64,6 +64,20 @@ class TeammateAbsenceIT {
     }
 
     @Test
+    void addsOtherYardsOnlyOnceThePlayerHasSome() throws Exception {
+        mvc.perform(get(SPLIT)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.teammateAbsence.played.averages.receivingYards").value(40))
+                .andExpect(jsonPath("$.teammateAbsence.played.counts.rushingYards").doesNotExist());
+        // Week 10 is after the cutoff, so only the run in week 1 counts.
+        db.update("UPDATE nfl.player_week SET attempts=1,passing_yards=20 WHERE player_id='lead' AND week=10");
+        db.update("UPDATE nfl.player_week SET carries=1,rushing_yards=12 WHERE player_id='lead' AND week=1");
+        mvc.perform(get(SPLIT + "&includeActual=true")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.teammateAbsence.played.averages.rushingYards").value(12))
+                .andExpect(jsonPath("$.teammateAbsence.played.counts.rushingYards").value(1))
+                .andExpect(jsonPath("$.teammateAbsence.played.counts.passingYards").doesNotExist());
+    }
+
+    @Test
     void comparesOnlySharedAppearancesAndAveragesKnownValuesIncludingZero() throws Exception {
         for (String endpoint : new String[]{"stats","matchup","teammate-absence"}) {
             mvc.perform(get(BASE + endpoint + QUERY + "peer")).andExpect(status().isOk())

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `teammateAbsence` includes rushing, receiving or passing yards for any player who has some before the cutoff, such as a receiver who runs the ball.
 - `byeWeeks` in player stats and matchup responses lists earlier weeks the player missed because the team was off.
 - `position` on each teammate in `teammateOptions`, `suggestedTeammates` and `teammateAbsence`.
 

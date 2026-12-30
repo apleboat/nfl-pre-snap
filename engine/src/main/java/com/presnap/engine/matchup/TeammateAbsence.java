@@ -1,8 +1,10 @@
 package com.presnap.engine.matchup;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -39,12 +41,16 @@ public record TeammateAbsence(Teammate teammate, Group played, Group didNotPlay,
                 .map(r -> new Teammate(r.id(), r.name(), r.position()))
                 .sorted(Comparator.comparing(Teammate::playerName).thenComparing(Teammate::playerId)).toList();
         var limits = Signal.roleLimits(position);
-        var metrics = new ArrayList<>(limits.keySet());
+        var metrics = new LinkedHashSet<>(limits.keySet());
         if ("QB".equals(position)) metrics.addAll(List.of("passingYards", "rushingYards"));
         else if (!limits.isEmpty()) {
             metrics.add("receivingYards");
             if (limits.containsKey("carries")) metrics.add("rushingYards");
         } else metrics.add("offenseSnapShare");
+        // Anyone else's yards count too once they have some, such as a receiver who runs the ball.
+        if (games.stream().anyMatch(g -> g.carries() > 0 || g.rushingYards() != 0)) metrics.add("rushingYards");
+        if (games.stream().anyMatch(g -> g.targets() > 0 || g.receivingYards() != 0)) metrics.add("receivingYards");
+        if (games.stream().anyMatch(g -> g.attempts() > 0 || g.passingYards() != 0)) metrics.add("passingYards");
 
         if (without != null) {
             var peer = options.stream().filter(t -> t.playerId().equals(without)).findFirst()
@@ -76,7 +82,7 @@ public record TeammateAbsence(Teammate teammate, Group played, Group didNotPlay,
     }
 
     private static TeammateAbsence compare(Teammate teammate, List<Evidence> shared,
-                                            Map<String, Game> games, List<String> metrics) {
+                                            Map<String, Game> games, Collection<String> metrics) {
         var with = new ArrayList<Game>();
         var without = new ArrayList<Game>();
         var unknown = new ArrayList<Integer>();
@@ -100,7 +106,7 @@ public record TeammateAbsence(Teammate teammate, Group played, Group didNotPlay,
         return new TeammateAbsence(teammate, played, missed, unknown, difference, warnings);
     }
 
-    private static Group group(List<Game> games, List<String> metrics, String label, List<String> warnings) {
+    private static Group group(List<Game> games, Collection<String> metrics, String label, List<String> warnings) {
         var averages = new LinkedHashMap<String, Double>();
         var counts = new LinkedHashMap<String, Integer>();
         var boxes = games.stream().map(ReplayComparison::box).toList();
