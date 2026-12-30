@@ -133,4 +133,20 @@ class ReceivingLogControllerTests {
         assertThat(mvc.get().uri("/api/v1/players/{id}/stats?season=abc", ST_BROWN))
                 .hasStatus(HttpStatus.BAD_REQUEST);
     }
+
+    @Test
+    void fullSeasonReturnsEveryGameAndRejectsACutoff() {
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats?season=2025&fullSeason=true", ST_BROWN))
+                .hasStatusOk().bodyJson().satisfies(json -> {
+                    assertThat(json).extractingPath("$.sampleSize").isEqualTo(17);
+                    assertThat(json).extractingPath("$.cutoffWeek").isNull();
+                    assertThat(json).extractingPath("$.totals.receivingYards").isEqualTo(1401);
+                });
+        for (String cutoff : new String[]{"beforeWeek=6", "week=6"}) {
+            assertThat(mvc.get().uri("/api/v1/players/" + ST_BROWN + "/stats?fullSeason=true&" + cutoff))
+                    .hasStatus(HttpStatus.BAD_REQUEST).bodyJson().extractingPath("$.code").isEqualTo("INVALID_PARAMETER");
+        }
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats?fullSeason=false&beforeWeek=6", ST_BROWN))
+                .hasStatusOk().bodyJson().extractingPath("$.sampleSize").isEqualTo(5);
+    }
 }

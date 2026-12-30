@@ -40,8 +40,12 @@ class ReceivingLogController {
             @RequestParam(defaultValue = "2025") int season,
             @RequestParam(required = false) Integer beforeWeek,
             @RequestParam(required = false) Integer week,
+            @RequestParam(defaultValue = "false") boolean fullSeason,
             @RequestParam(required = false) String without,
             @RequestParam(defaultValue = "false") boolean includeActual) {
+        if (fullSeason && (week != null || beforeWeek != null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use fullSeason or beforeWeek, not both");
+        }
         if (week != null && beforeWeek != null && !week.equals(beforeWeek)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "week and beforeWeek disagree");
         }
@@ -68,7 +72,7 @@ class ReceivingLogController {
     Replay<AbsenceReport> absence(@PathVariable String playerId, @RequestParam int season,
                                   @RequestParam int week, @RequestParam(required = false) String without,
                                   @RequestParam(defaultValue = "false") boolean includeActual) {
-        var response = receivingLog(playerId, season, null, week, without, includeActual);
+        var response = receivingLog(playerId, season, null, week, false, without, includeActual);
         var log = response.pregame();
         return new Replay<>(new AbsenceReport(playerId, log.playerName(), season, week, log.teammateReport()),
                 response.actual());

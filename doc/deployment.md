@@ -4,7 +4,7 @@
 
 PRESNAP runs as a few containers that share one PostgreSQL database. On your own computer they all sign in as the database administrator, which keeps `docker compose up` a single step. On a public server that would be risky: a bug in the public API could change or delete the NFL data.
 
-This setup limits what each part can do. Containers get only the files they need, and a deployment uses a separate database account for each job. If one part breaks or is attacked, the damage stays small. It also prepares PRESNAP for hosting, because the public API can then only read.
+This setup limits what each part can do. Containers get only the files they need, and a deployment uses a separate database account for each job. If one part breaks or is attacked, the damage stays small. It also prepares PRESNAP for hosting, because the public API can then only read the NFL data.
 
 | | Local (`compose.yaml`) | Deployment (add `compose.deploy.yaml`) |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ printf 'LOCAL_UID=%s\nLOCAL_GID=%s\n' "$(id -u)" "$(id -g)" > .env
 | --- | --- | --- |
 | `presnap_migrator` | Create and change tables. It owns them | Create accounts or act as an administrator |
 | `presnap_importer` | Read, add and update NFL rows and import records. Delete rows in the nine tables without a key | Delete from other tables, change tables, read the migration history |
-| `presnap_api` | Read the `nfl` tables | Write anything, or read other schemas' tables |
+| `presnap_api` | Read the `nfl` tables. Read, add and update API keys and their usage | Change NFL data, delete anything, or read the migration history |
 
 A **role** is PostgreSQL's word for an account. A **grant** gives a role one permission. An **owner** can change or drop a table, so only the migrator owns tables. On an existing database, `roles.sql` moves ownership from `postgres` to the migrator. That changes who owns the tables and leaves the rows alone.
 
@@ -69,7 +69,7 @@ flowchart LR
 1. `roles` creates a random password per account on the first start, each in its own volume. It then creates or updates the accounts.
 2. `migrate` runs Flyway from the engine image without a web server.
 3. `grants` runs after every migration, so new tables are covered.
-4. `engine` starts with Flyway off and reads as `presnap_api`. It never sees the other passwords.
+4. `engine` starts with Flyway off and signs in as `presnap_api`. It never sees the other passwords.
 5. `ingest` loads any missing data as `presnap_importer`.
 6. `scheduler` refreshes the data after each game window, also as `presnap_importer`. It needs no extra option.
 
@@ -110,7 +110,9 @@ Compose passes these settings to the engine. Put them in the repository root `.e
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PRESNAP_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated browser origins for API and health GETs. Include scheme and port, omit paths. |
-| `PRESNAP_RATE_LIMIT_PER_MINUTE` | `60` | Positive integer shared across all `/api/**` routes for one IP in each 60-second window. |
+| `PRESNAP_RATE_LIMIT_PER_MINUTE` | `60` | Positive integer shared across all `/api/**` routes for one IP in each 60-second window. Applies to requests without a valid key. |
+| `PRESNAP_API_KEY_REQUIRED` | `false`, always `true` with `compose.deploy.yaml` | Whether `/api/` requests need an [API key](api-keys.md). |
+| `PRESNAP_INTERNAL_SECRET` | Empty | Turns on `POST /internal/api-keys`. Use a long random value, such as from `openssl rand -hex 32`. |
 | `SERVER_FORWARD_HEADERS_STRATEGY` | `none` | Leave off for direct access. Use `native` only behind a trusted proxy. |
 | `PRESNAP_TRUSTED_PROXIES` | `(?!)` | Tomcat proxy allowlist. The default matches nothing. Use narrow comma-separated CIDRs for the proxy peers seen by Tomcat. |
 
@@ -125,9 +127,9 @@ PRESNAP_TRUSTED_PROXIES=127.0.0.1/32
 
 With Docker the peer may be the bridge gateway. Verify the actual proxy address before setting the allowlist. Keep port 8080 private. Configure Caddy to overwrite untrusted forwarded headers. If Cloudflare fronts Caddy, have Caddy accept client IPs only from verified Cloudflare peers and pass the verified address in `X-Forwarded-For`. Tomcat reads the chain from the right through trusted hops. Never trust every address. Without forwarding, all visitors behind a proxy share its quota.
 
-For a local playground on another port, include it explicitly, for example `PRESNAP_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3002,http://127.0.0.1:3002`. CORS controls browser access. Command-line clients can still call this public API.
+For a local playground on another port, include it explicitly, for example `PRESNAP_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3002,http://127.0.0.1:3002`. CORS controls browser access. Command-line clients are not affected by it.
 
-Route `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**`, `/actuator/health` and `/api/**` through the same HTTPS host at its root. Point monitoring at `/actuator/health`. See the [walkthrough](public-api.md) for checks and limits.
+Route `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**`, `/actuator/health` and `/api/**` through the same HTTPS host at its root. Do not route `/internal/**`. Point monitoring at `/actuator/health`. See the [walkthrough](public-api.md) for checks and limits.
 
 ## Before you host it publicly
 
@@ -135,5 +137,5 @@ Route `/swagger-ui.html`, `/swagger-ui/**`, `/v3/api-docs`, `/v3/api-docs/**`, `
 - Database traffic is not encrypted. That is fine inside one Compose network, but use TLS if the database is on another machine.
 - `postgres`, `engine` and `scheduler` restart after a server reboot, as long as Docker itself starts at boot. On Linux, check with `systemctl is-enabled docker`. A service you stopped yourself stays stopped.
 - Set up backups. A Docker volume is not a backup.
-- The API is public without sign-in. Use the per-IP limit below and set additional controls at the proxy if needed.
+- The API needs a key. The playground, Try it and the engine's own research page send none, so they get 401 in this mode.
 - To replace a deployment password, remove that account's `*_credentials` volume while the stack is down, then start again. Never remove `postgres_data`, which holds the database.

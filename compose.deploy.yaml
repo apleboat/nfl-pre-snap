@@ -59,7 +59,7 @@ services:
     command:
       - PGPASSWORD=$$(cat /credentials/postgres-password) psql -X -q -h postgres -U presnap_migrator -d presnap -f /sql/grants.sql
 
-  # The public API can only read, and does not hold the migration password.
+  # The public API reads NFL data and writes only API keys and their usage. It does not hold the migration password.
   engine:
     restart: unless-stopped
     depends_on:
@@ -67,6 +67,7 @@ services:
         condition: service_completed_successfully
     environment:
       SPRING_DATASOURCE_USERNAME: presnap_api
+      PRESNAP_API_KEY_REQUIRED: "true"
       SPRING_FLYWAY_ENABLED: "false"
     volumes: !override
       - api_credentials:/database:ro

@@ -25,6 +25,15 @@ export default {
   "instance": "/api/v1/players/00-0036963/stats",
   "code": "INVALID_PARAMETER"
 }` },
+    { type: "section", title: "401 Unauthorized", text: "The key is missing (`MISSING_API_KEY`), or it is unknown or no longer active (`INVALID_API_KEY`). [Authentication] shows how to send it." },
+    { type: "code", status: "401 Unauthorized", code: `{
+  "type": "about:blank",
+  "status": 401,
+  "title": "Unauthorized",
+  "detail": "Send your API key in the X-API-Key header.",
+  "instance": "/api/v1/signals",
+  "code": "MISSING_API_KEY"
+}` },
     { type: "section", title: "404 Not Found", text: "The player, team, season or week doesn’t exist. `code` says which: `PLAYER_NOT_FOUND`, `TEAM_NOT_FOUND`, `SEASON_NOT_FOUND` or `WEEK_NOT_FOUND`. Plain `NOT_FOUND` means the address is wrong. Check player IDs with [Search players]." },
     { type: "code", status: "404 Not Found", code: `{
   "type": "about:blank",
@@ -34,7 +43,7 @@ export default {
   "instance": "/api/v1/players/00-0000000/stats",
   "code": "PLAYER_NOT_FOUND"
 }` },
-    { type: "section", title: "429 Too Many Requests", text: "You passed the [rate limit] for a minute or for the month. After a minute limit, wait for the number of seconds in the `Retry-After` header, then try again." },
+    { type: "section", title: "429 Too Many Requests", text: "You passed the [rate limit] for a minute or for the month. After a minute limit, wait for the number of seconds in the `Retry-After` header, then try again. After a month limit, `code` is `MONTHLY_QUOTA_EXCEEDED` and there is no `Retry-After`." },
     { type: "code", status: "429 Too Many Requests", code: `{
   "type": "about:blank",
   "status": 429,

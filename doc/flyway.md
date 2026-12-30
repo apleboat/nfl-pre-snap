@@ -24,6 +24,7 @@ In [the migration directory](../engine/src/main/resources/db/migration/):
 3. V3 creates a view, a saved query named `nfl.player_games`. A full outer join keeps both sides even when the other side is missing. Leave unavailable stats null until a calculation explicitly defines how to treat them.
 4. V4 checks additional team references including play defenses and advanced statistics.
 5. V5 adds `public.catalog_imports` to record the latest successful load of each dataset separately from the source tables.
+6. V6 adds `public.api_keys` and `public.api_key_monthly_usage` for [API keys](api-keys.md).
 
 ```mermaid
 flowchart LR

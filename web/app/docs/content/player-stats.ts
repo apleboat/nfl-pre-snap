@@ -59,7 +59,7 @@ export default {
       fields: [
         { name: "season", type: "integer", rule: "Default 2025", text: "The regular season to read." },
         { name: "beforeWeek", type: "integer", rule: "Optional", text: "Uses only games before this week, 1 to 18. `week` works too." },
-        { name: "fullSeason", type: "boolean", rule: "Default false", text: "Uses every regular-season game in the season. This is not a pregame view." },
+        { name: "fullSeason", type: "boolean", rule: "Default false", text: "Uses every regular-season game in the season. This is not a pregame view, so it can’t be combined with `beforeWeek`." },
         { name: "without", type: "string", rule: "Optional", text: "A teammate’s player ID. Adds a comparison of games with and without them." },
         { name: "includeActual", type: "boolean", rule: "Default false", text: "Adds what happened that week in a separate `actual` section. Needs `beforeWeek`." },
       ],
@@ -81,7 +81,7 @@ export default {
       columns: ["Status", "When it happens"],
       widths: [90],
       rows: [
-        ["400", "The week is outside 1 to 18, `includeActual` has no week, or the `without` player wasn’t a teammate in those games."],
+        ["400", "The week is outside 1 to 18, `fullSeason` and `beforeWeek` are both set, `includeActual` has no week, or the `without` player wasn’t a teammate in those games."],
         ["404", "No player has that ID, or the ID in `without`."],
         ["429", "You passed the [rate limit]."],
       ],

@@ -15,7 +15,7 @@ type Answer = { status: string; body: string; full: string };
 type Problem = { field?: string; text: string };
 
 const names: Record<number, string> = {
-  200: "OK", 400: "Bad Request", 404: "Not Found", 429: "Too Many Requests", 500: "Internal Server Error",
+  200: "OK", 400: "Bad Request", 401: "Unauthorized", 404: "Not Found", 429: "Too Many Requests", 500: "Internal Server Error",
 };
 
 /** Which field an API message is about, and what to do there. The first match wins. */

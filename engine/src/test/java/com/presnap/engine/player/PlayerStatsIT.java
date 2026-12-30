@@ -159,4 +159,14 @@ class PlayerStatsIT {
         mvc.perform(get("/api/v1/players/stats-test/stats?week=2&beforeWeek=3"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void fullSeasonReadsOnlyTheRequestedRegularSeason() throws Exception {
+        db.update("INSERT INTO nfl.player_week(player_id,game_id,season,week,season_type) VALUES ('stats-test','test-11',2023,19,'POST')");
+        mvc.perform(get("/api/v1/players/stats-test/stats?season=2023&fullSeason=true"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.cutoffWeek").isEmpty())
+                .andExpect(jsonPath("$.games[*].week").value(org.hamcrest.Matchers.contains(1, 2, 4, 5, 6, 7)));
+        mvc.perform(get("/api/v1/players/stats-test/stats?season=2023&fullSeason=true&beforeWeek=4"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_PARAMETER"));
+    }
 }

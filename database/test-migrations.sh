@@ -28,7 +28,7 @@ INSERT INTO nfl.snaps(game_id,pfr_player_id,offense_snaps) VALUES ('game','pfr',
 INSERT INTO nfl.player_week(game_id,player_id) VALUES ('game','historical');
 SQL
 migrate
-test "$(query -c 'select count(*) from public.flyway_schema_history where success')" = 5
+test "$(query -c 'select count(*) from public.flyway_schema_history where success')" = 6
 test "$(query -c 'select count(*) from nfl.player_games')" = 2
 test "$(query -c 'select player_id from nfl.player_games where not has_stats and offense_snaps=10')" = player
 query -c "insert into nfl.player_week(game_id,player_id) values ('game','player')"
@@ -70,6 +70,13 @@ denied presnap_api 'SET transaction_read_only = off; INSERT INTO nfl.teams(team_
 denied presnap_api 'SET transaction_read_only = off; UPDATE nfl.schedules SET week = 1'
 denied presnap_api 'SET transaction_read_only = off; CREATE TABLE public.probe(id int)'
 denied presnap_api 'SELECT * FROM public.flyway_schema_history'
+allowed presnap_api "BEGIN READ WRITE; INSERT INTO public.api_keys(key_prefix,key_hash,owner_email,plan,per_minute_limit,monthly_limit)
+    VALUES ('ps_live_test', repeat('0',64), 'grants@example.com', 'pro', 1, 1); UPDATE public.api_keys SET active = false;
+    INSERT INTO public.api_key_monthly_usage SELECT id, '2026-12', 1 FROM public.api_keys; ROLLBACK"
+denied presnap_api 'SET transaction_read_only = off; DELETE FROM public.api_keys'
+denied presnap_api 'SET transaction_read_only = off; DELETE FROM public.api_key_monthly_usage'
+denied presnap_api 'SET transaction_read_only = off; UPDATE public.catalog_imports SET row_count = 1'
+denied presnap_importer 'SELECT * FROM public.api_keys'
 echo 'Deployment account permissions passed'
 
 # Exercise the Python loader as the importer when its environment is available.
@@ -83,4 +90,6 @@ if query -c "insert into nfl.snaps(game_id,pfr_player_id) values ('missing','pfr
     echo 'Expected invalid game reference to fail' >&2
     exit 1
 fi
+# ApiKeyIT signs in as presnap_api, so it needs that account's password.
+export PRESNAP_TEST_API_PASSWORD="$password"
 (cd engine && ./mvnw -B '-Dtest=*IT' test)

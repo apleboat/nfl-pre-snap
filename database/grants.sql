@@ -11,4 +11,6 @@ GRANT DELETE ON nfl.combine, nfl.contracts, nfl.depth_charts, nfl.injuries, nfl.
 GRANT SELECT, INSERT, UPDATE ON public.catalog_imports TO presnap_importer;
 
 GRANT SELECT ON ALL TABLES IN SCHEMA nfl TO presnap_api;
+-- The API creates keys and counts requests. These are the only tables it can write to.
+GRANT SELECT, INSERT, UPDATE ON public.api_keys, public.api_key_monthly_usage TO presnap_api;
 COMMIT;

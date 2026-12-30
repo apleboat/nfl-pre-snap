@@ -103,8 +103,8 @@ npm run build
 
 ## 10. Before release
 
-- API keys, plan limits, the `X-RateLimit-*` and `X-Requests-Remaining` headers and `fullSeason` are described but not built in the engine.
-- The playground and Try it send no key, so the engine has to accept requests from the site without one.
+- There is no signup page. [Create keys](api-keys.md) with the internal endpoint.
+- The playground and Try it send no key. A deployed engine requires one, so both get 401 `MISSING_API_KEY` until the site has a way in.
 - The response examples show today's fields. The FAQ says `meta.sampleSize` and `meta.warnings`, so update the examples from real v1 answers.
 - `api.presnap.dev` doesn't answer yet. A local engine answers under `/api/v1`.
 - Allow the public docs address in `ApiCorsConfiguration`, or the browser will block Send request. **CORS** is the rule that decides which sites may read an API from the browser.

@@ -102,6 +102,10 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `pom.xml` | Dependencies and build (Maven) |
 | `src/main/java/com/presnap/engine/EngineApplication.java` | Starts the server |
 | `src/main/java/com/presnap/engine/ApiErrorHandler.java`, `ApiException.java` | Give every error one RFC 9457 body with a `code`. See [errors](public-api.md#5-read-an-error) |
+| `src/main/java/com/presnap/engine/ApiAccessConfiguration.java`, `MinuteLimiter.java` | Check the key, the minute limit and the monthly quota before a controller runs |
+| `src/main/java/com/presnap/engine/access/ApiKeyController.java` | `POST /internal/api-keys` creates a starter key for our own server |
+| `src/main/java/com/presnap/engine/access/ApiKeyRepository.java`, `ApiKey.java` | Look up keys by hash and count monthly use. The only code that writes to the database |
+| `src/test/java/com/presnap/engine/ApiAccessTests.java`, `access/ApiKeyIT.java` | Check keys, limits and headers, then again on PostgreSQL as `presnap_api` |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogController.java` | `GET /api/v1/players/{playerId}/stats?season=2025&beforeWeek=10` with optional week cutoff |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Uses filtered games to calculate totals, averages and caveats |
 | `src/main/java/com/presnap/engine/player/PostgresPlayerRepository.java` | Queries the player directory and joins earlier box scores with appearances |
@@ -158,7 +162,7 @@ The sample was checked against 2025 PFR snap counts: every regular-season game w
 
 Actuator checks PostgreSQL through the existing JDBC data source at `GET /actuator/health`. Only the status is public. The offline fixture has no database.
 
-For `/api/**`, Tomcat resolves the client address, the CORS filter checks browser origins, and `ApiRateLimitConfiguration` counts requests before MVC calls the controller. All API routes share one allowance per IP per engine process. `ApiErrorHandler` writes the error when any of these steps, or the controller, refuses or fails. Health and documentation stay available when the allowance runs out.
+For `/api/**`, Tomcat resolves the client address, the CORS filter checks browser origins, and `ApiAccessConfiguration` checks the API key, the minute limit and the monthly quota before MVC calls the controller. See [API keys](api-keys.md). Requests without a key share one allowance per IP per engine process. `ApiErrorHandler` writes the error when any of these steps, or the controller, refuses or fails. Health and documentation stay available when the allowance runs out.
 
 `OpenApiConfiguration` adds metadata and examples to springdoc's controller scan. The [Swagger UI page](../engine/src/main/resources/static/swagger-ui.html) loads `/v3/api-docs` from the same server. See the [public API walkthrough](public-api.md) and [deployment settings](deployment.md#public-api-settings).
 

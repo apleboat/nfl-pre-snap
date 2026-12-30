@@ -27,7 +27,7 @@ export default {
         ["X-Requests-Remaining", "Requests left in this month", "`4999`"],
       ],
     },
-    { type: "section", title: "When you go over", text: "You get a `429`. If you passed the limit for a minute, `Retry-After` says how many seconds to wait. If `X-Requests-Remaining` is `0`, you have used the whole month, so trying again won’t help." },
+    { type: "section", title: "When you go over", text: "You get a `429`. If you passed the limit for a minute, `Retry-After` says how many seconds to wait. If `X-Requests-Remaining` is `0`, you have used the whole month. `code` is then `MONTHLY_QUOTA_EXCEEDED`, and trying again won’t help until next month." },
     { type: "code", status: "429 Too Many Requests", code: `X-RateLimit-Limit: 60
 X-RateLimit-Remaining: 0
 X-Requests-Remaining: 4210

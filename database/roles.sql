@@ -33,6 +33,7 @@ SELECT format('ALTER TABLE %s OWNER TO presnap_migrator', oid::regclass)
 FROM pg_class
 WHERE relkind IN ('r', 'p', 'v', 'm') AND relowner <> 'presnap_migrator'::regrole
   AND (relnamespace IN (SELECT oid FROM pg_namespace WHERE nspname IN ('nfl', 'sample'))
-       OR oid IN (to_regclass('public.flyway_schema_history'), to_regclass('public.catalog_imports')))
+       OR oid IN (to_regclass('public.flyway_schema_history'), to_regclass('public.catalog_imports'),
+                  to_regclass('public.api_keys'), to_regclass('public.api_key_monthly_usage')))
 \gexec
 COMMIT;

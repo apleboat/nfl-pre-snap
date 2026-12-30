@@ -49,9 +49,9 @@ class PublicApiTests {
 
     @Test
     void resetsTheQuotaAfterOneMinute() {
-        var limiter = new ApiRateLimitConfiguration(1);
-        assertThat(limiter.retryAfter("client", 120)).isZero();
-        assertThat(limiter.retryAfter("client", 170)).isEqualTo(10);
-        assertThat(limiter.retryAfter("client", 180)).isZero();
+        var limiter = new MinuteLimiter();
+        assertThat(limiter.take("client", 1, 120)).isEqualTo(new MinuteLimiter.Result(0, 0));
+        assertThat(limiter.take("client", 1, 170).retryAfter()).isEqualTo(10);
+        assertThat(limiter.take("client", 1, 180).retryAfter()).isZero();
     }
 }
