@@ -244,7 +244,8 @@ The [homepage walkthrough](homepage.md) covers how to run the page, follow a req
 - **Demo card:** `demo-card.tsx` sends one of three preset requests and stores each answer under its request path. Before a request it shows a saved engine response from `examples/`, labeled Example.
 - **Shared with the playground:** `site-nav.tsx`, `request-bar.tsx`, `code-tabs.tsx`, `week-bars.tsx`, `replay-chart.tsx`, `status-badge.tsx` and `playground-client.ts`, styled by `research.module.css`.
 - **On every page except Coming soon:** `site-footer.tsx`. Terms of service, Privacy policy and Data credits are left out until those pages exist.
-- **Artwork:** `stadium.tsx` and `illustrations.tsx`. Below 1200px, the demo card sits under the players. Phone layouts start at 760px.
+- **Artwork:** `illustrations.tsx` has the drawings. `hero-stadium.tsx` places them from 1200px up at a fixed size, and `stadium.tsx` scales them as one picture on smaller screens and on the coming soon page. Below 1200px, the demo card sits under the players.
+- **Page width and type:** The homepage and playground cap content at 1184px. The docs use the full window. All three use the responsive type variables in `globals.css`. The shared width is `--page-width` in `globals.css`, used by the nav, footer, playground and homepage sections. Phone layouts start at 760px.
 - **API address:** `NEXT_PUBLIC_API_URL`. If you host the page on a new origin, add that origin to `ApiCorsConfiguration` in the engine. An HTTPS page needs an HTTPS API URL.
 
 ### Playground

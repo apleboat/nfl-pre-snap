@@ -4,6 +4,7 @@ import type { Matchup, ReplayWeek } from "./api-types";
 import DemoCard from "./demo-card";
 import matchupJson from "./examples/matchup.json";
 import replayJson from "./examples/replay.json";
+import HeroStadium from "./hero-stadium";
 import {
   EastStand,
   Floodlight,
@@ -34,7 +35,6 @@ export function Hero() {
     <section className={styles.hero} aria-labelledby="hero-title">
       <Sky />
       <div className={styles.heroCopy}>
-        <p className="eyebrow">PRESNAP / NFL API</p>
         <h1 id="hero-title">
           NFL research, <br />
           <span>as it looked <br className={styles.narrow} />before kickoff.</span>
@@ -52,6 +52,7 @@ export function Hero() {
       </div>
       <div className={styles.stage}>
         <Stadium redrawn />
+        <HeroStadium />
         <DemoCard />
       </div>
     </section>

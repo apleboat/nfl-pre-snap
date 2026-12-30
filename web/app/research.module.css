@@ -2,13 +2,13 @@
 
 .green, .get { color: var(--green); }
 .narrow { display: none; }
-.result h3 { font-size: 18px; font-weight: 550; line-height: 26px; letter-spacing: -0.01em; }
-.result p { color: var(--muted); font-size: 15px; line-height: 21px; letter-spacing: -0.01em; }
+.result h3 { font-size: var(--ui); font-weight: 550; line-height: var(--ui-line); letter-spacing: -0.01em; }
+.result p { color: var(--muted); font-size: var(--ui); line-height: var(--ui-line); letter-spacing: -0.01em; }
 
 /* Where the numbers came from */
 .badge {
   display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px;
-  border-radius: 6px; background: #1a231b; color: #d3dcd2; font-size: 13px; font-weight: 500;
+  border-radius: 6px; background: #1a231b; color: #d3dcd2; font-size: var(--secondary); font-weight: 500;
 }
 .badge::before { content: ""; width: 6px; height: 6px; background: currentColor; }
 .badge[data-tone="live"] { background: #163317; color: var(--green); }
@@ -17,9 +17,9 @@
 /* Request bar */
 .requestBar {
   display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 18px;
-  border: 1px solid #354336; border-radius: 10px; background: #060b07; font: 14px/22px var(--mono);
+  border: 1px solid #354336; border-radius: 10px; background: #060b07; font: var(--ui)/var(--ui-line) var(--mono);
 }
-.get { font-weight: 600; }
+.get { flex: none; white-space: nowrap; font-weight: 600; }
 .requestBar code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .query { display: inline-block; }
 .run { width: 92px; font-family: "Geist Variable", sans-serif; }
@@ -29,11 +29,11 @@
 @keyframes spin { to { rotate: 360deg; } }
 
 /* Code and its tabs */
-.code { font: 14px/24px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.code { font: var(--ui)/var(--ui-line) var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tabs { display: flex; gap: 24px; }
 .tabs button {
   height: 52px; border-block: 2px solid transparent; color: var(--soft);
-  font-size: 15px; font-weight: 500; letter-spacing: -0.01em;
+  font-size: var(--ui); font-weight: 500; letter-spacing: -0.01em;
 }
 /* Widens the tap area of short labels to 44px without moving them. */
 .tabs button { position: relative; }
@@ -45,7 +45,7 @@
 /* The painted tab is 36px tall inside a 44px target. */
 .segmented button {
   height: 44px; padding: 0 16px; border-block: 4px solid transparent; border-radius: 10px;
-  background-clip: padding-box; color: var(--soft); font-size: 15px; font-weight: 500; letter-spacing: -0.01em;
+  background-clip: padding-box; color: var(--soft); font-size: var(--ui); font-weight: 500; letter-spacing: -0.01em;
 }
 .segmented button[aria-pressed="true"] { background-color: #1e3a20; color: var(--green); }
 
@@ -56,7 +56,7 @@
 }
 .presets { display: grid; grid-template-columns: 250fr 334fr 250fr; border-bottom: 1px solid var(--line); }
 .presets button {
-  min-height: 60px; padding: 0 12px; color: #d3dcd2; font-size: 15px; font-weight: 450; outline-offset: -4px;
+  min-height: 60px; padding: 0 12px; color: #d3dcd2; font-size: var(--ui); font-weight: 450; outline-offset: -4px;
 }
 .presets button + button { border-left: 1px solid var(--line); }
 .presets button[aria-pressed="true"] { background: #17301a; color: var(--green); font-weight: 550; }
@@ -68,7 +68,7 @@
   border: 1px solid #354336; border-radius: 8px; background: #060b07; font-weight: 550;
 }
 .stepper button { display: grid; place-items: center; width: 44px; height: 44px; outline-offset: -4px; }
-.context { flex: 1; color: var(--muted); font-size: 15px; line-height: 21px; }
+.context { flex: 1; color: var(--muted); font-size: var(--ui); line-height: var(--ui-line); }
 .strip { display: flex; flex: 0 1 252px; align-items: center; gap: 3px; height: 28px; }
 .strip span { flex: 1; height: 16px; background: var(--line); }
 .strip span[data-state="used"] { background: var(--green); }
@@ -85,49 +85,77 @@
 .response { display: grid; grid-template-columns: 2fr 1fr; }
 .view { min-width: 0; min-height: 340px; padding: 24px; }
 .view pre[tabindex] { height: 292px; overflow: auto; }
-.error { margin-bottom: 16px; color: #ffb09a; font-size: 15px; line-height: 21px; }
+.error { margin-bottom: 16px; color: #ffb09a; font-size: var(--ui); line-height: var(--ui-line); }
 .facts { display: flex; flex-direction: column; border-left: 1px solid var(--line); background: #0a100b; }
 .facts > div {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px;
   flex: 1; align-content: center; align-items: baseline; padding: 14px 24px;
 }
 .facts > div + div { border-top: 1px solid var(--line); }
-.facts dt { color: #d3dcd2; font-size: 15px; }
-.facts dd { grid-column: 1; overflow-wrap: anywhere; text-wrap: pretty; color: var(--faint); font-size: 14px; line-height: 20px; }
-.facts dt + dd { grid-area: 1 / 2; color: var(--ink); font: 500 20px/26px var(--mono); }
+.facts dt { color: #d3dcd2; font-size: var(--ui); }
+.facts dd { grid-column: 1; overflow-wrap: anywhere; text-wrap: pretty; color: var(--faint); font-size: var(--ui); line-height: var(--ui-line); }
+.facts dt + dd { grid-area: 1 / 2; color: var(--ink); font: 500 var(--secondary)/var(--secondary-line) var(--mono); }
 .facts > div:first-child dt + dd { color: var(--green); }
 
+.facts .stripRow { display: none; }
+
+/* The week and the request share a row, so the chart starts higher. */
+@media (min-width: 761px) {
+  .card { height: 350px; display: grid; grid-template-rows: 38px 56px 36px minmax(0,1fr); }
+  .presets { grid-template-columns: 257fr 300fr 257fr; }
+  .presets button { min-height: 0; }
+  .requestArea { grid-template-columns: 164px minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
+  .weekRow > :not(.stepper) { display: none; }
+  .requestArea .stepper { flex-basis: 164px; height: 32px; }
+  .stepper button { width: 30px; height: 30px; }
+  .requestArea .requestBar { height: 32px; gap: 10px; padding: 2px 3px 2px 12px; }
+  .requestBar code { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .card .run { width: auto; min-width: 60px; min-height: 26px; padding: 0 10px; }
+  .responseBar { padding: 0 16px; }
+  .card .tabs button, .responseMeta :global(.copy-button) { min-height: 0; height: 34px; }
+  .response { grid-template-columns: 552fr 262fr; min-height: 0; }
+  .view { min-height: 0; padding: 8px 16px; overflow: auto; }
+  .view pre[tabindex] { height: 100%; }
+  .facts { overflow: auto; }
+  .facts > div { padding: 6px 16px; gap: 0 8px; }
+  .facts .stripRow { display: block; grid-column: 1 / -1; padding-top: 4px; }
+  .strip { height: 16px; }
+  .strip span { height: 8px; }
+  .strip span[data-state="line"]::before { height: 16px; top: -4px; }
+}
+
 /* One bar per week */
+.bars .mean { position: absolute; left: 0; right: 0; border-top: 1px dashed #edf2ecaa; }
 .bars { display: flex; align-items: flex-end; gap: 5px; }
 .bars:empty { display: none; }
-.bars li { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: 3px; min-width: 0; font: 12px/16px var(--mono); }
+.bars li { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: 3px; min-width: 0; font: var(--note)/var(--note-line) var(--mono); }
 .bars li div { width: 100%; background: var(--fill, var(--bar)); }
-.bars small { color: var(--faint); font: 13px/18px "Geist Variable", sans-serif; }
+.bars small { color: var(--faint); font: var(--secondary)/var(--secondary-line) "Geist Variable", sans-serif; }
 .bars [data-missing] { color: #8b9a8b; }
 /* Late in the season the bars get narrower than their numbers, so the numbers turn sideways. */
 @container (max-width: 480px) {
   .bars[data-many] { gap: 3px; }
   .bars[data-many] li > span { writing-mode: vertical-rl; rotate: 180deg; line-height: 12px; }
-  .bars[data-many] small { font-size: 11px; }
+  .bars[data-many] small { font-size: var(--note); }
 }
 
 /* Matchup */
 .sides { display: flex; gap: 24px; margin-top: 20px; }
 .scrimmage { flex: 0 0 3px; background: var(--green); }
 .side { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; }
-.side h4 { font-size: 15px; font-weight: 550; line-height: 21px; }
-.side strong { display: block; color: var(--green); font: 500 34px/42px var(--mono); letter-spacing: -0.04em; }
-.side p { font-size: 14px; line-height: 20px; }
-.side .bars { gap: 6px; height: 116px; margin-top: auto; padding-top: 14px; box-sizing: content-box; }
-.side .bars li { gap: 4px; font-size: 13px; }
+.side h4 { font-size: var(--ui); font-weight: 550; line-height: var(--ui-line); }
+.side strong { display: block; color: var(--green); font: 500 var(--medium)/var(--medium-line) var(--mono); letter-spacing: -0.04em; }
+.side p { font-size: var(--ui); line-height: var(--ui-line); }
+.side .bars { --height: 72px; gap: 6px; height: 116px; margin-top: auto; padding-top: 14px; box-sizing: content-box; }
+.side .bars li { gap: 4px; font-size: var(--secondary); }
 .side[data-defense] strong { color: var(--defense-text); }
 .side[data-defense] { --fill: var(--defense); }
 
 /* Rising targets */
 .jumps { display: grid; gap: 18px; margin-top: 22px; }
-.jumps li { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; font-size: 15px; line-height: 21px; }
+.jumps li { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; font-size: var(--ui); line-height: var(--ui-line); }
 .jumps li:first-child > span:first-child { font-weight: 550; }
-.jumps li > span + span { color: var(--muted); font: 14px/21px var(--mono); }
+.jumps li > span + span { color: var(--muted); font: var(--ui)/var(--ui-line) var(--mono); }
 .jumps b { color: var(--green); font-weight: 400; }
 .jumps div { display: flex; grid-column: 1 / -1; height: 14px; background: #1a231b; }
 .jumps i { background: var(--bar-low); }
@@ -136,27 +164,27 @@
 /* Research against the result */
 .checks { display: grid; gap: 14px; margin: 22px 0; }
 .checks > div { display: grid; grid-template-columns: 114px 1fr; align-items: center; gap: 12px; }
-.checks dt { color: #d3dcd2; font-size: 15px; }
+.checks dt { color: #d3dcd2; font-size: var(--ui); }
 .checks dd { display: flex; align-items: center; justify-content: space-between; }
 .checks dd div { height: 26px; max-width: calc(100% - 54px); background: var(--bar); }
 .checks [data-kind="short"] { background: var(--bar-low); }
 .checks [data-kind="actual"] { background: var(--ink); }
-.checks dd span { font: 500 16px/22px var(--mono); }
+.checks dd span { font: 500 var(--ui)/var(--ui-line) var(--mono); }
 
 /* Season replay. Both layouts share the markup: columns on wide screens, rows on phones. */
-.replay { --size: 246px; display: flex; gap: 8px; }
-.replay li { position: relative; flex: 1 1 0; min-width: 0; padding-top: 316px; }
-.replay li::before { content: ""; position: absolute; top: 315px; right: -8px; left: 0; height: 1px; background: var(--line); }
+.replay { --size: 190px; display: flex; gap: 8px; }
+.replay li { position: relative; flex: 1 1 0; min-width: 0; padding-top: 221px; }
+.replay li::before { content: ""; position: absolute; top: 220px; right: -8px; left: 0; height: 1px; background: var(--line); }
 .replay li:last-child::before { right: 0; }
-.plot { position: absolute; inset: 0 0 auto; height: 315px; }
+.plot { position: absolute; inset: 0 0 auto; height: 220px; }
 .bar { position: absolute; bottom: 0; width: 100%; height: calc(var(--yards) * var(--size)); }
 .average { position: absolute; bottom: calc(var(--average) * var(--size) - 1px); width: 100%; height: 3px; background: var(--ink); }
 .value {
-  position: absolute; top: calc(287px - var(--top) * var(--size)); width: 100%;
-  text-align: center; font: 500 16px/20px var(--mono);
+  position: absolute; top: calc(194px - var(--top) * var(--size)); width: 100%;
+  text-align: center; font: 500 var(--ui)/var(--ui-line) var(--mono);
 }
 .value[data-missing] { color: #8b9a8b; }
-.week { display: block; padding-top: 12px; color: var(--muted); text-align: center; font-size: 15px; line-height: 20px; }
+.week { display: block; padding-top: 12px; color: var(--muted); text-align: center; font-size: var(--ui); line-height: var(--ui-line); }
 :is(.bar, .legend li)[data-kind="beat"] { --fill: var(--bar); }
 :is(.bar, .legend li)[data-kind="short"] { --fill: var(--bar-low); }
 :is(.bar, .legend li)[data-kind="none"] { --fill: #5f6e60; }
@@ -164,22 +192,22 @@
 .bar { background: var(--fill); }
 .legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-top: 28px; }
 .legend ul { display: flex; flex-wrap: wrap; gap: 8px 28px; }
-.legend li { display: flex; align-items: center; gap: 13px; padding-left: 3px; color: var(--soft); font-size: 15px; line-height: 20px; letter-spacing: -0.01em; }
+.legend li { display: flex; align-items: center; gap: 13px; padding-left: 3px; color: var(--soft); font-size: var(--ui); line-height: var(--ui-line); letter-spacing: -0.01em; }
 .legend li::before { content: ""; width: 12px; height: 12px; background: var(--fill); }
 .legend li[data-kind="average"] { gap: 10px; padding-left: 0; }
 .legend li[data-kind="average"]::before { width: 18px; height: 3px; }
 
 /* The playground's replay keeps its columns at every width, so it lines up with the other charts there. */
-.compact { --size: 240px; --room: 28px; margin-top: 24px; }
+.compact { --size: 150px; --room: 28px; margin-top: 6px; }
 .compact .replay { --size: inherit; gap: 6px; }
 .compact .replay li { padding-top: calc(var(--size) + var(--room)); }
 .compact .replay li::before { content: none; }
 .compact .plot { height: calc(var(--size) + var(--room)); }
 .compact .bar { min-height: 2px; }
-.compact .value { top: auto; bottom: calc(var(--top) * var(--size) + 28px); font: 13px/16px var(--mono); }
-.compact .week { padding-top: 4px; font-size: 14px; line-height: 18px; }
-.compact .legend { padding-top: 24px; }
-.compact .legend li { gap: 8px; padding: 0; font-size: 14px; }
+.compact .value { top: auto; bottom: calc(var(--top) * var(--size) + 28px); font: var(--secondary)/var(--secondary-line) var(--mono); }
+.compact .week { padding-top: 4px; font-size: var(--note); line-height: var(--note-line); }
+.compact .legend { padding-top: 8px; }
+.compact .legend li { gap: 8px; padding: 0; font-size: var(--ui); }
 .compact .legend li::before { width: 11px; height: 11px; }
 .compact .legend li[data-kind="average"]::before { width: 16px; height: 3px; }
 .compact :is(.bar, .legend li)[data-kind="beat"] { --fill: inherit; }
@@ -189,19 +217,19 @@
 @media (max-width: 900px) {
   .replay { gap: 4px; }
   .replay li::before { right: -4px; }
-  .value { font-size: 13px; }
+  .value { font-size: var(--secondary); }
   .strip { flex-basis: 160px; }
 }
 
 @media (max-width: 760px) {
   .wide { display: none; }
   .narrow { display: inline; }
-  .requestBar { flex-wrap: wrap; gap: 10px; padding: 8px; font-size: 13px; }
+  .requestBar { flex-wrap: wrap; gap: 10px; padding: 8px; font-size: var(--secondary); }
   .get { padding: 6px 0 0 6px; align-self: flex-start; }
   .requestBar code { padding-top: 6px; }
   .requestBar .query { display: block; }
   .run, .run[aria-disabled="true"] { width: 100%; }
-  .code { font-size: 13px; }
+  .code { font-size: var(--secondary); }
   .tabs { gap: 18px; }
   .tabs button { min-width: 26px; }
   .segmented { width: 100%; }
@@ -218,38 +246,51 @@
   .strip { flex-basis: auto; margin-top: 4px; }
   .responseBar { padding: 0 8px 0 16px; }
   .responseMeta { gap: 0; }
-  .responseMeta :global(.copy-button) { justify-content: center; min-width: 44px; font-size: 0; }
+  .responseMeta :global(.copy-button) { justify-content: center; min-width: 44px; width: 44px; overflow: clip; justify-content: flex-start; padding-left: 14px; gap: 20px; }
+  .responseMeta :global(.copy-button) svg { flex: none; }
   .response { grid-template-columns: 1fr; }
   .view { min-height: 0; padding: 16px; }
   .facts { border-top: 1px solid var(--line); border-left: 0; }
   .facts > div { padding: 14px 16px; }
 
   .sides { gap: 14px; }
-  .side h4 { font-size: 14px; }
-  .side strong { font-size: 28px; line-height: 36px; }
+  .side h4 { font-size: var(--ui); }
+  .side strong { font-size: var(--medium); line-height: var(--medium-line); }
   .side .bars { gap: 4px; }
-  .side .bars li { font-size: 12px; }
+  .side .bars li { font-size: var(--note); }
 
   :not(.compact) > .replay { flex-direction: column; gap: 6px; }
   :not(.compact) > .replay li { display: grid; grid-template-columns: 20px minmax(0, 250px) 1fr; align-items: center; gap: 10px; flex: none; height: 24px; padding: 0; }
   :not(.compact) > .replay li::before { content: none; }
-  :not(.compact) > .replay .week { padding: 0; text-align: left; font-size: 14px; }
+  :not(.compact) > .replay .week { padding: 0; text-align: left; font-size: var(--ui); }
   :not(.compact) > .replay .plot { position: relative; height: 24px; }
   /* The longest bar fills 92% of the row, which leaves room for the marker. */
   :not(.compact) > .replay .bar { top: 4px; width: calc(var(--yards) * 92%); height: 16px; }
   :not(.compact) > .replay .average { top: 1px; bottom: auto; left: calc(var(--average) * 92%); width: 3px; height: 22px; }
-  :not(.compact) > .replay .value { position: static; text-align: left; font-size: 14px; font-weight: 400; }
+  :not(.compact) > .replay .value { position: static; text-align: left; font-size: var(--ui); font-weight: 400; }
   :not(.compact) > .legend, :not(.compact) > .legend ul { flex-direction: column; align-items: flex-start; }
   :not(.compact) > .legend li[data-kind="average"] { gap: 17px; padding-left: 8px; }
   :not(.compact) > .legend li[data-kind="average"]::before { width: 3px; height: 14px; }
 
   .compact { --size: 150px; --room: 36px; }
   .compact .replay { gap: 3px; }
-  .compact .value { width: 100%; writing-mode: vertical-rl; rotate: 180deg; text-align: left; font-size: 12px; line-height: 14px; }
-  .compact .week { font-size: 11px; }
+  .compact .value { width: 100%; writing-mode: vertical-rl; rotate: 180deg; text-align: left; font-size: var(--note); line-height: 14px; }
+  .compact .week { font-size: var(--note); }
   .compact .legend ul { gap: 8px 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none; }
+}
+
+.card { font-size: var(--secondary); line-height: var(--secondary-line); }
+.card :is(.presets button, .run, .tabs button, .context, .result h3, .side h4, .jumps li, .checks dt, .facts dt, :global(.copy-button)) { font-size: var(--secondary); line-height: var(--secondary-line); }
+.card :is(.requestBar, pre, .code, .result p, .bars li, .bars small, .facts dd:not(dt + dd)) { font-size: var(--note); line-height: var(--note-line); }
+@media (min-width: 761px) {
+  .sides { margin-top: 6px; gap: 16px; }
+  .side .bars { --height: 44px; height: 84px; padding-top: 6px; }
+  .jumps, .checks { margin: 8px 0; gap: 8px; }
+  .jumps li { row-gap: 3px; }
+  .jumps div { height: 10px; }
+  .checks dd div { height: 18px; }
 }

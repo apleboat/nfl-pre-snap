@@ -1,0 +1,92 @@
+/*
+ * --field is the top of the grass, measured from the top of .stage in home.module.css. Everything else is placed from it.
+ * Nothing here stretches: the left side counts from the left edge, and data-right counts from the right edge.
+ */
+.stadium { --field: 380px; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.stadium div, .stadium span, .stadium i { position: absolute; }
+/* The wrappers only group a side, so their parts are placed from .stadium. */
+.stadium > div:not([class]) { position: static; }
+
+.stars { top: calc(var(--field) - 367px); left: 0; width: 320px; height: 370px; overflow: clip; }
+.stars[data-right] { right: 0; left: auto; }
+.stars[data-right] svg { margin-left: -1120px; }
+.stars svg { max-width: none; }
+/* Closer to the edge on narrow screens, to stay clear of the headline */
+.moon { top: calc(var(--field) - 308px); right: clamp(104px, 50% - 568px, 152px); }
+
+.light { top: calc(var(--field) - 510px); left: -10px; }
+.light[data-right] { right: -9px; left: auto; }
+.smallLight { top: calc(var(--field) - 309px); left: 196px; }
+.smallLight[data-right] { right: 196px; left: auto; }
+.deck { top: calc(var(--field) - 368px); left: 0; }
+.deck[data-right] { right: 0; left: auto; scale: -1 1; }
+.stand { top: calc(var(--field) - 218px); left: 0; }
+.stand[data-right] { right: 0; left: auto; }
+
+/* Sideline, yard lines and dashed hash marks over ten bands of grass that fade into the page */
+.field {
+  top: var(--field); right: 0; left: 0; height: 384px; mask-image: linear-gradient(black 78%, transparent);
+  background:
+    linear-gradient(#355837 6px, #050905 0 9px, #192e1b 0 13px, #050905 0) 0 0 / 100% 14px,
+    linear-gradient(#24462a, #24462a) 0 33px / 100% 2px,
+    linear-gradient(#24462a, #24462a) 0 84px / 100% 2px,
+    repeating-linear-gradient(90deg, #345d37 0 12px, transparent 0 24px) 0 138px / 100% 4px,
+    linear-gradient(#24462a, #24462a) 0 172px / 100% 2px,
+    linear-gradient(#1b3520, #1b3520) 0 276px / 100% 2px,
+    repeating-linear-gradient(90deg, #1b3520 0 12px, transparent 0 24px) 0 312px / 100% 4px,
+    linear-gradient(
+      #15381f 58px, #12311c 0 102px, #112c19 0 146px, #102716 0 190px, #0d2112 0 234px,
+      #0b1c0f 0 278px, #09170c 0 322px, #081409 0 366px, #071009 0 410px, #060d07 0
+    );
+  background-repeat: no-repeat;
+}
+.yards {
+  top: calc(var(--field) + 194px); left: 24px; width: 110px;
+  color: #24492d; font: var(--yard-number)/60px Silkscreen, monospace; letter-spacing: 0.04em; text-align: center;
+}
+.yards[data-inner] { left: 160px; }
+.yards[data-right] { right: 24px; left: auto; }
+.yards[data-right][data-inner] { right: 160px; }
+
+/* Players. On narrow screens they move toward the edges, so the card never covers the ball or the defender's face. */
+/* Paper uses four pixels per grid square. The original SVGs use three. */
+.stadium { --scale: .56; --passer: min(102px, 50% - 526px); }
+.quarterback { top: 340px; left: var(--passer); }
+.defender { top: 352px; left: max(100% - 268px, 50% + 414px); }
+.receiver { top: 356px; left: calc(100% - 140px); }
+.stadium svg + svg { position: relative; height: auto; }
+.quarterback svg:last-child { width: calc(164px * var(--scale)); }
+.defender svg:last-child { width: calc(196px * var(--scale)); }
+.receiver svg:last-child { width: calc(208px * var(--scale)); }
+:is(.quarterback, .defender, .receiver) svg:first-child { position: absolute; bottom: -4px; width: 100px; height: auto; max-width: none; }
+.quarterback svg:first-child { left: -7px; }
+.receiver svg:first-child { left: 7px; }
+
+/* The endpoints move with the hand and ball. The arc stays below the buttons. */
+.pass { --climb: 71px; --fall: 80px; top: 270px; right: 33px; left: calc(var(--passer) + 93px); }
+.pass i { width: 6px; height: 4px; background: #4d8f49; }
+.pass i[data-falling] { background: #85d26b; }
+
+@media (max-width: 1279px) {
+  .defender { display: none; }
+}
+
+@media (max-width: 1439px) {
+  .yards[data-inner] { display: none; }
+}
+
+@media (min-width: 1600px) {
+  .stadium { --scale: .67; --passer: 186px; }
+  .moon { right: 180px; }
+  .quarterback { top: 318px; }
+  .defender { top: 331px; left: calc(100% - 368px); }
+  .receiver { top: 337px; left: calc(100% - 192px); }
+  :is(.quarterback, .defender, .receiver) svg:first-child { width: 119px; }
+  .quarterback svg:first-child { left: -9px; }
+  .receiver svg:first-child { left: 8px; }
+  .pass { --climb: 52px; --fall: 64px; top: 268px; right: 61px; left: calc(var(--passer) + 111px); }
+}
+
+@media (max-width: 1199px) {
+  .stadium { display: none; }
+}

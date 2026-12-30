@@ -35,7 +35,7 @@ function Side({
           <p>{unit}</p>
         </>
       )}
-      <WeekBars height={72} bars={shown.map(({ week, yards }) => ({ week, value: yards }))} />
+      <WeekBars bars={shown.map(({ week, yards }) => ({ week, value: yards }))} />
       {games.length > MAX_BARS && <p>Last {MAX_BARS} of {games.length} games</p>}
     </div>
   );

@@ -117,6 +117,15 @@ export default function DemoCard() {
     { name: "Caveats", value: caveats ? caveats.length || "None" : "n/a", notes: [...(caveats ?? []), note] },
   ];
 
+  // Wide screens show the strip under "Games used" instead of beside the week.
+  const strip = (
+    <div aria-hidden className={styles.strip}>
+      {Array.from({ length: LAST_WEEK }, (_, index) => index + 1).map((number) => (
+        <span key={number} data-state={number < week ? "used" : number === week ? "line" : undefined} />
+      ))}
+    </div>
+  );
+
   return (
     <div className={styles.card}>
       <div role="group" aria-label="Example requests" className={styles.presets}>
@@ -147,11 +156,7 @@ export default function DemoCard() {
           <span className={styles.context}>
             {preset.id === "matchup" && data ? nextGame(data as Matchup) : preset.about}
           </span>
-          <div aria-hidden className={styles.strip}>
-            {Array.from({ length: LAST_WEEK }, (_, index) => index + 1).map((number) => (
-              <span key={number} data-state={number < week ? "used" : number === week ? "line" : undefined} />
-            ))}
-          </div>
+          {strip}
         </div>
         <RequestBar path={path}>
           <RunButton running={Boolean(run && "running" in run)} onRun={send} />
@@ -201,11 +206,12 @@ export default function DemoCard() {
           )}
         </div>
         <dl className={styles.facts}>
-          {facts.map(({ name, value, notes }) => (
+          {facts.map(({ name, value, notes }, index) => (
             <div key={name}>
               <dt>{name}</dt>
               <dd>{value}</dd>
               {notes.map((line) => <dd key={line}>{line}</dd>)}
+              {index === 0 && <dd aria-hidden className={styles.stripRow}>{strip}</dd>}
             </div>
           ))}
         </dl>
