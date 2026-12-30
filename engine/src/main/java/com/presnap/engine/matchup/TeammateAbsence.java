@@ -21,7 +21,7 @@ import com.presnap.engine.receiving.SnapParticipation;
 /** The same player's appearances, split only by documented participation on the same team. */
 public record TeammateAbsence(Teammate teammate, Group played, Group didNotPlay, List<Integer> unknownWeeks,
                               Map<String, Double> difference, List<String> warnings) {
-    public record Teammate(String playerId, String playerName) {}
+    public record Teammate(String playerId, String playerName, String position) {}
     public record Group(int gameCount, List<Integer> weeks, Map<String, Double> averages, Map<String, Integer> counts) {}
     public record Suggestion(Teammate teammate, String metric, double change, double strength,
                              List<Integer> missedWeeks) {}
@@ -36,7 +36,7 @@ public record TeammateAbsence(Teammate teammate, Group played, Group didNotPlay,
                 .sorted(Comparator.comparingInt(Evidence::week).thenComparing(Evidence::gameId))
                 .collect(Collectors.groupingBy(Evidence::id));
         var options = peers.values().stream().map(group -> group.getLast())
-                .map(r -> new Teammate(r.id(), r.name()))
+                .map(r -> new Teammate(r.id(), r.name(), r.position()))
                 .sorted(Comparator.comparing(Teammate::playerName).thenComparing(Teammate::playerId)).toList();
         var limits = Signal.roleLimits(position);
         var metrics = new ArrayList<>(limits.keySet());

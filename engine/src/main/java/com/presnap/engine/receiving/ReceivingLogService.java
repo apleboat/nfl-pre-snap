@@ -2,7 +2,9 @@ package com.presnap.engine.receiving;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 import org.springframework.cache.annotation.Cacheable;
@@ -12,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.presnap.engine.ApiException;
 import com.presnap.engine.HeavyWork;
+import com.presnap.engine.matchup.ByeWeekRepository;
 import com.presnap.engine.matchup.TeammateAbsence;
 import com.presnap.engine.matchup.TeammateRepository;
 import com.presnap.engine.player.PlayerRepository;
@@ -24,10 +27,14 @@ public class ReceivingLogService {
 
     private final Optional<TeammateRepository> teammates;
 
+    private final Optional<ByeWeekRepository> schedule;
+
     private final HeavyWork heavy;
 
     public ReceivingLogService(PlayerRepository repository, Optional<SignalRepository> signalRepository,
-                               Optional<TeammateRepository> teammates, HeavyWork heavy) {
+                               Optional<TeammateRepository> teammates, Optional<ByeWeekRepository> schedule,
+                               HeavyWork heavy) {
+        this.schedule = schedule;
         this.heavy = heavy;
         this.teammates = teammates;
         this.signalRepository = signalRepository;
@@ -49,7 +56,8 @@ public class ReceivingLogService {
         if (without != null && repository.profile(without).isEmpty())
             throw new ApiException(HttpStatus.NOT_FOUND, "PLAYER_NOT_FOUND", "Unknown teammate " + without);
         var evidence = teammates.map(t -> t.history(season, games)).orElse(List.of());
-        return Optional.of(build(playerId, season, beforeWeek, games, profile, null, evidence, without));
+        var playing = schedule.map(s -> s.teamsByWeek(season, cutoff)).orElse(Map.of());
+        return Optional.of(build(playerId, season, beforeWeek, games, profile, null, evidence, playing, without));
     }
 
     // Load the two league-wide inputs once. Each board only receives its own prefix.
@@ -63,14 +71,17 @@ public class ReceivingLogService {
         var data = lastWeek <= 9 ? null : new SeasonData(source.rows(season, lastWeek),
                 source.passes(season, lastWeek, ""));
         var evidence = teammates.orElseThrow().history(season, games);
+        var playing = schedule.orElseThrow().teamsByWeek(season, lastWeek);
         return IntStream.rangeClosed(1, lastWeek).mapToObj(week ->
-                build(id, season, week, games.stream().filter(g -> g.week() < week).toList(), profile, data, evidence, null))
+                build(id, season, week, games.stream().filter(g -> g.week() < week).toList(), profile, data, evidence,
+                        playing, null))
                 .toList();
     }
 
     private ReceivingLog build(String playerId, int season, Integer beforeWeek, List<ReceivingLog.Game> games,
                                Optional<PlayerRepository.Player> profile, SeasonData data,
-                               List<TeammateRepository.Evidence> evidence, String without) {
+                               List<TeammateRepository.Evidence> evidence,
+                               Map<Integer, Set<String>> playing, String without) {
         int cutoff = beforeWeek == null ? 19 : beforeWeek;
 
         // Never consult a later game for identity, even before the first appearance.
@@ -99,7 +110,8 @@ public class ReceivingLogService {
                 receiving.receptions(), receiving.yards(), receiving.touchdowns(),
                 receiving.yardsPerGame(), Trends.average(healthyYards, healthyGames));
         return new ReceivingLog(playerId, name, position, season, beforeWeek, games.size(),
-                IntStream.rangeClosed(cutoff, 18).boxed().toList(), caveats, totals, games,
+                IntStream.rangeClosed(cutoff, 18).boxed().toList(),
+                ByeWeekRepository.byes(games, playing, cutoff), caveats, totals, games,
                 trends, signals(playerId, position, season, cutoff, games, data),
                 TeammateAbsence.report(playerId, position, games, evidence, without), trends.season().warnings());
     }

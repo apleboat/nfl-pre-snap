@@ -36,7 +36,7 @@ export default function PlaygroundPage() {
         <Stadium />
         <div className={`page-width ${styles.title}`}>
           <h1>Playground</h1>
-          <p><span>Test every endpoint with real NFL data.</span><span>Test the API with real NFL data.</span></p>
+          <p>Test every endpoint with real NFL data.</p>
         </div>
         {/* The URL is only known in the browser, so Next.js needs a boundary here. */}
         <Suspense fallback={<div aria-hidden className={styles.opening} />}>

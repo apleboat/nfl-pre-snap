@@ -21,7 +21,8 @@ export default {
   "teammateAbsence": {
     "teammate": {
       "playerId": "00-0035289",
-      "playerName": "Gardner Minshew"
+      "playerName": "Gardner Minshew",
+      "position": "QB"
     },
     "played": {
       "gameCount": 9,
@@ -73,7 +74,8 @@ export default {
   {
     "teammate": {
       "playerId": "00-0035289",
-      "playerName": "Gardner Minshew"
+      "playerName": "Gardner Minshew",
+      "position": "QB"
     },
     "metric": "targets",
     "change": -5.333333333333334,

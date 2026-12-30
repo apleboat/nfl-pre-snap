@@ -108,11 +108,21 @@ export function daylight({ side, chart }: Pick<Team, "side" | "chart">) {
   };
 }
 
+/** How different two colors look, from 0 for the same color. */
+function apart(one: string, other: string) {
+  const b = oklab(other);
+  return Math.hypot(...oklab(one).map((value, index) => value - b[index])) * 100;
+}
+
 /** True when two teams' jerseys are too close to tell apart. */
-export function jerseysClash(one: string, other: string) {
-  if (!teams[one] || !teams[other]) return false;
-  const [a, b] = [oklab(teams[one].jersey), oklab(teams[other].jersey)];
-  return Math.hypot(...a.map((value, index) => value - b[index])) * 100 < 12;
+export const jerseysClash = (one: string, other: string) =>
+  !!teams[one] && !!teams[other] && apart(teams[one].jersey, teams[other].jersey) < 12;
+
+/** Bars for games a teammate missed: orange, or yellow next to a team whose own bars are close to orange. */
+export function outColors(dark: string, light: string) {
+  const pick = (fill: string, orange: string, yellow: string) =>
+    apart(fill, orange) >= Math.min(18, apart(fill, yellow)) ? orange : yellow;
+  return { dark: pick(dark, "#ff7a33", "#f4cf65"), light: pick(light, "#e0601f", "#8a5a00") };
 }
 
 /** Sprite colors for a team. An unknown team gets undefined, which keeps the sprite's own colors. */

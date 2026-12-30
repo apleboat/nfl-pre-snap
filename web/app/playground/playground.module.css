@@ -6,7 +6,6 @@
 .title { position: absolute; inset: 24px 0 auto; }
 .title h1 { font: var(--title)/var(--title-line) var(--display); text-transform: uppercase; }
 .title p { color: var(--soft); }
-.title span:last-child, .sticky { display: none; }
 .stadium { position: absolute; inset: 0 0 auto; z-index: -1; height: calc(var(--horizon) + 110px); overflow: clip; pointer-events: none; }
 .stadium > div { position: absolute; }
 .stadium svg { display: block; flex: none; }
@@ -35,7 +34,7 @@
 .features button[aria-current], .toggle button[aria-pressed="true"] { color: var(--ink); background: var(--current); font-weight: 600; }
 .features button[aria-current] svg { color: var(--green); }
 .toggle button[aria-pressed="true"] { background: var(--toggle-on); }
-.features small, .mates small, .sticky small { display: block; font-weight: 400; }
+.features small, .mates small { display: block; font-weight: 400; }
 .person { display: flex; align-items: center; gap: 8px; }
 .person span { overflow: hidden; text-overflow: ellipsis; }
 .person small { display: block; }
@@ -81,7 +80,7 @@
 /* An unknown team has no colors, so these fall back to the default ones. */
 .pair > div, .band, .chart {
   --side: light-dark(var(--side-light), var(--side-dark));
-  --fill: light-dark(var(--fill-light), var(--fill-dark));
+  --fill: light-dark(var(--fill-light), var(--fill-dark)); --out: light-dark(var(--out-light), var(--out-dark));
 }
 .pair > div, .band { position: relative; overflow: clip; background: var(--side, var(--band)); padding: 0 20px; }
 .pair > div { width: 50%; display: flex; flex-direction: column; justify-content: center; }
@@ -100,7 +99,6 @@
 [data-split] + div .player svg:first-child path { fill: var(--teammate-out); }
 
 .halves, .code { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.halves[data-confirmed="false"] { grid-template-columns: 100%; }
 .halves > * + *, .json { border-left: 1px solid var(--line); }
 .chart, .mates, .splitTable { padding: 16px 20px; min-width: 0; }
 .chart { container-type: inline-size; --height: 128px; }
@@ -112,6 +110,7 @@
 .mates > div { border-top: 1px solid var(--line); padding: 5px 0; }
 .mates h3, .mates p { padding-block: 4px; }
 .shift { font-family: var(--mono); }
+.shift i { font-style: normal; white-space: pre; }
 .shift [data-direction="up"], .peers code[data-up="true"] { color: var(--green); }
 .shift [data-direction="down"], .peers code[data-up="false"] { color: var(--fell); }
 
@@ -147,61 +146,137 @@
   .peers > div > span { flex-wrap: wrap; }
 }
 @media (max-width: 760px) {
-  .stand { right: -298px; }
-  .main { --top: 116px; --horizon: 88px; padding-bottom: 48px; }
+  /* The controls and a whole result share one screen, so the title is short and each part has a fixed height. */
+  .main { --top: 72px; --horizon: 52px; --edge: var(--gutter); padding-bottom: 48px; }
   .title { top: 18px; }
-  .title span:first-child, .features strong, .features svg, .features small, .builder a { display: none; }
-  .title span:last-child { display: block; }
-  .playground, .right { grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; }
-  .builder { position: static; z-index: auto; min-height: 0; }
-  .features { padding: 4px; gap: 4px; display: flex; overflow-x: auto; scrollbar-width: none; }
-  .features button { padding-inline: 12px; flex: none; min-height: 44px; white-space: nowrap; }
-  .fields { border-bottom: 0; }
-  .roster { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: -4px 0 0; }
-  .roster > small { padding: 0 6px 0 0; }
-  .roster > small span, .roster button small { display: none; }
-  .roster button { height: 44px; padding-inline: 12px; width: auto; flex: none; }
-  .week { padding: 16px; }
-  .when, .head { flex-direction: column; align-items: stretch; gap: 12px; }
-  .when button[role="combobox"] { height: 44px; }
-  .sticky { position: fixed; display: flex; align-items: center; justify-content: space-between; inset: 0 0 auto; z-index: 5; height: 56px; padding-inline: 16px; background: var(--quiet-panel); border-bottom: 1px solid var(--result-edge); }
-  .sticky > div:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sticky > div:last-child { flex: none; }
-  .sticky button span { display: none; }
-  .sticky [role="group"] button { flex: none; width: 44px; }
-  .sticky [role="group"] b { display: block; }
-  .head { padding: 16px; }
-  .toggle button, .pager button { height: 38px; }
-  .band { min-height: 172px; padding: 16px; align-items: end; }
-  .band dl { padding: 0; gap: 8px 20px; }
-  .band .big:first-child { width: 100%; max-width: calc(100% - 80px); margin-right: 80px; }
-  .player { top: 14px; bottom: auto; right: 12px; }
-  .band .player svg { max-width: 82px; height: auto; max-height: 94px; }
-  .pair { min-height: 224px; }
-  .band dl:has(> :nth-child(5)) .big:not(:first-child) { width: 42%; }
-  .pair > div { justify-content: space-between; padding: 14px; }
-  .pair .player { top: 50px; right: 8px; }
-  .pair .player svg { height: 76px; }
-  .pair [data-split] .player svg { max-width: 46%; height: auto; max-height: 76px; }
-  .pair [data-split] .player { left: 8px; justify-content: space-between; }
+  .title p { display: none; }
+  .stand { right: -298px; }
+  .quarterback { top: 6px; }
+  .quarterback svg:first-child { top: 60px; right: 14px; width: 60px; }
+  .quarterback svg:last-child { top: 0; right: 24px; width: auto; height: 66px; }
+
+  /* Not a grid: the controls could only stick within their own row of one. */
+  .playground { display: block; }
+  .right { gap: 0; min-height: 0; }
+  .resultBox { margin-top: 10px; }
+  .answer:has(.strip), .answer[data-first] { min-height: 386px; }
+
+  .head { align-items: flex-start; gap: 12px; padding: 10px 12px 10px 16px; }
+  .head > div:first-child { min-width: 0; }
+  .head h2, .block h2 { line-height: 26px; }
+  .head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .head p svg { flex: none; }
+  .toggleOne, .block button {
+    height: 40px; padding-inline: 12px; border: 1px solid var(--field-edge); border-radius: 8px; font-weight: 500;
+  }
+  .toggleOne { margin-top: 3px; }
+  .head h2 { white-space: normal; }
+  .toggleOne:hover { background: var(--row-hover); }
+  .block { justify-items: start; gap: 4px; padding: 16px; }
+  .block p { color: var(--soft); }
+  .block button { width: 104px; height: 44px; min-height: 0; margin-top: 12px; padding: 0; }
+
+  /* The numbers */
+  .band, .pair { min-height: 0; }
+  .band { gap: 8px; padding: 8px 12px 8px 16px; }
+  .band dl { flex: 1; flex-wrap: nowrap; gap: 20px; min-width: 0; padding: 0; }
+  .player { right: 12px; bottom: 6px; }
+  /* Beside the numbers, so a long label wraps instead of running under the player. */
+  .band .player { position: static; flex: none; align-self: end; }
+  .band .player svg { width: auto; height: 60px; max-width: 88px; }
+  /* Stats has five numbers, so the average gets its own line. */
+  .band dl:has(> :nth-child(5)) { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; align-items: start; gap: 6px 8px; }
+  .band dl:has(> :nth-child(5)) .big[data-main] { grid-column: 1 / -1; }
+  .band dl:has(> :nth-child(5)) .big:not([data-main]) dd { font-size: 20px; line-height: 24px; }
+  .band dl:has(> :nth-child(5)) .big:not([data-main]) dt { font-size: var(--note); line-height: var(--note-line); }
+  .band:has(dl > :nth-child(5)) { padding-right: 16px; }
+  .band:has(dl > :nth-child(5)) .player { position: absolute; top: 6px; bottom: auto; }
+  .pair { min-height: 112px; }
+  .pair > div { justify-content: space-between; min-width: 0; padding: 8px 12px; }
+  .pair strong { max-width: 100%; overflow-wrap: anywhere; }
+  .pair .big { white-space: nowrap; }
   .pair .big[data-main] dd { font-size: var(--pair); line-height: var(--pair-line); }
-  .halves, .code { grid-template-columns: 100%; }
-  .halves > * + *, .json { border: 0; border-top: 1px solid var(--line); }
-  .chart, .mates, .splitTable { padding: 20px 16px; --height: 104px; }
-  .chart[data-season] { --height: 150px; }
-  .note { padding-inline: 16px; }
+  /* Placed from the bottom, so a name on two lines doesn't run into the player. */
+  .pair .player { right: 4px; bottom: 24px; }
+  .pair .player svg { height: 60px; }
+  .pair [data-defense] .player { right: auto; left: 4px; }
+  .pair [data-split] .player { bottom: 34px; }
+  .pair [data-split] .player svg { height: 48px; }
+  .pair [data-split] .player svg + svg { margin-left: -18px; }
+  .pair [data-split] .big[data-main] dd { font-size: 28px; }
+  .pair [data-split] + div { border: 0; background: light-dark(#e9efe6, #1d2820); }
+  .pair [data-none] dd { color: var(--unused); }
+
+  /* The row that names the part below it, or switches between parts */
+  .strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; padding-inline: 16px;
+    border-bottom: 1px solid var(--line); --fill: light-dark(var(--fill-light), var(--fill-dark)); --out: light-dark(var(--out-light), var(--out-dark));
+  }
+  .strip h3 { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .strip > ul { flex: none; flex-wrap: nowrap; gap: 12px; }
+  .tabs { display: flex; flex: 0 1 auto; gap: 16px; align-self: stretch; min-width: 0; margin-bottom: -1px; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; border-block: 2px solid transparent; color: var(--soft); white-space: nowrap; outline-offset: -4px; }
+  .tabs button[aria-selected="true"] { border-bottom-color: var(--green); color: var(--ink); font-weight: 600; }
+  .pager { flex: none; margin-right: -10px; }
+  .pager button { width: 36px; height: 44px; }
+  .pager button:disabled { color: var(--unused); }
+
+  .chart, .chart[data-season] { padding: 12px 16px; --height: 88px; }
+  .answer:has(.band dl > :nth-child(5)) .chart { --height: 80px; }
+  .answer:has([data-none]) .chart { --height: 64px; }
+  .note { padding: 0 16px 14px; }
+  .chart + .note { padding-top: 0; }
+  .visual > .note:first-child { padding-top: 14px; border-top: 1px solid var(--line); }
+
   .mates, .peers { max-height: none; }
-  .peers { padding: 8px 16px; }
-  .peers > div { grid-template-columns: minmax(0,1fr) 34px 48px 54px; gap: 6px; padding-block: 10px; }
-  .peers > div > span { flex-wrap: wrap; gap: 4px; overflow-wrap: anywhere; }
-  .peers code { font-size: var(--secondary); }
-  .peers > div > span small { width: 100%; }
-  .metrics { grid-column: 1 / -1; }
-  .metrics + small { grid-column: 2; }
+  .mates, .splitTable { padding: 0 16px 10px; }
+  .mates > div { min-height: 42px; }
+  .mates > div:has(> small) { justify-content: flex-end; gap: 0; min-height: 28px; border: 0; }
+  .mates > div > small { width: 64px; text-align: right; }
+  .mates > div > span:first-child { min-width: 0; }
+  .shift { display: grid; flex: none; grid-template-columns: 64px 64px; text-align: right; }
+  .shift i { position: absolute; clip-path: inset(50%); }
+  .mates p { padding-block: 8px 0; }
+
+  .peers { padding: 0 16px 10px; }
+  .peers > div { grid-template-columns: minmax(0, 1fr) 44px 48px 54px; gap: 4px 0; min-height: 66px; padding-block: 7px; }
+  .peers > div:first-child { min-height: 28px; padding-block: 6px; }
+  .peers > div:first-child small:first-child { grid-column: 2; }
+  .peers > div > span { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; }
+  .peers > div > span svg { grid-row: span 2; width: 19.5px; height: auto; }
+  .peers > div > span span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .peers > div > span small { margin: 0; }
   .peers small > i { display: none; }
-  .track { grid-row: 2; grid-column: 1 / -1; margin-top: 6px; }
-  .code header { padding-inline: 10px; }
-  .splitTable > div { font-size: var(--secondary); grid-template-columns: 1fr 46px 50px 62px; }
+  .peers code { font-size: var(--secondary); }
+  .track { grid-row: 2; grid-column: 1 / -1; height: 12px; }
+  .track b { inset-block: 3px; }
+
+  .splitTable > div { grid-template-columns: minmax(0, 1fr) 60px 62px 80px; gap: 0; min-height: 32px; }
+  .splitTable > div:first-child { min-height: 28px; font-size: 0; }
+  .splitTable code { font-size: var(--secondary); }
+  .splitTable code:nth-of-type(2) { font-weight: 600; }
+  .splitTable code[data-up="true"] { color: var(--green); }
+  .splitTable code[data-up="false"] { color: var(--fell); }
+
+  .code { grid-template-columns: 100%; }
+  .code header { min-height: 44px; padding-inline: 16px; }
+  .code > div:first-child header { border-bottom: 1px solid var(--line); }
+  .json { border: 0; border-top: 1px solid var(--line); }
+  .code pre { padding: 12px 16px; }
+  .json p { padding-inline: 16px; }
+}
+@media (max-width: 384px) {
+  .head h2 { font-size: 18px; }
+  .band dl { gap: 14px; }
+  .band .player svg { height: 48px; }
+  .pair .player svg { height: 54px; }
+  .pair [data-split] .player svg { height: 44px; }
+}
+@media (max-width: 350px) {
+  .pair .big[data-main] dd, .pair [data-split] .big[data-main] dd { font-size: 24px; line-height: 30px; }
+  .pair .player { bottom: 28px; }
+  .pair .player svg, .pair [data-split] .player svg { height: 42px; }
+  .pair [data-split] .player svg + svg { display: none; }
 }
 
 @media (min-width: 1131px) {
@@ -240,9 +315,4 @@
 .loadingBar[data-done] i { transform: none; transition: transform .15s ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .loadingBar i { transform: scaleX(.6); }
-}
-
-@media (max-width: 760px) {
-  .head p { margin-top: 4px; }
-  .answer[data-first] { min-height: 444px; }
 }

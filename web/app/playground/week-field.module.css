@@ -151,7 +151,7 @@
 .bubble[data-side]::before { right: -6px; left: auto; scale: -1 1; }
 
 @media (max-width: 760px) {
-  .field { --wide: 90px; --height: 80px; --feet: 54px; --hash: 4px; margin-top: 48px; }
+  .field { --wide: 90px; --height: 80px; --feet: 54px; --hash: 4px; margin-top: 38px; }
   .weeks > span {
     padding-bottom: 4px; font-size: var(--note); line-height: var(--note-line);
     background: var(--paint) 0 0 / 1px var(--line-top, 100%), var(--paint) 50% 0 / 1px var(--hash), var(--grass);
@@ -173,9 +173,8 @@
   .weeks svg { width: 7.5px; height: 10.5px; }
   .sign { font-size: var(--secondary); line-height: var(--secondary-line); }
   .sign::before, .sign [data-by]::before { inset: -9px 0; }
-  .box, .stepper button { flex: 1; }
-  .stepper button { height: 44px; padding: 0 4px; gap: 3px; }
-  .stepper button span span { display: none; }
+  .stepper button { width: 44px; height: 44px; padding: 0; }
+  .stepper button span { display: none; }
   .season span { color: transparent; line-height: 18px; }
 }
 

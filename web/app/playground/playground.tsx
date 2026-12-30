@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Absence } from "../api-types";
 import Dropdown from "../dropdown";
@@ -11,14 +11,16 @@ import TeamHelmet from "../team-helmet";
 import { city, teams } from "../teams";
 import CodePanel, { docs } from "./code-panel";
 import LoadingBar from "./loading-bar";
-import PlayerPicker, { type Player } from "./player-picker";
+import PhoneControls from "./phone-controls";
+import PlayerPicker, { lastName, type Player } from "./player-picker";
 import TeamList from "./team-list";
 import { Result, playerInfo } from "./results";
 import {
   clampWeek, defaults, firstWeek, merge, named, parse, positions, toHref, toPath, type Choice, type Start,
 } from "./url-state";
+import { usePhone } from "./use-phone";
 import { useAnswer } from "./use-request";
-import { EveryWeek, WeekControl, WeekPicker } from "./week-field";
+import { EveryWeek, WeekPicker } from "./week-field";
 import styles from "./playground.module.css";
 
 function loadingText({ feature, week }: Choice) {
@@ -33,6 +35,9 @@ const teamOptions = [
     .map(([code, { name }]) => ({ id: code, label: name, code, icon: <TeamHelmet code={code} /> })),
 ];
 const positionOptions = positions.map(({ id, label }) => ({ id, label, code: id === "all" ? undefined : id }));
+
+/** The height of the phone's controls. */
+const CONTROLS = 131;
 
 type Calendar = { seasons: number[]; current?: { season: number; week: number } };
 
@@ -83,20 +88,7 @@ function useRecent(player?: Player) {
 
 // The split only includes a name and ID. Match by ID in case two players share a name.
 function TeammateLabel({ teammate, team }: { teammate: Absence["teammateOptions"][number]; team: string }) {
-  const [position, setPosition] = useState<string>();
-  const { playerId, playerName } = teammate;
-  useEffect(() => {
-    let stale = false;
-    request(`/api/v1/players?name=${encodeURIComponent(playerName)}`).then((run) => {
-      if (!stale && "data" in run) {
-        const match = (run.data as Player[]).find((p) => p.playerId === playerId);
-        setPosition(match?.position ?? undefined);
-      }
-    });
-    return () => {
-      stale = true;
-    };
-  }, [playerId, playerName]);
+  const { playerName, position } = teammate;
   return (
     <span className={styles.person}>
       <TeamHelmet code={team} />
@@ -128,11 +120,10 @@ function Builder({ calendar }: { calendar?: Calendar }) {
   const [attempt, setAttempt] = useState(0);
   const [picked, setPicked] = useState<Player>();
   const [code, setCode] = useState(false);
-  const [sticky, setSticky] = useState(false);
+  const phone = usePhone();
   const result = useRef<HTMLElement>(null);
-  const weekPanel = useRef<HTMLElement>(null);
-  const endpoints = useRef<HTMLElement>(null);
   const lastMove = useRef(0);
+  const changedAt = useRef<number | null>(null); // Where the page was scrolled to at the last change.
   if (query !== lastQuery) {
     setLastQuery(query);
     const next = merge(draft, parse(params, start));
@@ -167,33 +158,25 @@ function Builder({ calendar }: { calendar?: Calendar }) {
         : `Loading ${docs[target.feature].name.toLowerCase()}`);
 
   useEffect(() => {
-    const nav = endpoints.current!;
-    const active = nav.querySelector<HTMLElement>("[aria-current]");
-    if (active && nav.scrollWidth > nav.clientWidth) {
-      nav.scrollLeft +=
-        (active.previousElementSibling?.tagName === "BUTTON"
-          ? active.previousElementSibling
-          : active
-        ).getBoundingClientRect().left -
-        nav.getBoundingClientRect().left -
-        8;
-    }
     const reset = () => {
       lastMove.current = 0;
     };
     window.addEventListener("popstate", reset);
     return () => window.removeEventListener("popstate", reset);
-  }, [feature]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setSticky(entry.boundingClientRect.bottom <= 0));
-    observer.observe(weekPanel.current!);
-    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
     result.current?.scrollTo(0, 0);
   }, [answer, code]);
+
+  // On phones a much shorter result can end above the screen and take the controls with it. This brings both back.
+  useLayoutEffect(() => {
+    const from = changedAt.current;
+    changedAt.current = null;
+    if (!phone || from === null || window.scrollY > from) return;
+    const { top, bottom } = result.current!.getBoundingClientRect();
+    if (bottom < CONTROLS + 70) window.scrollBy(0, top - CONTROLS - 10);
+  }, [answer, code, phone]);
 
   function change(part: Partial<Choice>) {
     const next = { ...draft, ...part };
@@ -202,6 +185,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
     const now = Date.now();
     const replace = part.week && !part.feature && now - lastMove.current < 300;
     lastMove.current = part.week && !part.feature ? now : 0;
+    changedAt.current = window.scrollY;
     setDraft(next);
     window.history[replace ? "replaceState" : "pushState"](null, "", toHref(next));
   }
@@ -210,7 +194,28 @@ function Builder({ calendar }: { calendar?: Calendar }) {
     setPicked(person);
     change({ player: person.playerId });
   }
+  const open = (id: Choice["feature"]) => change({ feature: id, week: clampWeek(id, week) });
   const controls = { week, first: firstWeek(feature), onChange: (week: number) => change({ week }) };
+  const seasonField = (
+    <Dropdown
+      label="Season"
+      value={String(season)}
+      options={seasons.map((s) => ({ id: String(s), label: String(s) }))}
+      onChange={(value) => change({ season: Number(value) })}
+    />
+  );
+  const positionField = (
+    <Dropdown
+      label="Position"
+      value={draft.position}
+      options={positionOptions}
+      selected={phone ? (draft.position === "all" ? "All" : draft.position) : undefined}
+      onChange={(position) => change({ position })}
+    />
+  );
+  const teamField = (
+    <Dropdown label="Team" value={draft.team} options={teamOptions} onChange={(team) => change({ team })} />
+  );
   const when = (arrows?: ReactNode, distance = "") => (
     <div className={styles.when}>
       <p>
@@ -219,12 +224,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
         {replay ? "Weeks 1 to 18" : week === 1 ? "No games yet" : `Data through Week ${week - 1}`}
       </p>
       <div>
-        <Dropdown
-          label="Season"
-          value={String(season)}
-          options={seasons.map((s) => ({ id: String(s), label: String(s) }))}
-          onChange={(value) => change({ season: Number(value) })}
-        />
+        {seasonField}
         {arrows}
       </div>
     </div>
@@ -235,94 +235,87 @@ function Builder({ calendar }: { calendar?: Calendar }) {
   const split = answer?.choice.feature === "absence" && live ? (live.data as Absence).teammateAbsence : undefined;
   const sharedTeam =
     answer?.stats?.games.findLast((game) => split?.played.weeks.includes(game.week))?.team ?? current?.team;
+  const teammateField = options?.length ? (
+    <Dropdown
+      label="Teammate"
+      value={without}
+      options={options.map((t) => ({ id: t.playerId, label: t.playerName, code: t.position ?? undefined }))}
+      selected={
+        phone
+          ? teammate && lastName(teammate.playerName)
+          : teammate && sharedTeam && <TeammateLabel teammate={teammate} team={sharedTeam} />
+      }
+      onChange={(without) => change({ without })}
+    />
+  ) : phone ? (
+    <p><span className="sr-only">Teammate</span><span>{pending ? "Loading…" : "None available"}</span></p>
+  ) : (
+    <p>
+      Teammate
+      <br />
+      {pending ? "Loading…" : "None available"}
+    </p>
+  );
   return (
     <div className={`page-width ${styles.playground}`}>
-      <aside className={styles.builder}>
-        <nav ref={endpoints} aria-label="Endpoints" className={styles.features}>
-          <strong>Endpoints</strong>
-          {features.map(({ id, label, description, Icon }) => (
-            <button
-              key={id}
-              aria-current={id === feature ? "page" : undefined}
-              onClick={() => change({ feature: id, week: clampWeek(id, week) })}
-            >
-              <Icon aria-hidden size={16} />
-              <span>
-                {label}
-                <small>{description}</small>
-              </span>
-            </button>
-          ))}
-        </nav>
-        <div className={styles.fields}>
-          {signals ? (
-            <>
-              <Dropdown
-                label="Position"
-                value={draft.position}
-                options={positionOptions}
-                onChange={(position) => change({ position })}
-              />
-              <Dropdown
-                label="Team"
-                value={draft.team}
-                options={teamOptions}
-                onChange={(team) => change({ team })}
-              />
-              <small>Signals start at Week {firstWeek(feature)} so there are enough games to compare.</small>
-            </>
-          ) : (
-            <>
-              <PlayerPicker recent={previous} onPick={pick} />
-              <TeamList choice={draft} current={current} onPick={pick} />
-            </>
-          )}
-          {feature === "absence" &&
-            (options?.length ? (
-              <Dropdown
-                label="Teammate"
-                value={without}
-                options={options.map((t) => ({ id: t.playerId, label: t.playerName }))}
-                selected={
-                  teammate && sharedTeam && <TeammateLabel key={without} teammate={teammate} team={sharedTeam} />
-                }
-                onChange={(without) => change({ without })}
-              />
-            ) : (
-              <p>
-                Teammate
-                <br />
-                {pending ? "Loading…" : "None available"}
-              </p>
+      {phone ? (
+        <PhoneControls
+          choice={draft} current={current} recent={previous} currentWeek={currentWeek}
+          onFeature={open} onPick={pick} onWeek={controls.onChange}
+          season={seasonField} position={positionField} team={teamField} teammate={teammateField}
+        />
+      ) : (
+        <aside className={styles.builder}>
+          <nav aria-label="Endpoints" className={styles.features}>
+            <strong>Endpoints</strong>
+            {features.map(({ id, label, description, Icon }) => (
+              <button
+                key={id}
+                aria-current={id === feature ? "page" : undefined}
+                onClick={() => open(id)}
+              >
+                <Icon aria-hidden size={16} />
+                <span>
+                  {label}
+                  <small>{description}</small>
+                </span>
+              </button>
             ))}
-        </div>
-        <a href={doc.href}>
-          {doc.name} docs
-          <ArrowUpRight aria-hidden size={16} />
-        </a>
-      </aside>
+          </nav>
+          <div className={styles.fields}>
+            {signals ? (
+              <>
+                {positionField}
+                {teamField}
+                <small>Signals start at Week {firstWeek(feature)} so there are enough games to compare.</small>
+              </>
+            ) : (
+              <>
+                <PlayerPicker recent={previous} onPick={pick} />
+                <TeamList choice={draft} current={current} onPick={pick} />
+              </>
+            )}
+            {feature === "absence" && teammateField}
+          </div>
+          <a href={doc.href}>
+            {doc.name} docs
+            <ArrowUpRight aria-hidden size={16} />
+          </a>
+        </aside>
+      )}
 
       <div className={styles.right} data-replay={replay || undefined}>
-        <section ref={weekPanel} className={styles.week} aria-label="Season and week">
-          {replay ? (
-            <>
-              {when()}
-              <EveryWeek />
-            </>
-          ) : (
-            <WeekPicker {...controls} current={currentWeek}>{when}</WeekPicker>
-          )}
-        </section>
-        {sticky && !replay && (
-          <div className={styles.sticky}>
-            <div>
-              {signals ? doc.name : current?.name}
-              <small>
-                {signals ? draft.position : doc.name}, {season}
-              </small>
-            </div>
-            <WeekControl {...controls} shown={week} />
-          </div>
+        {!phone && (
+          <section className={styles.week} aria-label="Season and week">
+            {replay ? (
+              <>
+                {when()}
+                <EveryWeek />
+              </>
+            ) : (
+              <WeekPicker {...controls} current={currentWeek}>{when}</WeekPicker>
+            )}
+          </section>
         )}
         <span className={styles.status} role="status" aria-live="polite">
           {loading ?? (!pending && answer && "error" in answer.run ? answer.run.error : "")}
@@ -353,7 +346,15 @@ function Builder({ calendar }: { calendar?: Calendar }) {
                   endpoint={docs[target.feature].name}
                   loading={loading}
                   code={code}
-                  toggle={
+                  phone={phone}
+                  toggle={phone ? (
+                    <button
+                      className={styles.toggleOne}
+                      onClick={() => { changedAt.current = window.scrollY; setCode(!code); }}
+                    >
+                      {code ? "Result" : "Code"}
+                    </button>
+                  ) : (
                     <div role="group" aria-label="Response view" className={styles.toggle}>
                       <button aria-pressed={!code} onClick={() => setCode(false)}>
                         Result
@@ -362,7 +363,7 @@ function Builder({ calendar }: { calendar?: Calendar }) {
                         Code
                       </button>
                     </div>
-                  }
+                  )}
                 >
                   {code && <CodePanel path={toPath(target)} body={live?.body} data={live?.data} stale={!!notice} />}
                 </Result>

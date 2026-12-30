@@ -63,9 +63,11 @@ React would normally warn that the page no longer matches what the server sent. 
 | --- | --- | --- |
 | 1000px and wider | 148px | On the 50, below the logo's edge |
 | 861px to 999px | 140px | On the 50, below the logo's edge |
-| 860px and narrower | A fifth of the screen | On the next 40. The 50 meets the divider between the two columns |
+| 860px and narrower | A fifth of the screen | On the next 40. The 50 is in the middle |
 
 **Container query units** (`cqw`) make this possible. `100cqw` is the width of the footer, and every part inside it can use that number.
+
+At 860px and narrower the columns become four rows. Each title is a button that opens its links, one section at a time, so the whole footer fits on most phone screens. `footer-links.tsx` keeps which one is open. It has both the heading and the button, and the CSS shows one of them.
 
 The `legal` row in `site-footer.tsx` holds up to four links and is full. To add another, move one of them to `columns` first.
 

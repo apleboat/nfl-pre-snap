@@ -4,6 +4,7 @@ import { Agentation } from "agentation";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@fontsource/silkscreen/latin-400.css";
+import ScrollTop from "./scroll-top";
 import { pageColors, themeScript } from "./theme";
 import "./globals.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <a className="skip-link" href="#main">Skip to main content</a>
         </nav>
         {children}
+        <ScrollTop />
         {process.env.NODE_ENV === "development" && <Agentation />}
       </body>
     </html>
