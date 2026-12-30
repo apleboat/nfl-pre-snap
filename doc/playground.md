@@ -32,10 +32,13 @@ The controls update the address as soon as you make a choice. Browser **history*
 
 | Feature | Choices in the URL |
 |---|---|
-| `stats`, `matchup`, `similar` | player, season, week |
-| `absence` | player, season, week, without |
+| `stats`, `matchup` | player, season, week, stat |
+| `similar` | player, season, week |
+| `absence` | player, season, week, without, stat |
 | `signals` | season, week, position, team |
-| `replay` | player, season |
+| `replay` | player, season, stat |
+
+`stat` is `passing`, `rushing` or `receiving`, and only appears after you switch. It's the one choice that never reaches the engine: `toHref` writes it to the address and `toPath` leaves it out, so switching sends no request.
 
 ## 3. Search for a player
 
@@ -132,10 +135,22 @@ To try this, throttle requests in browser developer tools. Switch from Stats to 
 
 - **Similar matchups** uses `similarMatchups.games` in engine order. The bar in front shows the game value. The soft block behind it shows that player’s average entering the game. Changing metrics switches the value, prior, difference and summary together. The limits describe how closely roles had to match. An empty list retains the band and warnings. See [Similar matchups](similar-matchups.md).
 - **Teammate absence** first requests the directory without a teammate ID. Only this response has suggestions. The first suggestion, or the first available option, fills an unspecified choice. The page replaces the URL with the selected ID and requests the split and Stats in parallel. Stats supplies weekly bars. The split supplies the two averages, counts and changes. Gray unconfirmed weeks stay out of both groups. A zero count means the average is unavailable. See [Teammate absence](teammate-absence.md).
-- **Matchup** draws rushing yards for running backs, passing yards for quarterbacks and receiving yards for receivers and tight ends. The defense side follows: yards allowed on the ground or through the air.
+- **Matchup** compares the player's yards with what the defense allows. The defense side follows the player's: yards allowed on the ground or through the air.
 - **Stats** takes its averages from `trends`. The last 3 and last 5 show `n/a` until the player has that many games.
 - **Signals** shows one player at a time, biggest change first. The signals response has averages for the earlier weeks but no weekly values, so the page also requests that player's stats to draw those bars.
 - **Replay** shares the homepage chart. Here the weeks he met or beat his average use his team's color, and the chart keeps its columns on phones.
+
+### Switch between rushing, receiving and passing
+
+Stats, Matchup, Teammate absence and Replay open on the yards the position is known for. A switch beside Result and Code changes them, so you can see a running back's receiving yards.
+
+The switch only offers what the player has. `yardsFor` in `results.tsx` looks through the games in the response for a carry, a target or a pass attempt, so the same rule covers every position:
+
+- A receiver who ran the ball gets Rushing. One who never did gets no switch.
+- A defender who also plays offense, such as Travis Hunter in 2025, gets the yards he has. Any other defender has nothing to chart, and the page says so.
+- The position's own yards come first, then the kind with the most tries. A skill player with no yards at all keeps his position's chart, with zeros.
+
+Only games before the picked week count, so a receiver's Rushing appears the week after his first run. Replay counts the whole season. Teammate absence also needs the kind in the engine's `difference`, which follows the same rule. `pickYards` uses the kind in the URL if this player has it, and the first one otherwise. That's why your choice survives a new week, player or endpoint, but nobody gets a chart of something they never did. Similar matchups has its own list of metrics for each position, because it compares other players, and Signals picks the metric that changed.
 
 ### How a weekly chart is drawn
 
@@ -179,12 +194,13 @@ A result only makes sense next to the choices that made it, so at 760px and narr
 
 **Nothing jumps.** The rows have a fixed height and the last result keeps its place while the next one loads. One case needs help: a result can become so much shorter that it ends above the screen. A `useLayoutEffect`, which runs before the browser draws, then scrolls back to the top of the result.
 
-**The result** comes from the same functions in `results.tsx`. Each returns a headline, the colored band with the main numbers, and a list of parts. Desktop shows the parts side by side. A phone shows one, with a tab for each in [`tabs.tsx`](../web/app/playground/tabs.tsx). They are real tabs: one Tab stop, arrow keys to move, and a screen reader says which one is open. Switching sends no request, and a new week keeps the tab you were on. The headlines are shorter, but they're built from the same data.
+**The result** comes from the same functions in `results.tsx`. Each returns a headline, the colored band with the main numbers, and a list of parts. Desktop shows the parts side by side. A phone shows one, with a tab for each in [`tabs.tsx`](../web/app/playground/tabs.tsx). They are real tabs: one Tab stop, arrow keys to move, and a screen reader says which one is open. Rushing, Receiving and Passing are tabs here too, in place of the desktop switch, because a second row of buttons would push the chart off the screen. Switching sends no request, and a new week keeps the tab you were on. The headlines are shorter, but they're built from the same data.
 
-To try it, open the browser's device toolbar at 390 by 664 and open [the matchup](http://localhost:3000/playground?feature=matchup&player=00-0036963&season=2025&week=10). Switch to Yards allowed, scroll down and press the next arrow a few times. The page stays where it is and so does the tab.
+To try it, open the browser's device toolbar at 390 by 664 and open [the matchup](http://localhost:3000/playground?feature=matchup&player=00-0036963&season=2025&week=10). Switch to Allowed, scroll down and press the next arrow a few times. The page stays where it is and so does the tab.
 
 ## 9. Try the comparisons
 
+- Open [Jahmyr Gibbs](http://localhost:3000/playground?feature=stats&player=00-0039139&season=2025&week=10) and press Receiving. The average goes from 68.9 rushing yards to 24.6 receiving yards. Press Back to return to rushing.
 - Open [similar receivers](http://localhost:3000/playground?feature=similar&player=00-0036963&season=2025&week=13). Switch to Targets and Catches. Check the same names stay in order. Try Week 2 for no qualifying matches.
 - Open [Pittman in 2023](http://localhost:3000/playground?feature=absence&player=00-0036252&season=2023&week=12). Check the suggested teammate and compare the yellow bar with the weeks in `didNotPlay`.
 - Open [Chase without Burrow](http://localhost:3000/playground?feature=absence&player=00-0036900&season=2025&week=18&without=00-0036442). Compare the gray bars with `unknownWeeks`. Without Burrow shows n/a.

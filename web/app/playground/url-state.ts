@@ -1,3 +1,4 @@
+import type { Yards } from "../api-types";
 import { teams } from "../teams";
 
 export const LAST_WEEK = 18;
@@ -21,16 +22,18 @@ export type Choice = {
   position: string;
   team: string;
   without: string;
+  /** The yards to show. Empty means the ones the player's position is known for. */
+  stat: Yards | "";
 };
 
 /** The choices each feature uses, in the order they appear in the URL. */
 const fields = {
   similar: ["player", "season", "week"],
-  absence: ["player", "season", "week", "without"],
-  stats: ["player", "season", "week"],
-  matchup: ["player", "season", "week"],
+  absence: ["player", "season", "week", "without", "stat"],
+  stats: ["player", "season", "week", "stat"],
+  matchup: ["player", "season", "week", "stat"],
   signals: ["season", "week", "position", "team"],
-  replay: ["player", "season"],
+  replay: ["player", "season", "stat"],
 } as const satisfies Record<Feature, readonly (keyof Choice)[]>;
 
 /** Where the playground opens when the URL doesn't name a season or a week. */
@@ -45,6 +48,7 @@ export const defaults: Choice = {
   position: "WR",
   team: "all",
   without: "",
+  stat: "",
 };
 
 export const firstWeek = (feature: Feature) => (feature === "signals" ? FIRST_SIGNAL_WEEK : 1);
@@ -72,8 +76,11 @@ export function parse(params: URLSearchParams, start?: Start): Choice {
   const position = params.get("position") ?? defaults.position;
   const team = params.get("team") ?? defaults.team;
 
+  const stat = params.get("stat");
+
   return {
     feature,
+    stat: stat === "passing" || stat === "rushing" || stat === "receiving" ? stat : "",
     without: params.get("without") ?? "",
     player: params.get("player") || defaults.player,
     season,

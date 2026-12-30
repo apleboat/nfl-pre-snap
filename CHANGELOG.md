@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- The playground can switch between rushing, receiving and passing yards in Stats, Matchup, Teammate absence and Replay. It only offers the kinds a player has.
+- Similar matchups in the playground shows carries and rushing yards for quarterbacks.
 - `teammateAbsence` includes rushing, receiving or passing yards for any player who has some before the cutoff, such as a receiver who runs the ball.
 - `byeWeeks` in player stats and matchup responses lists earlier weeks the player missed because the team was off.
 - `position` on each teammate in `teammateOptions`, `suggestedTeammates` and `teammateAbsence`.
