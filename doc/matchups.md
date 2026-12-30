@@ -7,8 +7,8 @@ A receiver's average means more next to the defense on the other side. The match
 Start the stack with `docker compose up --build -d`, then run these.
 
 ```sh
-curl 'http://localhost:8080/api/players/00-0036963/matchup?season=2025&week=10'
-curl 'http://localhost:8080/api/teams/WAS/defense?season=2025&beforeWeek=10'
+curl 'http://localhost:8080/api/v1/players/00-0036963/matchup?season=2025&week=10'
+curl 'http://localhost:8080/api/v1/teams/WAS/defense?season=2025&beforeWeek=10'
 ```
 
 The first returns the opponent, the opposing defense, the player's existing stats and trends, and [similar matchups](similar-matchups.md). The second returns the defense alone. Both require the season and week. The first also accepts `includeActual=true` to add [the actual result](replay.md) in a separate section.

@@ -50,7 +50,7 @@ The files in `web/app/examples/` are real engine responses. `replay.json` keeps 
 To refresh a full example, save the engine's response over the old file:
 
 ```sh
-curl 'http://localhost:8080/api/players/00-0036963/matchup?season=2025&week=6' -o web/app/examples/matchup.json
+curl 'http://localhost:8080/api/v1/players/00-0036963/matchup?season=2025&week=6' -o web/app/examples/matchup.json
 ```
 
 ## 5. Read the charts

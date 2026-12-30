@@ -69,7 +69,7 @@ The selected limits found an average of 4.87 games. The narrower rule left more 
 `MatchupController` validates the request. `MatchupService` resolves the team and defense. `SimilarMatchupRepository` reads a narrow set of player, snap and schedule fields in one query. `SimilarMatchups` applies the cutoffs and ranks and summarizes games in Java. Season replay reuses one read across its weekly rows. The controller attaches [replay](replay.md) after the pregame response is complete.
 
 ```sh
-base=http://localhost:8080/api/players/00-0036963
+base=http://localhost:8080/api/v1/players/00-0036963
 curl "$base/similar-matchups?season=2025&week=10"
 curl "$base/matchup?season=2025&week=10&includeActual=true"
 curl "$base/replay?season=2025&includeActual=true"

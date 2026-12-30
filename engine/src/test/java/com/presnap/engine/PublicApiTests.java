@@ -17,15 +17,21 @@ class PublicApiTests {
 
     @Test
     void sharesQuotaAcrossRoutesIgnoresSpoofedHeadersAndKeepsDocsAvailable() throws Exception {
-        mvc.perform(get("/api/ping")).andExpect(status().isOk());
-        mvc.perform(get("/api/players?name=amon")).andExpect(status().isOk());
-        mvc.perform(get("/api/ping").header("X-Forwarded-For", "192.0.2.12")
+        mvc.perform(get("/api/v1/players?name=zzz")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/players?name=amon")).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/players?name=zzz").header("X-Forwarded-For", "192.0.2.12")
                         .header("Origin", "http://localhost:3000"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:3000"))
                 .andExpect(header().string("Retry-After", org.hamcrest.Matchers.matchesPattern("[1-9]|[1-5][0-9]|60")))
-                .andExpect(jsonPath("$.error").isString());
-        mvc.perform(get("/api/ping").with(request -> {
+                .andExpect(content().contentType("application/problem+json"))
+                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.title").value("Too Many Requests"))
+                .andExpect(jsonPath("$.status").value(429))
+                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.startsWith("Try again in ")))
+                .andExpect(jsonPath("$.instance").value("/api/v1/players"))
+                .andExpect(jsonPath("$.code").value("RATE_LIMIT_EXCEEDED"));
+        mvc.perform(get("/api/v1/players?name=zzz").with(request -> {
             request.setRemoteAddr("192.0.2.13");
             return request;
         })).andExpect(status().isOk());
@@ -36,8 +42,8 @@ class PublicApiTests {
         mvc.perform(get("/swagger-ui/swagger-ui.css")).andExpect(status().isOk());
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.title").value("PRESNAP API"))
-                .andExpect(jsonPath("$.paths['/api/players'].get.summary").isNotEmpty())
-                .andExpect(jsonPath("$.paths['/api/players/{playerId}/stats'].get.tags[0]").value("Stats & Trends"))
+                .andExpect(jsonPath("$.paths['/api/v1/players'].get.summary").isNotEmpty())
+                .andExpect(jsonPath("$.paths['/api/v1/players/{playerId}/stats'].get.tags[0]").value("Stats & Trends"))
                 .andExpect(jsonPath("$.paths['/actuator/health'].get.tags[0]").value("Health"));
     }
 

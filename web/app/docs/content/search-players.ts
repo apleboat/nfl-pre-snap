@@ -15,7 +15,7 @@ export default {
     "position": "WR",
     "team": "DET",
     "receivingLogUrl":
-      "/api/v1/players/00-0036963/receiving"
+      "/api/v1/players/00-0036963/stats"
   }
 ]`,
   },

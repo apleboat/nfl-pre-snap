@@ -8,6 +8,7 @@ export default {
     {
       type: "fields",
       fields: [
+        { name: "type", type: "string", text: "Always `about:blank`. Use `code` to tell errors apart." },
         { name: "status", type: "integer", text: "The HTTP status, repeated in the body." },
         { name: "title", type: "string", text: "The name of the status." },
         { name: "detail", type: "string", text: "What went wrong, in one sentence." },
@@ -17,31 +18,39 @@ export default {
     },
     { type: "section", title: "400 Bad Request", text: "A value is missing, out of range or doesn’t fit with another one. Change the request before you send it again." },
     { type: "code", status: "400 Bad Request", code: `{
+  "type": "about:blank",
   "status": 400,
   "title": "Bad Request",
   "detail": "beforeWeek must be 1–18",
-  "instance": "/api/v1/players/00-0036963/stats", …
+  "instance": "/api/v1/players/00-0036963/stats",
+  "code": "INVALID_PARAMETER"
 }` },
-    { type: "section", title: "404 Not Found", text: "The player, team or week doesn’t exist. Check the ID with [Search players]." },
+    { type: "section", title: "404 Not Found", text: "The player, team, season or week doesn’t exist. `code` says which: `PLAYER_NOT_FOUND`, `TEAM_NOT_FOUND`, `SEASON_NOT_FOUND` or `WEEK_NOT_FOUND`. Plain `NOT_FOUND` means the address is wrong. Check player IDs with [Search players]." },
     { type: "code", status: "404 Not Found", code: `{
+  "type": "about:blank",
   "status": 404,
   "title": "Not Found",
   "detail": "Unknown player 00-0000000",
-  "instance": "/api/v1/players/00-0000000/stats", …
+  "instance": "/api/v1/players/00-0000000/stats",
+  "code": "PLAYER_NOT_FOUND"
 }` },
     { type: "section", title: "429 Too Many Requests", text: "You passed the [rate limit] for a minute or for the month. After a minute limit, wait for the number of seconds in the `Retry-After` header, then try again." },
     { type: "code", status: "429 Too Many Requests", code: `{
+  "type": "about:blank",
   "status": 429,
   "title": "Too Many Requests",
   "detail": "Try again in 12 seconds.",
-  "instance": "/api/v1/players", …
+  "instance": "/api/v1/players",
+  "code": "RATE_LIMIT_EXCEEDED"
 }` },
     { type: "section", title: "500 Internal Server Error", text: "Something failed on our side. Try once more. If it keeps happening, open an issue on [GitHub] with the path and the time." },
     { type: "code", status: "500 Internal Server Error", code: `{
+  "type": "about:blank",
   "status": 500,
   "title": "Internal Server Error",
   "detail": "The request could not be completed.",
-  "instance": "/api/v1/signals", …
+  "instance": "/api/v1/signals",
+  "code": "INTERNAL_ERROR"
 }` },
     { type: "section", title: "What isn’t an error", text: "A search with no match and a player with no earlier games both return `200 OK`. [Missing games] shows what they look like." },
   ],

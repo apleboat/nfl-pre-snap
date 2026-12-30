@@ -47,7 +47,7 @@ class OpenApiConfiguration {
                 for (var parameter : operation.getParameters()) {
                     parameter.setExample(EXAMPLES.get(parameter.getName()));
                     // Spring maps two methods to this URL depending on whether playerId is supplied.
-                    if (path.equals("/api/seasons/{season}/players") && parameter.getName().equals("playerId")) {
+                    if (path.equals("/api/v1/seasons/{season}/players") && parameter.getName().equals("playerId")) {
                         parameter.setRequired(false);
                     }
                 }

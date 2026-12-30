@@ -9,7 +9,7 @@ Run `docker compose up --build` at the repository root and wait for `Catalog rea
 ## 2. Find a player
 
 ```sh
-curl 'http://localhost:8080/api/players?name=amon%20ra'
+curl 'http://localhost:8080/api/v1/players?name=amon%20ra'
 ```
 
 Search uses the PostgreSQL player directory. Take the GSIS player ID from the result. Names can repeat. The directory shows the latest listed team. Game history uses the team recorded for each game.
@@ -17,11 +17,11 @@ Search uses the PostgreSQL player directory. Take the GSIS player ID from the re
 ## 3. Request the games and trends
 
 ```sh
-curl 'http://localhost:8080/api/players/00-0036963/stats?season=2025&week=10'
-curl 'http://localhost:8080/api/players/00-0033873/trends?season=2024&beforeWeek=10'
+curl 'http://localhost:8080/api/v1/players/00-0036963/stats?season=2025&week=10'
+curl 'http://localhost:8080/api/v1/players/00-0033873/stats?season=2024&beforeWeek=10'
 ```
 
-The routes `/stats`, `/trends` and the existing `/receiving` share a response. The first two names make the broader data discoverable. The existing receiving cards use `totals` and `caveats`. Use `games` for individual appearances and `trends.season`, `trends.last3` and `trends.last5` for receiving, rushing and passing totals and yards per game. Use `signals` for [notable changes in the last three games](signals.md). Add `includeActual=true` to [see what happened that week](replay.md) in a separate section.
+The receiving cards use `totals` and `caveats`. Use `games` for individual appearances and `trends.season`, `trends.last3` and `trends.last5` for receiving, rushing and passing totals and yards per game. Use `signals` for [notable changes in the last three games](signals.md). Add `includeActual=true` to [see what happened that week](replay.md) in a separate section.
 
 The season defaults to 2025. Omit both week parameters for the entire regular season. Week numbers 1–18 are exclusive cutoffs. Conflicting parameters and invalid weeks return HTTP 400. Unknown IDs without matching earlier stats return 404. A known player with no eligible games returns 200, zero games, null averages and a warning.
 

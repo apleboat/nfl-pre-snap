@@ -77,9 +77,9 @@ Weekly results list each pair once under the receiver, or under the passer with 
 
 ```sh
 docker compose up -d --build --wait engine
-curl 'http://localhost:8080/api/signals?season=2024&week=18&team=LA&position=WR&connectionsOnly=true&page=0&size=10'
-curl 'http://localhost:8080/api/players/00-0033555/stats?season=2025&beforeWeek=13'
-curl 'http://localhost:8080/api/players/00-0033555/matchup?season=2025&week=13&includeActual=true'
+curl 'http://localhost:8080/api/v1/signals?season=2024&week=18&team=LA&position=WR&connectionsOnly=true&page=0&size=10'
+curl 'http://localhost:8080/api/v1/players/00-0033555/stats?season=2025&beforeWeek=13'
+curl 'http://localhost:8080/api/v1/players/00-0033555/matchup?season=2025&week=13&includeActual=true'
 (cd engine && ./mvnw package)
 database/test-migrations.sh
 ```

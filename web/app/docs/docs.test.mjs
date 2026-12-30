@@ -13,7 +13,7 @@ test("empty fields stay out of the address and values are escaped", () => {
 test("long curl lines are split before the question mark", () => {
   assert.equal(requestCode("/players?name=amon%20ra").curl, 'curl "https://api.presnap.dev/api/v1/players?name=amon%20ra" \\\n  -H "X-API-Key: $PRESNAP_KEY"');
   assert.equal(requestCode("/seasons", { base: "http://localhost:8080/api/v1" }).curl, 'curl "http://localhost:8080/api/v1/seasons"');
-  assert.match(requestCode("/players/00-0036963/trends?season=2025&beforeWeek=6").curl, /trends\\\n\?season/);
+  assert.match(requestCode("/players/00-0036963/stats?season=2025&beforeWeek=6").curl, /stats\\\n\?season/);
 });
 
 test("Previous and Next stay inside a tab", () => {

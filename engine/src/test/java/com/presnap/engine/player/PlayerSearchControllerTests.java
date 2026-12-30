@@ -18,17 +18,17 @@ class PlayerSearchControllerTests {
     @Test
     void allowsLocalPlaygroundOriginsAndRejectsUnlistedOrigins() {
         for (String origin : new String[]{"http://localhost:3002", "http://127.0.0.1:3002"}) {
-            assertThat(mvc.get().uri("/api/players?name=amon").header("Origin", origin))
+            assertThat(mvc.get().uri("/api/v1/players?name=amon").header("Origin", origin))
                     .hasStatusOk()
                     .hasHeader("Access-Control-Allow-Origin", origin);
         }
-        assertThat(mvc.get().uri("/api/players?name=amon").header("Origin", "https://example.org"))
+        assertThat(mvc.get().uri("/api/v1/players?name=amon").header("Origin", "https://example.org"))
                 .hasStatus(403);
     }
 
     @Test
     void findsPlayerByPartOfName() {
-        assertThat(mvc.get().uri("/api/players?name=amon"))
+        assertThat(mvc.get().uri("/api/v1/players?name=amon"))
                 .hasStatusOk()
                 .bodyJson()
                 .satisfies(json -> {
@@ -37,17 +37,17 @@ class PlayerSearchControllerTests {
                     assertThat(json).extractingPath("$[0].name").isEqualTo("Amon-Ra St. Brown");
                     assertThat(json).extractingPath("$[0].team").isEqualTo("DET");
                     assertThat(json).extractingPath("$[0].receivingLogUrl")
-                            .isEqualTo("/api/players/00-0036963/receiving");
+                            .isEqualTo("/api/v1/players/00-0036963/stats");
                 });
     }
 
     @Test
     void ignoresCasePunctuationAndSpaces() {
-        assertThat(mvc.get().uri("/api/players?name=JAMARR"))
+        assertThat(mvc.get().uri("/api/v1/players?name=JAMARR"))
                 .hasStatusOk()
                 .bodyJson()
                 .extractingPath("$[0].name").isEqualTo("Ja'Marr Chase");
-        assertThat(mvc.get().uri("/api/players?name=amon ra"))
+        assertThat(mvc.get().uri("/api/v1/players?name=amon ra"))
                 .hasStatusOk()
                 .bodyJson()
                 .extractingPath("$[0].name").isEqualTo("Amon-Ra St. Brown");
@@ -55,7 +55,7 @@ class PlayerSearchControllerTests {
 
     @Test
     void noMatchReturnsEmptyList() {
-        assertThat(mvc.get().uri("/api/players?name=zzz"))
+        assertThat(mvc.get().uri("/api/v1/players?name=zzz"))
                 .hasStatusOk()
                 .bodyJson()
                 .extractingPath("$.length()").isEqualTo(0);
@@ -63,7 +63,7 @@ class PlayerSearchControllerTests {
 
     @Test
     void noNameReturnsEveryPlayerSortedByName() {
-        assertThat(mvc.get().uri("/api/players"))
+        assertThat(mvc.get().uri("/api/v1/players"))
                 .hasStatusOk()
                 .bodyJson()
                 .satisfies(json -> {

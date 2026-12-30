@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.presnap.engine.ApiException;
 import com.presnap.engine.matchup.TeammateAbsence;
 import com.presnap.engine.matchup.TeammateRepository;
 import com.presnap.engine.player.PlayerRepository;
@@ -36,7 +37,7 @@ public class ReceivingLogService {
         if (playerId.equals(without))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a different player as the teammate.");
         if (without != null && repository.profile(without).isEmpty())
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown teammate " + without);
+            throw new ApiException(HttpStatus.NOT_FOUND, "PLAYER_NOT_FOUND", "Unknown teammate " + without);
         var evidence = teammates.map(t -> t.history(season, games)).orElse(List.of());
         return Optional.of(build(playerId, season, beforeWeek, games, profile, null, evidence, without));
     }

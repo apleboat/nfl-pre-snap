@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class TeammateAbsenceIT {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate db;
-    private static final String BASE = "/api/players/lead/";
+    private static final String BASE = "/api/v1/players/lead/";
     private static final String QUERY = "?season=2024&week=9&without=";
     private static final String SPLIT = BASE + "teammate-absence" + QUERY + "peer";
 

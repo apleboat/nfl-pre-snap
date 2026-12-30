@@ -45,6 +45,10 @@ class MatchupService {
         return Optional.of(build(log, () -> comparisons.forPosition(season, week, log.position())));
     }
 
+    boolean seasonExists(int season) {
+        return repository.lastWeek(season) > 0;
+    }
+
     List<Matchup> season(String playerId, int season) {
         int last = repository.lastWeek(season);
         if (last == 0) return List.of();

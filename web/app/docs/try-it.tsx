@@ -5,7 +5,7 @@ import { Loader, Play } from "lucide-react";
 import Dropdown from "../dropdown";
 import { outline } from "../outline";
 import { explain } from "../playground-client";
-import { apiUrl, liveUrl } from "../requests";
+import { apiUrl } from "../requests";
 import CodeBlock from "./code-block";
 import type { Page } from "./content/types";
 import { fillPath, requestCode } from "./request-code";
@@ -25,6 +25,7 @@ const fixes: { message: RegExp; field: string; text: string }[] = [
   { message: /different player as the teammate/, field: "without", text: "Use a different player’s ID here." },
   { message: /No shared team/, field: "without", text: "They weren’t teammates in those games." },
   { message: /^includeActual needs/, field: "includeActual", text: "Choose a beforeWeek first." },
+  { message: /^No schedule for season/, field: "season", text: "That season isn’t available." },
   { message: /^No regular-season schedule/, field: "week", text: "That season has no such week." },
   { message: /^No \d+ schedule for team/, field: "team", text: "That team has no games in that season." },
   { message: /beforeWeek must be/, field: "beforeWeek", text: "Choose a week from 1 to 18." },
@@ -56,7 +57,7 @@ export default function TryIt({ path, fields, example }: NonNullable<Page["api"]
     setProblem(undefined);
     try {
       if (!apiUrl) throw new Error("This page isn’t connected to an API yet.");
-      const response = await fetch(liveUrl(`/api/v1${filled}`), { signal: AbortSignal.timeout(10_000) });
+      const response = await fetch(`${apiUrl}/api/v1${filled}`, { signal: AbortSignal.timeout(10_000) });
       const data = JSON.parse(await response.text());
       setAnswer({
         status: `${response.status} ${names[response.status] ?? response.statusText}`.trim(),

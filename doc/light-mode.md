@@ -76,7 +76,7 @@ The `legal` row in `site-footer.tsx` holds up to four links and is full. To add 
 [`system-status.tsx`](../web/app/system-status.tsx) follows this path:
 
 1. An **intersection observer** notices when the footer is within 400px of the screen. Visitors who never scroll there send no request.
-2. The browser asks `/actuator/health`. **Actuator** is the part of Spring Boot that reports on the app itself, and this answer includes the database. `/api/ping` only shows that Java is running.
+2. The browser asks `/actuator/health`. **Actuator** is the part of Spring Boot that reports on the app itself, and this answer includes the database.
 3. `ApiCorsConfiguration` allows it. **CORS** decides which websites may read an answer in the browser. Spring's usual CORS setting covers controllers but not Actuator, so it is now a **filter**, which sees every request before Spring chooses who handles it. Both paths share one list of websites.
 4. `UP` shows "All systems normal". Another answer, or none within 5 seconds, shows "API unavailable".
 

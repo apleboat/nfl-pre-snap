@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import com.presnap.engine.receiving.ReceivingLog;
 
-/** The response body for GET /api/players/{playerId}/matchup. */
+/** The response body for GET /api/v1/players/{playerId}/matchup. */
 public record Matchup(
         String playerId,
         String playerName,

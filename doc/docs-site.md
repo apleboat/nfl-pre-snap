@@ -61,7 +61,7 @@ The **Project** pages repeat three Markdown files in the repository root: `CONTR
 `try-it.tsx` sends a real GET when someone presses **Send request**.
 
 - The sample code shows `https://api.presnap.dev/api/v1`, the planned public address, with an `X-API-Key` header.
-- The request goes to `NEXT_PUBLIC_API_URL` plus `/api/...`, the address that works today. `liveUrl` in `requests.ts` removes `v1` and is the one line to change when the engine moves.
+- The request goes to `NEXT_PUBLIC_API_URL` plus the same `/api/v1/...` path.
 - An API error appears in the response box, and its message appears under the field that caused it.
 - Long lists are shortened on screen. Copy gives the full answer.
 
@@ -103,10 +103,10 @@ npm run build
 
 ## 10. Before release
 
-- API keys, plan limits, the `429` answers, `fullSeason` and the single error shape with `code` are described but not built in the engine.
+- API keys, plan limits, the `X-RateLimit-*` and `X-Requests-Remaining` headers and `fullSeason` are described but not built in the engine.
 - The playground and Try it send no key, so the engine has to accept requests from the site without one.
 - The response examples show today's fields. The FAQ says `meta.sampleSize` and `meta.warnings`, so update the examples from real v1 answers.
-- `/api/v1` and `api.presnap.dev` don't answer yet. This includes the address on the Run it locally page.
+- `api.presnap.dev` doesn't answer yet. A local engine answers under `/api/v1`.
 - Allow the public docs address in `ApiCorsConfiguration`, or the browser will block Send request. **CORS** is the rule that decides which sites may read an API from the browser.
 - The last import date in `content/coverage.ts` and `lastSeason` in `content/seasons.ts` are typed by hand.
 - `openapi.json` and `llms.txt` are left out.

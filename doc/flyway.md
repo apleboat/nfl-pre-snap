@@ -73,7 +73,7 @@ Python checks the combined column names for every dataset before writing. Histor
 docker compose exec -T postgres psql -U postgres presnap -c 'SELECT version, description, success FROM flyway_schema_history ORDER BY installed_rank'
 docker compose exec -T postgres psql -qAt -U postgres presnap < database/verify.sql
 docker compose exec -T postgres psql -U postgres presnap < database/explore.sql
-curl 'http://localhost:8080/api/players/00-0036963/receiving?beforeWeek=10'
+curl 'http://localhost:8080/api/v1/players/00-0036963/stats?beforeWeek=10'
 (cd engine && ./mvnw package)
 (cd pipeline && uv run --locked pytest -q)
 database/test-migrations.sh

@@ -56,7 +56,7 @@ curl "$base/players/00-0033908/replay?season=2024&includeActual=true"
 curl "$base/signals?season=2024&week=18&connectionsOnly=true&includeActual=true"
 ```
 
-Omit `includeActual` or set it to false to get only pregame research. The stats aliases `/receiving` and `/trends` accept the same flag. They require a specific week for replay.
+Omit `includeActual` or set it to false to get only pregame research. `/stats` accepts the same flag and requires a specific week for replay.
 
 Season replay returns `weeks` from Week 1 through the last loaded regular-season schedule week. Each row has the matchup fields and, when requested, its own `actual`. A gap in the league schedule gives `NO_SUCH_WEEK` in replay. No season schedule returns 404. Weekly signals keep their existing filters, ranking and page, with optional results inside each `items` entry.
 

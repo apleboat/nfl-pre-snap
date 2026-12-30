@@ -30,7 +30,7 @@ class SeasonDirectoryController {
     }
 
     @Operation(tags = "Players", summary = "List seasons with regular-season stats")
-    @GetMapping("/api/seasons")
+    @GetMapping("/api/v1/seasons")
     List<Integer> seasons() {
         return jdbc.sql("""
                 SELECT DISTINCT season FROM nfl.player_week
@@ -42,7 +42,7 @@ class SeasonDirectoryController {
     record CurrentWeek(Integer season, Integer week) {}
 
     @Operation(tags = "Players", summary = "Find the current or next regular-season week")
-    @GetMapping("/api/seasons/current")
+    @GetMapping("/api/v1/seasons/current")
     CurrentWeek current() {
         return current(LocalDate.now(EASTERN));
     }
@@ -61,14 +61,14 @@ class SeasonDirectoryController {
     }
 
     @Operation(tags = "Players", summary = "List players for a season or look up one player")
-    @GetMapping(value = "/api/seasons/{season}/players", params = "playerId")
+    @GetMapping(value = "/api/v1/seasons/{season}/players", params = "playerId")
     List<PlayerRepository.Player> player(@PathVariable int season, @RequestParam String playerId,
                                          @RequestParam(required = false) Integer week) {
         return directory.player(playerId, season, week);
     }
 
     @Operation(tags = "Players", summary = "List players for a season or look up one player")
-    @GetMapping("/api/seasons/{season}/players")
+    @GetMapping("/api/v1/seasons/{season}/players")
     List<PlayerRepository.Player> players(@PathVariable int season) {
         // Prefer the last game label over a roster entry after a midseason trade.
         return jdbc.sql("""

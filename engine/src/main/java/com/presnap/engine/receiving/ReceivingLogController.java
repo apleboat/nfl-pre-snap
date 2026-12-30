@@ -5,15 +5,13 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.presnap.engine.ApiException;
 import com.presnap.engine.matchup.Replay;
 import com.presnap.engine.matchup.ReplayService;
 import com.presnap.engine.matchup.TeammateAbsence;
@@ -21,7 +19,7 @@ import com.presnap.engine.matchup.TeammateAbsence;
 /**
  * HTTP layer: maps a URL to a method, reads the inputs, returns JSON.
  *
- * GET /api/players/{playerId}/receiving?season=2025&beforeWeek=10
+ * GET /api/v1/players/{playerId}/stats?season=2025&beforeWeek=10
  */
 @RestController
 class ReceivingLogController {
@@ -36,8 +34,7 @@ class ReceivingLogController {
     }
 
     @Operation(tags = "Stats & Trends", summary = "Get game logs and trends up to the pre-game cutoff")
-    @GetMapping({"/api/players/{playerId}/receiving", "/api/players/{playerId}/stats",
-            "/api/players/{playerId}/trends"})
+    @GetMapping("/api/v1/players/{playerId}/stats")
     Replay<ReceivingLog> receivingLog(
             @PathVariable String playerId,
             @RequestParam(defaultValue = "2025") int season,
@@ -56,8 +53,8 @@ class ReceivingLogController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "includeActual needs week or beforeWeek");
         }
         var pregame = service.getLog(playerId, season, beforeWeek, without)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND, "PLAYER_NOT_FOUND",
                         "Unknown player " + playerId));
         return new Replay<>(pregame, includeActual
                 ? replays.getObject().actual(pregame) : null);
@@ -67,7 +64,7 @@ class ReceivingLogController {
                          @JsonUnwrapped TeammateAbsence.Report report) {}
 
     @Operation(tags = "Stats & Trends", summary = "Compare games with and without a teammate")
-    @GetMapping("/api/players/{playerId}/teammate-absence")
+    @GetMapping("/api/v1/players/{playerId}/teammate-absence")
     Replay<AbsenceReport> absence(@PathVariable String playerId, @RequestParam int season,
                                   @RequestParam int week, @RequestParam(required = false) String without,
                                   @RequestParam(defaultValue = "false") boolean includeActual) {
@@ -75,10 +72,5 @@ class ReceivingLogController {
         var log = response.pregame();
         return new Replay<>(new AbsenceReport(playerId, log.playerName(), season, week, log.teammateReport()),
                 response.actual());
-    }
-
-    @ExceptionHandler
-    ResponseEntity<ProblemDetail> explain(ResponseStatusException e) {
-        return ResponseEntity.of(e.getBody()).build();
     }
 }

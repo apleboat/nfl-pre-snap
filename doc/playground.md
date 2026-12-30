@@ -39,7 +39,7 @@ The controls update the address as soon as you make a choice. Browser **history*
 
 ## 3. Search for a player
 
-[`player-picker.tsx`](../web/app/playground/player-picker.tsx) calls `/api/players?name=`. It waits until typing stops for a quarter of a second, so a nine-letter name sends one request and not nine. This is called **debouncing**.
+[`player-picker.tsx`](../web/app/playground/player-picker.tsx) calls `/api/v1/players?name=`. It waits until typing stops for a quarter of a second, so a nine-letter name sends one request and not nine. This is called **debouncing**.
 
 The field only searches. It never shows the chosen player, so nobody mistakes it for a dropdown. Pressing `/` anywhere outside a text field focuses it. When it opens empty, it shows up to three Recent players, which the browser keeps in localStorage. A blocked storage setting only means Recent is forgotten on reload. The engine sorts matches by the last season each player was in the league, newest first, and then by name. So "josh allen" lists Buffalo's quarterback before a center who left years ago. The part of the name that matches is bold.
 
@@ -47,8 +47,8 @@ The field only searches. It never shows the chosen player, so nobody mistakes it
 
 [`team-list.tsx`](../web/app/playground/team-list.tsx) shows the chosen player's team below the search, so switching to a teammate takes one click. It makes two requests:
 
-1. `/api/seasons/{season}/players?playerId=...&week=...` returns the team this player was on before the picked week. Search only knows the latest team, which is wrong for a player who was traded later. Jakobi Meyers in 2025 is with Las Vegas in Week 10 and with Jacksonville from Week 11.
-2. `/api/teams/{team}/players?season=...&week=...` returns that team's players, most targets first. The list shows the top four. A chosen player outside the top four goes first, followed by the top three.
+1. `/api/v1/seasons/{season}/players?playerId=...&week=...` returns the team this player was on before the picked week. Search only knows the latest team, which is wrong for a player who was traded later. Jakobi Meyers in 2025 is with Las Vegas in Week 10 and with Jacksonville from Week 11.
+2. `/api/v1/teams/{team}/players?season=...&week=...` returns that team's players, most targets first. The list shows the top four. A chosen player outside the top four goes first, followed by the top three.
 
 Picking someone already in the list keeps the list as it is, so names don't move under the pointer. A new week, season or outside player loads it again. Replay leaves `week` out and counts the whole season. If a request fails, the chosen player still shows and search keeps working. Teammate absence shows only the chosen player, and Signals has no player.
 
@@ -80,7 +80,7 @@ The season in progress has one more marker. A white "This week" tag stands on a 
 
 The page can't know the current week by itself, so it asks once:
 
-1. `useCalendar` in [`playground.tsx`](../web/app/playground/playground.tsx) requests the season list and `/api/seasons/current`, which answers `{"season": 2026, "week": 17}`.
+1. `useCalendar` in [`playground.tsx`](../web/app/playground/playground.tsx) requests the season list and `/api/v1/seasons/current`, which answers `{"season": 2026, "week": 17}`.
 2. [`SeasonDirectoryController`](../engine/src/main/java/com/presnap/engine/player/SeasonDirectoryController.java) finds the next regular-season game in `nfl.schedules`, counting games today in US Eastern time, and returns its week. Week 17 therefore starts the day after Week 16's last game and lasts through its own last game. If no game is within seven days, the season is over or hasn't started, and both values are null.
 3. If the answer is for the season you picked, `WeekPicker` gets it as `current`. For any other season, or if the request fails, `current` is undefined and the picker works as it does for a finished season.
 
@@ -92,7 +92,7 @@ To try it, open [Week 12 of 2026](http://localhost:3000/playground?feature=stats
 
 A URL that names a season always gets that season. Without one, `startFrom` in `playground.tsx` picks the season being played and its current week, so a plain `/playground` opened on Week 17 of 2026 at the end of December 2026. A URL that names the current season but no week opens on the current week too. Signals still can't start before Week 9.
 
-Two cases use the newest season in `/api/seasons` instead, at the usual opening week (10, or 13 for Signals): the months between seasons, and the first days of a new season, when the schedule is known but no games have been loaded. The page waits for these answers before it asks for anything else, so it never shows one season and then jumps to another. If neither request works, it falls back to the season in `defaults` in `url-state.ts`, and the result shows the error.
+Two cases use the newest season in `/api/v1/seasons` instead, at the usual opening week (10, or 13 for Signals): the months between seasons, and the first days of a new season, when the schedule is known but no games have been loaded. The page waits for these answers before it asks for anything else, so it never shows one season and then jumps to another. If neither request works, it falls back to the season in `defaults` in `url-state.ts`, and the result shows the error.
 
 The examples on the homepage are saved 2025 answers, so they keep their season.
 

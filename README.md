@@ -90,8 +90,8 @@ cd engine
 Open [the research page](http://localhost:8080/) or run these commands in another terminal.
 
 ```sh
-curl 'http://localhost:8080/api/players?name=amon%20ra'
-curl 'http://localhost:8080/api/players/00-0036963/receiving?beforeWeek=10'
+curl 'http://localhost:8080/api/v1/players?name=amon%20ra'
+curl 'http://localhost:8080/api/v1/players/00-0036963/stats?beforeWeek=10'
 ```
 
 The search result includes a `receivingLogUrl`. The second request follows that path with an exclusive cutoff. Amon-Ra St. Brown had **635 receiving yards in eight games** through Week 9, or **79.4 yards per game**. Detroit had a bye in Week 8. Counting nine calendar weeks would understate his average.

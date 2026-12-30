@@ -130,7 +130,7 @@ async function loadDefense() {
   $('defenseLog').textContent = 'Loading defense…';
   try {
     const params = new URLSearchParams({ season: $('season').value, beforeWeek: week });
-    const data = await get('/api/teams/' + encodeURIComponent(team) + '/defense?' + params, signal);
+    const data = await get('/api/v1/teams/' + encodeURIComponent(team) + '/defense?' + params, signal);
     if (!signal.aborted) $('defenseLog').innerHTML = defenseTable(data);
   } catch (error) {
     if (!signal.aborted) $('defenseLog').textContent = 'Defense unavailable for this team and week. Try another selection.';
@@ -158,7 +158,7 @@ $('showReplay').onclick = async () => {
   $('replayHint').textContent = 'Loading season results…';
   try {
     const params = new URLSearchParams({ season: report.season, includeActual: true });
-    const data = await get('/api/players/' + encodeURIComponent(report.playerId) + '/replay?' + params, signal);
+    const data = await get('/api/v1/players/' + encodeURIComponent(report.playerId) + '/replay?' + params, signal);
     if (signal.aborted) return;
     const metric = report.position === 'QB' ? 'passingYards' :
       ['RB', 'HB', 'FB'].includes(report.position) ? 'rushingYards' :
@@ -227,7 +227,7 @@ async function seasonChanged() {
   status('Loading season…');
   for (const id of ['q', 'team', 'position']) $(id).disabled = true;
   try {
-    roster = await get('/api/seasons/' + $('season').value + '/players', signal);
+    roster = await get('/api/v1/seasons/' + $('season').value + '/players', signal);
     roster.sort((a, b) => rank(a) - rank(b) || a.playerName.localeCompare(b.playerName));
     for (const id of ['position', 'team']) {
       const items = new Set(roster.map((p) => p[id]).filter(Boolean));
@@ -334,7 +334,7 @@ async function choose(player, preserve = false) {
   if ($('beforeWeek').value) params.set('beforeWeek', $('beforeWeek').value);
   if (replaying()) params.set('includeActual', 'true');
   try {
-    const base = '/api/players/' + encodeURIComponent(player.playerId);
+    const base = '/api/v1/players/' + encodeURIComponent(player.playerId);
     const week = $('beforeWeek').value;
     let matchup;
     if (week) {
@@ -463,7 +463,7 @@ async function loadWeekly(page = 0) {
   });
   $('weekStatus').textContent = 'Checking Week ' + week + '…';
   try {
-    const data = await get('/api/signals?' + params, signal);
+    const data = await get('/api/v1/signals?' + params, signal);
     if (signal.aborted) return;
     currentPage = page;
     $('weekStatus').textContent = data.total
@@ -563,7 +563,7 @@ async function loadSplit() {
   $('splitWarnings').textContent = $('splitActual').textContent = '';
   $('splitWeeks').textContent = 'Checking shared games…';
   const params = new URLSearchParams({ season: report.season, without });
-  const base = '/api/players/' + encodeURIComponent(report.playerId);
+  const base = '/api/v1/players/' + encodeURIComponent(report.playerId);
   if (report.cutoffWeek) params.set('week', report.cutoffWeek);
   if (replaying()) params.set('includeActual', 'true');
   try {
@@ -936,7 +936,7 @@ for (const button of $('windows').children)
   };
 
 try {
-  const seasons = await get('/api/seasons');
+  const seasons = await get('/api/v1/seasons');
   if (!seasons.length) throw new Error('No seasons loaded yet');
   options('season', seasons);
   // Prefer the most recent past season so a partial import does not open an empty roster.

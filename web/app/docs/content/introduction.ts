@@ -22,7 +22,7 @@ export default {
         {
           title: "Get a receiving log",
           about: "Every game, plus season totals",
-          path: "/players/00-0036963/receiving?season=2025&fullSeason=true",
+          path: "/players/00-0036963/stats?season=2025&fullSeason=true",
           response: `{
   "playerName": "Amon-Ra St. Brown",
   "sampleSize": 17,
@@ -33,7 +33,7 @@ export default {
         {
           title: "Get trends before Week 6",
           about: "Season, last 3 and last 5 games",
-          path: "/players/00-0036963/trends?season=2025&beforeWeek=6",
+          path: "/players/00-0036963/stats?season=2025&beforeWeek=6",
           response: `{
   "sampleSize": 5,
   "trends": {

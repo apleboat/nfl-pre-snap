@@ -41,9 +41,9 @@ class PlayerStatsIT {
 
     @Test
     void countsAppearancesIncludingZeroProductionAndSkipsByes() throws Exception {
-        mvc.perform(get("/api/players?name=testrunner")).andExpect(status().isOk())
+        mvc.perform(get("/api/v1/players?name=testrunner")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].playerId").value("stats-test"));
-        mvc.perform(get("/api/players/stats-test/trends?season=2023&week=8"))
+        mvc.perform(get("/api/v1/players/stats-test/stats?season=2023&week=8"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sampleSize").value(6))
                 .andExpect(jsonPath("$.games[4].week").value(6))
@@ -68,14 +68,14 @@ class PlayerStatsIT {
                     ('order-3','Zyxorder Clark',2026), ('order-4','Zyxorder Aaron',NULL),
                     ('order-5','Zyxorder Allen',2025)
                 """);
-        mvc.perform(get("/api/players?name=zyxorder")).andExpect(status().isOk())
+        mvc.perform(get("/api/v1/players?name=zyxorder")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].playerId").value(
                         org.hamcrest.Matchers.contains("order-3", "order-5", "order-2", "order-1", "order-4")));
     }
 
     @Test
     void currentWeekFollowsTheSchedule() throws Exception {
-        mvc.perform(get("/api/seasons/current")).andExpect(status().isOk())
+        mvc.perform(get("/api/v1/seasons/current")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.season").value(org.hamcrest.Matchers.nullValue()))
                 .andExpect(jsonPath("$.week").value(org.hamcrest.Matchers.nullValue()));
         // Week 3 has a game that was moved to the Tuesday after Week 17.
@@ -103,11 +103,11 @@ class PlayerStatsIT {
     @Test
     void exposesSeasonDirectoryAndPositionSpecificBoxScores() throws Exception {
         db.update("UPDATE nfl.player_week SET def_sacks=1.5, fg_made=2, pt_yards=180, passing_epa=-3.2 WHERE player_id='stats-test' AND week=1");
-        mvc.perform(get("/api/seasons")).andExpect(jsonPath("$[0]").value(2023));
-        mvc.perform(get("/api/seasons/2023/players"))
+        mvc.perform(get("/api/v1/seasons")).andExpect(jsonPath("$[0]").value(2023));
+        mvc.perform(get("/api/v1/seasons/2023/players"))
                 .andExpect(jsonPath("$[0].playerId").value("stats-test"))
                 .andExpect(jsonPath("$.length()").value(1));
-        mvc.perform(get("/api/players/stats-test/stats?season=2023&week=7"))
+        mvc.perform(get("/api/v1/players/stats-test/stats?season=2023&week=7"))
                 .andExpect(jsonPath("$.games[0].boxScore.def_sacks").value(1.5))
                 .andExpect(jsonPath("$.games[0].boxScore.fg_made").value(2))
                 .andExpect(jsonPath("$.games[0].boxScore.pt_yards").value(180))
@@ -117,7 +117,7 @@ class PlayerStatsIT {
     }
 
     private String response(int week) throws Exception {
-        return mvc.perform(get("/api/players/stats-test/stats?season=2023&beforeWeek=" + week))
+        return mvc.perform(get("/api/v1/players/stats-test/stats?season=2023&beforeWeek=" + week))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
     }
 
@@ -140,7 +140,7 @@ class PlayerStatsIT {
         db.update("UPDATE nfl.player_week SET passing_yards=-10 WHERE player_id='stats-test' AND week>=8");
         assertThat(response(8)).isEqualTo(before);
         assertThat(response(1)).isEqualTo(empty);
-        mvc.perform(get("/api/players/stats-test/stats?season=2022"))
+        mvc.perform(get("/api/v1/players/stats-test/stats?season=2022"))
                 .andExpect(jsonPath("$.sampleSize").value(1))
                 .andExpect(jsonPath("$.trends.season.passing.yards").value(9999))
                 .andExpect(jsonPath("$.totals.healthySnapAvg").doesNotExist())
@@ -149,14 +149,14 @@ class PlayerStatsIT {
 
     @Test
     void earlyWeeksUseOnlyAvailableGames() throws Exception {
-        mvc.perform(get("/api/players/stats-test/stats?season=2023&week=1"))
+        mvc.perform(get("/api/v1/players/stats-test/stats?season=2023&week=1"))
                 .andExpect(jsonPath("$.sampleSize").value(0))
                 .andExpect(jsonPath("$.trends.last3.passing.yardsPerGame").doesNotExist())
                 .andExpect(jsonPath("$.warnings").isNotEmpty());
-        mvc.perform(get("/api/players/stats-test/trends?season=2023&week=4"))
+        mvc.perform(get("/api/v1/players/stats-test/stats?season=2023&week=4"))
                 .andExpect(jsonPath("$.trends.last5.sampleSize").value(2))
                 .andExpect(jsonPath("$.trends.last5.passing.yardsPerGame").value(150.0));
-        mvc.perform(get("/api/players/stats-test/stats?week=2&beforeWeek=3"))
+        mvc.perform(get("/api/v1/players/stats-test/stats?week=2&beforeWeek=3"))
                 .andExpect(status().isBadRequest());
     }
 }

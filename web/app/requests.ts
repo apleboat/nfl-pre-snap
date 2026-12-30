@@ -2,9 +2,6 @@ export const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
 /** The hosted API, as every code sample shows it. */
 export const publicApi = "https://api.presnap.dev";
 
-/** Where a request such as "/api/v1/seasons" goes. shortcut: the engine still answers under /api, so drop the replace once it serves /api/v1. */
-export const liveUrl = (path: string) => `${apiUrl}${path.replace("/api/v1/", "/api/")}`;
-
 export const requests = [
   {
     label: "Player search",
@@ -17,10 +14,10 @@ export const requests = [
   },
   {
     label: "Receiving log",
-    path: "/api/v1/players/00-0036963/receiving",
+    path: "/api/v1/players/00-0036963/stats",
     title: "Get the receiving log",
     detail: "Use the receivingLogUrl from the result.",
-    endpoint: "/api/v1/players/{playerId}/receiving",
+    endpoint: "/api/v1/players/{playerId}/stats",
     description: "Get season totals and weekly stats",
     docs: "/docs/api/player-stats",
   },

@@ -3,11 +3,9 @@ package com.presnap.engine.matchup;
 import io.swagger.v3.oas.annotations.Operation;
 import java.util.List;
 
+import com.presnap.engine.ApiException;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -15,9 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * GET /api/players/{playerId}/matchup?season=2025&week=10&includeActual=true
- * GET /api/teams/{team}/players?season=2025&week=10
- * GET /api/teams/{team}/defense?season=2025&beforeWeek=10
+ * GET /api/v1/players/{playerId}/matchup?season=2025&week=10&includeActual=true
+ * GET /api/v1/teams/{team}/players?season=2025&week=10
+ * GET /api/v1/teams/{team}/defense?season=2025&beforeWeek=10
  */
 @RestController
 @Profile("!fixture")
@@ -31,7 +29,7 @@ class MatchupController {
     }
 
     @Operation(tags = "Matchups", summary = "Preview a player against the scheduled defense")
-    @GetMapping("/api/players/{playerId}/matchup")
+    @GetMapping("/api/v1/players/{playerId}/matchup")
     Replay<Matchup> matchup(@PathVariable String playerId, @RequestParam int season, @RequestParam int week,
                             @RequestParam(required = false) String without,
                             @RequestParam(defaultValue = "false") boolean includeActual) {
@@ -43,7 +41,7 @@ class MatchupController {
     private Matchup pregame(String playerId, int season, int week, String without) {
         requireWeek(season, week);
         return service.matchup(playerId, season, week, without)
-                .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "Unknown player " + playerId));
+                .orElseThrow(() -> notFound("PLAYER_NOT_FOUND", "Unknown player " + playerId));
     }
 
     record SimilarReport(String playerId, String playerName, int season, int week, Matchup.Status status,
@@ -51,7 +49,7 @@ class MatchupController {
                          SimilarMatchups similarMatchups, List<String> warnings) {}
 
     @Operation(tags = "Matchups", summary = "Find earlier games against similar defenses")
-    @GetMapping("/api/players/{playerId}/similar-matchups")
+    @GetMapping("/api/v1/players/{playerId}/similar-matchups")
     Replay<SimilarReport> similar(@PathVariable String playerId, @RequestParam int season, @RequestParam int week,
                                   @RequestParam(defaultValue = "false") boolean includeActual) {
         var m = pregame(playerId, season, week, null);
@@ -63,49 +61,44 @@ class MatchupController {
     record SeasonReplay(String playerId, int season, List<Replay<Matchup>> weeks) {}
 
     @Operation(tags = "Replay", summary = "Rebuild each week of a season using only earlier games")
-    @GetMapping("/api/players/{playerId}/replay")
+    @GetMapping("/api/v1/players/{playerId}/replay")
     SeasonReplay season(@PathVariable String playerId, @RequestParam int season,
                         @RequestParam(defaultValue = "false") boolean includeActual) {
+        if (!service.seasonExists(season)) throw notFound("SEASON_NOT_FOUND", "No schedule for season " + season);
         var weeks = service.season(playerId, season);
-        if (weeks.isEmpty()) throw error(HttpStatus.NOT_FOUND, "Unknown player or season");
+        if (weeks.isEmpty()) throw notFound("PLAYER_NOT_FOUND", "Unknown player " + playerId);
         return new SeasonReplay(playerId, season, replays.attach(season, weeks, includeActual,
                 m -> ReplayService.Request.from(m.player())));
     }
 
     @Operation(tags = "Players", summary = "List players for a team and season")
-    @GetMapping("/api/teams/{team}/players")
+    @GetMapping("/api/v1/teams/{team}/players")
     List<TeamPlayerRepository.TeamPlayer> players(@PathVariable String team, @RequestParam int season,
                                                   @RequestParam(required = false) Integer week) {
         requireWeek(season, week == null ? 1 : week);
         return service.teamPlayers(team, season, week)
-                .orElseThrow(() -> error(HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> notFound("TEAM_NOT_FOUND",
                         "No " + season + " schedule for team " + team));
     }
 
     @Operation(tags = "Matchups", summary = "Review defensive results before a given week")
-    @GetMapping("/api/teams/{team}/defense")
+    @GetMapping("/api/v1/teams/{team}/defense")
     DefenseLog defense(@PathVariable String team, @RequestParam int season, @RequestParam int beforeWeek) {
         requireWeek(season, beforeWeek);
         return service.defense(team, season, beforeWeek)
-                .orElseThrow(() -> error(HttpStatus.NOT_FOUND,
+                .orElseThrow(() -> notFound("TEAM_NOT_FOUND",
                         "No " + season + " schedule for team " + team));
     }
 
     private void requireWeek(int season, int week) {
-        if (week < 1 || week > 18) throw error(HttpStatus.BAD_REQUEST, "Week must be 1–18");
+        if (week < 1 || week > 18) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Week must be 1–18");
         // Seasons before 2021 end at week 17. That is not a bye.
         if (!service.weekExists(season, week)) {
-            throw error(HttpStatus.NOT_FOUND, "No regular-season schedule for " + season + " week " + week);
+            throw notFound("WEEK_NOT_FOUND", "No regular-season schedule for " + season + " week " + week);
         }
     }
 
-    private static ResponseStatusException error(HttpStatus status, String reason) {
-        return new ResponseStatusException(status, reason);
-    }
-
-    /** Spring hides the reason by default. Return it so callers can tell the cases apart. */
-    @ExceptionHandler
-    ResponseEntity<ProblemDetail> explain(ResponseStatusException e) {
-        return ResponseEntity.of(e.getBody()).build();
+    private static ApiException notFound(String code, String detail) {
+        return new ApiException(HttpStatus.NOT_FOUND, code, detail);
     }
 }

@@ -30,7 +30,7 @@ public class PlayerSearchService {
                         row.playerName(),
                         row.position(),
                         row.team(),
-                        "/api/players/" + row.playerId() + "/receiving"))
+                        "/api/v1/players/" + row.playerId() + "/stats"))
                 .toList();
     }
 

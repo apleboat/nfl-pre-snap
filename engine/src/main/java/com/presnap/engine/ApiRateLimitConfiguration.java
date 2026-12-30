@@ -1,6 +1,5 @@
 package com.presnap.engine;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -8,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -30,16 +30,13 @@ class ApiRateLimitConfiguration implements WebMvcConfigurer, HandlerInterceptor 
     }
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
-            throws IOException {
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         // Only Tomcat resolves proxy headers, using the configured proxy allowlist.
         long retry = retryAfter(request.getRemoteAddr(), System.currentTimeMillis() / 1000);
         if (retry == 0) return true;
-        response.setStatus(429);
         response.setHeader("Retry-After", Long.toString(retry));
-        response.setContentType("application/json");
-        response.getWriter().write("{\"error\":\"Too many requests. Please try again in " + retry + " seconds.\"}");
-        return false;
+        throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMIT_EXCEEDED",
+                "Try again in " + retry + (retry == 1 ? " second." : " seconds."));
     }
 
     synchronized long retryAfter(String address, long seconds) {

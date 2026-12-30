@@ -27,7 +27,7 @@ class ProxyRateLimitTests {
     }
 
     private int ping(String chain) throws Exception {
-        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/ping"))
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/players?name=zzz"))
                 .header("X-Forwarded-For", chain).build();
         return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
     }

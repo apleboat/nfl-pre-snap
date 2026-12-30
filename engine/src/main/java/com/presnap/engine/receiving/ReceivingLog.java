@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.presnap.engine.matchup.TeammateAbsence;
 
 /**
- * The response body for GET /api/players/{playerId}/receiving.
+ * The response body for GET /api/v1/players/{playerId}/receiving.
  * Player details once at the top, season totals, then one entry per game.
  */
 public record ReceivingLog(

@@ -65,7 +65,7 @@ An unknown ID returns 404. Selecting yourself or a player with no documented sha
 ## 7. Check it locally
 
 ```sh
-base=http://localhost:8080/api/players/00-0036252
+base=http://localhost:8080/api/v1/players/00-0036252
 curl "$base/stats?season=2023&beforeWeek=12"
 curl "$base/stats?season=2023&beforeWeek=12&without=00-0035289"
 curl "$base/teammate-absence?season=2023&week=12&without=00-0035289"

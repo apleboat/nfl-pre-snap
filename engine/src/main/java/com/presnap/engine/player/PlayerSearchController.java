@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * GET /api/players?name=amon
+ * GET /api/v1/players?name=amon
  *
  * Returns a JSON list of matching players. No match is an empty list, not a
  * 404: a search that finds nothing is still a successful search.
@@ -23,7 +23,7 @@ class PlayerSearchController {
     }
 
     @Operation(tags = "Players", summary = "Search players by name")
-    @GetMapping("/api/players")
+    @GetMapping("/api/v1/players")
     List<PlayerSummary> search(@RequestParam(required = false) String name) {
         return service.search(name);
     }

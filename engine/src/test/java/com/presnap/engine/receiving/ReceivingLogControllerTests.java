@@ -25,7 +25,7 @@ class ReceivingLogControllerTests {
 
     @Test
     void returnsWeeklyLogWithSeasonTotals() {
-        assertThat(mvc.get().uri("/api/players/{id}/receiving", ST_BROWN))
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats", ST_BROWN))
                 .hasStatusOk()
                 .bodyJson()
                 .satisfies(json -> {
@@ -41,7 +41,7 @@ class ReceivingLogControllerTests {
 
     @Test
     void beforeWeekTenSkipsTheByeAndHidesAllLaterResultsAndWarnings() {
-        assertThat(mvc.get().uri("/api/players/{id}/receiving?beforeWeek=10", ST_BROWN))
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats?beforeWeek=10", ST_BROWN))
                 .hasStatusOk().bodyJson().satisfies(json -> {
                     assertThat(json).extractingPath("$.cutoffWeek").isEqualTo(10);
                     assertThat(json).extractingPath("$.sampleSize").isEqualTo(8);
@@ -62,7 +62,7 @@ class ReceivingLogControllerTests {
 
     @Test
     void weekOneHasNoGamesOrAverages() {
-        assertThat(mvc.get().uri("/api/players/{id}/receiving?beforeWeek=1", ST_BROWN))
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats?beforeWeek=1", ST_BROWN))
                 .hasStatusOk().bodyJson().satisfies(json -> {
                     assertThat(json).extractingPath("$.sampleSize").isEqualTo(0);
                     assertThat(json).extractingPath("$.games").asArray().isEmpty();
@@ -74,16 +74,16 @@ class ReceivingLogControllerTests {
 
     @Test
     void smallSampleWarningStopsAtFourGames() {
-        assertThat(mvc.get().uri("/api/players/{id}/receiving?beforeWeek=4", ST_BROWN))
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats?beforeWeek=4", ST_BROWN))
                 .hasStatusOk().bodyJson().extractingPath("$.caveats[0]").asString().contains("Small sample");
-        assertThat(mvc.get().uri("/api/players/{id}/receiving?beforeWeek=5", ST_BROWN))
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats?beforeWeek=5", ST_BROWN))
                 .hasStatusOk().bodyJson().extractingPath("$.caveats").asArray().isEmpty();
     }
 
     @Test
     void invalidWeekReturns400() {
         for (String week : new String[]{"0", "19", "abc"}) {
-            assertThat(mvc.get().uri("/api/players/{id}/receiving?beforeWeek={week}", ST_BROWN, week))
+            assertThat(mvc.get().uri("/api/v1/players/{id}/stats?beforeWeek={week}", ST_BROWN, week))
                     .hasStatus(HttpStatus.BAD_REQUEST);
         }
     }
@@ -91,7 +91,7 @@ class ReceivingLogControllerTests {
     @Test
     void includesSnapShareForEachGame() {
         // Week 13: St. Brown left early and played 6% of offensive snaps.
-        assertThat(mvc.get().uri("/api/players/{id}/receiving", ST_BROWN))
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats", ST_BROWN))
                 .hasStatusOk()
                 .bodyJson()
                 .satisfies(json -> {
@@ -109,28 +109,28 @@ class ReceivingLogControllerTests {
     @Test
     void actualResultIsAbsentUnlessRequestedAndNeedsAWeek() {
         for (String query : new String[]{"", "?beforeWeek=10", "?beforeWeek=10&includeActual=false"}) {
-            assertThat(mvc.get().uri("/api/players/" + ST_BROWN + "/stats" + query))
+            assertThat(mvc.get().uri("/api/v1/players/" + ST_BROWN + "/stats" + query))
                     .hasStatusOk().bodyJson().doesNotHavePath("$.actual");
         }
-        assertThat(mvc.get().uri("/api/players/{id}/stats?includeActual=true", ST_BROWN))
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats?includeActual=true", ST_BROWN))
                 .hasStatus(HttpStatus.BAD_REQUEST);
     }
 
     @Test
     void unknownPlayerReturns404() {
-        assertThat(mvc.get().uri("/api/players/{id}/receiving", "00-0000000"))
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats", "00-0000000"))
                 .hasStatus(HttpStatus.NOT_FOUND);
     }
 
     @Test
     void knownPlayerWithoutGamesHasAnEmptyWindow() {
-        assertThat(mvc.get().uri("/api/players/{id}/receiving?season=2024", ST_BROWN))
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats?season=2024", ST_BROWN))
                 .hasStatusOk().bodyJson().extractingPath("$.sampleSize").isEqualTo(0);
     }
 
     @Test
     void nonNumericSeasonReturns400() {
-        assertThat(mvc.get().uri("/api/players/{id}/receiving?season=abc", ST_BROWN))
+        assertThat(mvc.get().uri("/api/v1/players/{id}/stats?season=abc", ST_BROWN))
                 .hasStatus(HttpStatus.BAD_REQUEST);
     }
 }

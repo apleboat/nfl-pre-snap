@@ -34,10 +34,9 @@ flowchart TD
     H --> W
 
     subgraph engine["engine/ (Java, Spring Boot), port 8080"]
-        P["PingController<br/>GET /api/ping"]
         A["Actuator<br/>GET /actuator/health"]
-        RC["ReceivingLogController<br/>GET /api/players/{id}/stats, trends, receiving, teammate-absence"]
-        PC["PlayerSearchController<br/>GET /api/players?name="]
+        RC["ReceivingLogController<br/>GET /api/v1/players/{id}/stats, teammate-absence"]
+        PC["PlayerSearchController<br/>GET /api/v1/players?name="]
         PS[PlayerSearchService]
         UI["static/index.html<br/>research page at /"]
         RS[ReceivingLogService]
@@ -45,14 +44,14 @@ flowchart TD
         CSV[("receiving_2025_sample.csv<br/>bundled resource")]
         RC --> RS --> RR --> NFL
         PC --> PS --> RR
-        MC["MatchupController<br/>GET /api/players/{id}/matchup, /similar-matchups and /replay<br/>GET /api/teams/{team}/defense and /players"]
+        MC["MatchupController<br/>GET /api/v1/players/{id}/matchup, /similar-matchups and /replay<br/>GET /api/v1/teams/{team}/defense and /players"]
         MC --> MS[MatchupService] --> MR[MatchupRepository] --> NFL
         MS --> RS
         MS --> TPR[TeamPlayerRepository] --> NFL
-        SDC["SeasonDirectoryController<br/>GET /api/seasons, /api/seasons/current and /api/seasons/{season}/players"] --> TPR
+        SDC["SeasonDirectoryController<br/>GET /api/v1/seasons, /api/v1/seasons/current and /api/v1/seasons/{season}/players"] --> TPR
         MS --> SMR[SimilarMatchupRepository] --> NFL
         MS --> SM[SimilarMatchups] --> S
-        WC["WeeklySignalController<br/>GET /api/signals"]
+        WC["WeeklySignalController<br/>GET /api/v1/signals"]
         WC & RS --> SR[SignalRepository] --> NFL
         WC & RS --> SB[SignalBoard] --> S[Signal]
         RC & MC & WC -->|after pregame, if requested| RP[ReplayService]
@@ -102,8 +101,8 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | --- | --- |
 | `pom.xml` | Dependencies and build (Maven) |
 | `src/main/java/com/presnap/engine/EngineApplication.java` | Starts the server |
-| `src/main/java/com/presnap/engine/PingController.java` | `GET /api/ping` returns `{"app":"presnap-engine"}` |
-| `src/main/java/com/presnap/engine/receiving/ReceivingLogController.java` | `GET /api/players/{playerId}/receiving?season=2025&beforeWeek=10` with optional week cutoff, also serves /stats and /trends |
+| `src/main/java/com/presnap/engine/ApiErrorHandler.java`, `ApiException.java` | Give every error one RFC 9457 body with a `code`. See [errors](public-api.md#5-read-an-error) |
+| `src/main/java/com/presnap/engine/receiving/ReceivingLogController.java` | `GET /api/v1/players/{playerId}/stats?season=2025&beforeWeek=10` with optional week cutoff |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLogService.java` | Uses filtered games to calculate totals, averages and caveats |
 | `src/main/java/com/presnap/engine/player/PostgresPlayerRepository.java` | Queries the player directory and joins earlier box scores with appearances |
 | `src/main/java/com/presnap/engine/receiving/Trends.java` | Calculates season, last-three and last-five windows |
@@ -114,21 +113,21 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/main/java/com/presnap/engine/receiving/Signal.java` | Flags notable changes in the last three games with fixed rules. See [player signals](signals.md) |
 | `src/main/java/com/presnap/engine/receiving/SignalRepository.java` | Reads regular-season appearances, explicit zero snaps and recorded passing pairs before the cutoff in two bulk queries |
 | `src/main/java/com/presnap/engine/receiving/SignalBoard.java` | Matches shared games, checks teammate and quarterback context and produces the same pregame summary for stats and matchups |
-| `src/main/java/com/presnap/engine/receiving/WeeklySignalController.java` | Filters, ranks and pages GET /api/signals, expanding teammate detail for the requested page |
+| `src/main/java/com/presnap/engine/receiving/WeeklySignalController.java` | Filters, ranks and pages GET /api/v1/signals, expanding teammate detail for the requested page |
 | `src/main/java/com/presnap/engine/matchup/SimilarMatchupRepository.java` | Bulk read of same-season appearances and schedule opponents before the cutoff |
 | `src/main/java/com/presnap/engine/matchup/SimilarMatchups.java` | Ranks comparable workloads and summarizes earlier games against the defense. See [similar matchups](similar-matchups.md) |
 | `src/test/java/com/presnap/engine/matchup/SimilarMatchupsTests.java`, `MatchupIT.java` | Check distance, sample counts, trades, missing values and both historical cutoffs |
-| `src/main/java/com/presnap/engine/matchup/MatchupController.java` | `GET /api/players/{playerId}/matchup?season=2025&week=10` and `GET /api/teams/{team}/defense?season=2025&beforeWeek=10`. See the [matchup walkthrough](matchups.md) |
+| `src/main/java/com/presnap/engine/matchup/MatchupController.java` | `GET /api/v1/players/{playerId}/matchup?season=2025&week=10` and `GET /api/v1/teams/{team}/defense?season=2025&beforeWeek=10`. See the [matchup walkthrough](matchups.md) |
 | `src/main/java/com/presnap/engine/matchup/MatchupService.java` | Combines the opponent, its defense and the player's stats; handles byes and warnings |
 | `src/main/java/com/presnap/engine/matchup/MatchupRepository.java` | Finds the player's team, the scheduled opponent and the defense's earlier games |
-| `src/main/java/com/presnap/engine/matchup/TeamPlayerRepository.java` | Puts each player on their latest team before the cutoff and adds up earlier targets. Serves `GET /api/teams/{team}/players?season=2025&week=10` and the single player lookup `GET /api/seasons/{season}/players?playerId=...&week=10`. Without `week`, both cover the whole season |
+| `src/main/java/com/presnap/engine/matchup/TeamPlayerRepository.java` | Puts each player on their latest team before the cutoff and adds up earlier targets. Serves `GET /api/v1/teams/{team}/players?season=2025&week=10` and the single player lookup `GET /api/v1/seasons/{season}/players?playerId=...&week=10`. Without `week`, both cover the whole season |
 | `src/main/java/com/presnap/engine/matchup/ReplayService.java`, `ReplayRepository.java` | Look up the selected week's result when `includeActual=true`. Pregame code never calls them. See [replay](replay.md) |
 | `src/main/java/com/presnap/engine/matchup/ReplayComparison.java`, `ReplayOutcomes.java` | Compare nullable game values with earlier averages and describe signal, teammate and connection results |
 | `src/test/java/com/presnap/engine/matchup/ReplayComparisonTests.java`, `ReplayIT.java` | Test comparison rules, attendance statuses and season replay isolation |
 | `src/main/java/com/presnap/engine/matchup/Replay.java`, `ActualResult.java` | Put the finished pregame response and the actual result side by side in the JSON |
 | `src/main/java/com/presnap/engine/matchup/TeamCodes.java` | Maps old and alternate team codes to the current one |
-| `src/main/java/com/presnap/engine/player/SeasonDirectoryController.java` | `GET /api/seasons` lists the seasons with data, `GET /api/seasons/{season}/players` lists everyone in one, and `GET /api/seasons/current` returns the week being played now, from the dates in `nfl.schedules`. See the [week picker](playground.md#the-week-being-played-now) |
-| `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players, most recent last season first and then by name (empty list if none, every player if no name) |
+| `src/main/java/com/presnap/engine/player/SeasonDirectoryController.java` | `GET /api/v1/seasons` lists the seasons with data, `GET /api/v1/seasons/{season}/players` lists everyone in one, and `GET /api/v1/seasons/current` returns the week being played now, from the dates in `nfl.schedules`. See the [week picker](playground.md#the-week-being-played-now) |
+| `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/v1/players?name=amon`; returns matching players, most recent last season first and then by name (empty list if none, every player if no name) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |
 | `src/main/java/com/presnap/engine/receiving/ReceivingLog.java` | Records for the JSON response |
@@ -149,7 +148,7 @@ Sample player IDs: `00-0038543` Jaxon Smith-Njigba, `00-0039075` Puka Nacua, `00
 
 The research page can replay what was available before a week. Single-week requests filter in PostgreSQL. Season replay loads the player history and signal sources once and filters each to weeks before each cutoff in Java. The controllers finish every pregame row before requesting any outcomes.
 
-1. Select **Before Week 10** and Amon-Ra St. Brown, or run `curl 'localhost:8080/api/players/00-0036963/receiving?beforeWeek=10'`. The controller accepts weeks 1–18. Omitting the parameter gives the full season with `cutoffWeek: null` and `excludedFutureWeeks: []`.
+1. Select **Before Week 10** and Amon-Ra St. Brown, or run `curl 'localhost:8080/api/v1/players/00-0036963/stats?beforeWeek=10'`. The controller accepts weeks 1–18. Omitting the parameter gives the full season with `cutoffWeek: null` and `excludedFutureWeeks: []`.
 2. The repository selects games from the requested season with week < 10. The response has `cutoffWeek: 10`, `excludedFutureWeeks: [10,11,12,13,14,15,16,17,18]` (calendar weeks regardless of participation) and `sampleSize: 8` because Week 8 was a bye.
 3. The eight games total 635 yards. Both `totals.yardsPerGame` and `totals.healthySnapAvg` are 79.4. The latter includes only games with at least 50% offensive snaps. Snap share measures playing time and cannot establish health.
 4. Switch to **Full season**. The page displays each message from `caveats`. Week 13 (6% snaps, zero yards) counts toward 82.4 raw yards per game but drops out of the 87.6 high-snap average.
@@ -159,7 +158,7 @@ The sample was checked against 2025 PFR snap counts: every regular-season game w
 
 Actuator checks PostgreSQL through the existing JDBC data source at `GET /actuator/health`. Only the status is public. The offline fixture has no database.
 
-For `/api/**`, Tomcat resolves the client address, the CORS filter checks browser origins, and `ApiRateLimitConfiguration` counts requests before MVC calls the controller. All API routes share one allowance per IP per engine process. Health and documentation stay available when the allowance runs out.
+For `/api/**`, Tomcat resolves the client address, the CORS filter checks browser origins, and `ApiRateLimitConfiguration` counts requests before MVC calls the controller. All API routes share one allowance per IP per engine process. `ApiErrorHandler` writes the error when any of these steps, or the controller, refuses or fails. Health and documentation stay available when the allowance runs out.
 
 `OpenApiConfiguration` adds metadata and examples to springdoc's controller scan. The [Swagger UI page](../engine/src/main/resources/static/swagger-ui.html) loads `/v3/api-docs` from the same server. See the [public API walkthrough](public-api.md) and [deployment settings](deployment.md#public-api-settings).
 
@@ -209,7 +208,7 @@ Once Spring Boot starts, press Ctrl+C to exit the log viewer, then open [the res
 
 ```sh
 curl --fail http://localhost:8080/actuator/health
-curl --fail 'http://localhost:8080/api/players?name=amon'
+curl --fail 'http://localhost:8080/api/v1/players?name=amon'
 docker compose down
 ```
 
@@ -237,8 +236,8 @@ With the server running, try these in another terminal.
 
 ```sh
 open http://localhost:8080/
-curl "localhost:8080/api/players?name=amon"
-curl localhost:8080/api/players/00-0036963/receiving
+curl "localhost:8080/api/v1/players?name=amon"
+curl localhost:8080/api/v1/players/00-0036963/stats
 ```
 
 ### Coming soon and development routes
@@ -281,7 +280,7 @@ The [docs site walkthrough](docs-site.md) follows a page from its address to the
 - **Pages:** `nav.ts` is the only list of pages. `[[...slug]]/page.tsx` serves all of them.
 - **Drawing:** `blocks.tsx`, `figures.tsx`, `code-block.tsx` and `examples.tsx`. `objects.tsx` draws the rows that open and close on the Objects page.
 - **Try it:** `try-it.tsx` sends a real request to `NEXT_PUBLIC_API_URL`. Sample code shows the planned `https://api.presnap.dev/api/v1` and an `X-API-Key` header.
-- **API address:** the site writes every path as `/api/v1/...`. The engine still answers under `/api`, so `liveUrl` in `requests.ts` removes `v1` before sending. Delete that step when the engine moves.
+- **API address:** the site writes every path as `/api/v1/...`. The browser adds `NEXT_PUBLIC_API_URL` in front and sends it as is.
 - **Search and copy:** `search-dialog.tsx` and `markdown.ts` read the same content files.
 
 ## Stack

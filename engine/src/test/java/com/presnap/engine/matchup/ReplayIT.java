@@ -24,8 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
 @AutoConfigureMockMvc
 @Transactional
 class ReplayIT {
-    private static final String STATS = "/api/players/replay/stats?season=2019&beforeWeek=";
-    private static final String MATCHUP = "/api/players/replay/matchup?season=2019&week=";
+    private static final String STATS = "/api/v1/players/replay/stats?season=2019&beforeWeek=";
+    private static final String MATCHUP = "/api/v1/players/replay/matchup?season=2019&week=";
     private static final String REPLAY = "&includeActual=true";
 
     @Autowired MockMvc mvc;
@@ -148,7 +148,7 @@ class ReplayIT {
 
     @Test
     void rejectsReplayWithoutAWeek() throws Exception {
-        mvc.perform(get("/api/players/replay/stats?season=2019" + REPLAY)).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/players/replay/stats?season=2019" + REPLAY)).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -172,7 +172,7 @@ class ReplayIT {
 
     @Test
     void seasonMatchesEverySingleWeekAndKeepsFutureResultsOut() throws Exception {
-        String url = "/api/players/replay/replay?season=2019";
+        String url = "/api/v1/players/replay/replay?season=2019";
         var json = tools.jackson.databind.json.JsonMapper.builder().build();
         String before = body(url);
         assertThat(before).doesNotContain("\"actual\"").isEqualTo(body(url + "&includeActual=false"));

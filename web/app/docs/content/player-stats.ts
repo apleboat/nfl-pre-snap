@@ -46,7 +46,6 @@ export default {
 }`,
   },
   blocks: [
-    { type: "text", text: "`/receiving` and `/trends` return the same response, so use whichever name reads best in your code." },
     { type: "section", title: "Path" },
     {
       type: "fields",

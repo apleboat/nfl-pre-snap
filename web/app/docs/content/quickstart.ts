@@ -14,13 +14,13 @@ export default {
     "name": "Amon-Ra St. Brown",
     "position": "WR",
     "team": "DET",
-    "receivingLogUrl": "/api/v1/players/00-0036963/receiving"
+    "receivingLogUrl": "/api/v1/players/00-0036963/stats"
   }
 ]` },
     { type: "section", title: "2. Get the receiving log", text: "Use the `playerId` from step 1, and add `fullSeason=true` for every game. You get his season totals and one entry per game." },
-    { type: "request", path: "/players/00-0036963/receiving?season=2025&fullSeason=true" },
+    { type: "request", path: "/players/00-0036963/stats?season=2025&fullSeason=true" },
     { type: "section", title: "3. Get trends before Week 6", text: "Add `beforeWeek` to stop the clock. The answer now uses Weeks 1 to 5 only." },
-    { type: "request", path: "/players/00-0036963/trends?season=2025&beforeWeek=6" },
+    { type: "request", path: "/players/00-0036963/stats?season=2025&beforeWeek=6" },
     { type: "code", status: "200 OK", code: `{
   "playerName": "Amon-Ra St. Brown",
   "cutoffWeek": 6,
@@ -40,8 +40,8 @@ KEY="X-API-Key: $PRESNAP_KEY"
 curl -H "$KEY" "$BASE/players?name=amon%20ra"
 # The answer has his playerId, 00-0036963
 
-curl -H "$KEY" "$BASE/players/00-0036963/receiving?season=2025&fullSeason=true"
-curl -H "$KEY" "$BASE/players/00-0036963/trends?season=2025&beforeWeek=6"`,
+curl -H "$KEY" "$BASE/players/00-0036963/stats?season=2025&fullSeason=true"
+curl -H "$KEY" "$BASE/players/00-0036963/stats?season=2025&beforeWeek=6"`,
       TypeScript: `const base = "https://api.presnap.dev/api/v1";
 const headers = { "X-API-Key": process.env.PRESNAP_KEY! };
 const get = (path: string) => fetch(base + path, { headers }).then((r) => r.json());
@@ -49,8 +49,8 @@ const get = (path: string) => fetch(base + path, { headers }).then((r) => r.json
 const [player] = await get("/players?name=amon%20ra");
 const id = player.playerId;
 
-const log = await get(\`/players/\${id}/receiving?season=2025&fullSeason=true\`);
-const before = await get(\`/players/\${id}/trends?season=2025&beforeWeek=6\`);
+const log = await get(\`/players/\${id}/stats?season=2025&fullSeason=true\`);
+const before = await get(\`/players/\${id}/stats?season=2025&beforeWeek=6\`);
 
 console.log(log.totals.receivingYards); // 1401
 console.log(before.trends.last3.receiving.yardsPerGame); // 82.3`,
@@ -65,8 +65,8 @@ def get(path):
 player = get("/players?name=amon%20ra")[0]
 id = player["playerId"]
 
-log = get(f"/players/{id}/receiving?season=2025&fullSeason=true")
-before = get(f"/players/{id}/trends?season=2025&beforeWeek=6")
+log = get(f"/players/{id}/stats?season=2025&fullSeason=true")
+before = get(f"/players/{id}/stats?season=2025&beforeWeek=6")
 
 print(log["totals"]["receivingYards"])  # 1401
 print(before["trends"]["last3"]["receiving"]["yardsPerGame"])  # 82.3`,
