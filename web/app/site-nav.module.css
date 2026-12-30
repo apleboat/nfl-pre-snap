@@ -1,10 +1,12 @@
 .header { border-bottom: 1px solid var(--line); }
-.bar { display: flex; align-items: center; justify-content: space-between; min-height: 83px; }
-.bar nav { display: flex; gap: 36px; font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
-.bar nav a { display: inline-flex; align-items: center; gap: 10px; height: 84px; border-bottom: 2px solid transparent; }
+.bar { display: flex; align-items: center; justify-content: space-between; min-height: 71px; }
+.bar nav { display: flex; align-items: center; gap: 32px; font-size: var(--ui); font-weight: 500; letter-spacing: -0.01em; }
+.bar nav a { display: inline-flex; align-items: center; gap: 10px; height: 71px; border-bottom: 2px solid transparent; }
 .bar nav a { position: relative; }
 .bar nav a::after { position: absolute; inset: 0 -4px; content: ""; }
 .bar nav a[aria-current] { color: var(--green); border-color: var(--green); }
+.bar nav .github { gap: 8px; height: 36px; padding: 0 16px 0 14px; border: 1px solid #304031; border-radius: 7px; background: #151c15; }
+.bar nav .github:hover { background: #223023; color: var(--ink); }
 .bar button { display: none; place-items: center; width: 48px; height: 48px; margin-right: -12px; }
 
 .bar > a { min-height: 44px; }
@@ -17,10 +19,10 @@
 .menu > nav a:not(:global(.action)) {
   display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
   height: 68px; border-bottom: 1px solid var(--line);
-  font-size: 22px; font-weight: 550; letter-spacing: -0.01em;
+  font-size: var(--ui); font-weight: 550; letter-spacing: -0.01em;
 }
 .menu > nav a[aria-current] { color: var(--green); }
-.menu > nav :global(.action) { width: 100%; min-height: 50px; margin-top: 10px; font-size: 16px; }
+.menu > nav :global(.action) { width: 100%; min-height: 50px; margin-top: 10px; font-size: var(--ui); }
 .menu > nav :global(.action):not(:global(.secondary)) { margin-top: auto; background: var(--ink); }
 
 @media (max-width: 760px) {

@@ -7,6 +7,31 @@
 }
 
 :root {
+  --headline: 44px;
+  --headline-line: 48px;
+  --title: 32px;
+  --title-line: 36px;
+  --medium: 24px;
+  --medium-line: 32px;
+  --lead: 15px;
+  --lead-line: 24px;
+  --card-line: 22px;
+  --ui: 14px;
+  --ui-line: 20px;
+  --secondary: 13px;
+  --secondary-line: 20px;
+  --docs-code-line: 21px;
+  --note: 12px;
+  --note-line: 16px;
+  --typed: var(--ui);
+  --docs-hero: var(--headline);
+  --docs-hero-line: var(--headline-line);
+  --result-title: var(--medium);
+  --result-line: var(--medium-line);
+  --number: var(--headline);
+  --number-line: var(--headline-line);
+  /* Decorative field paint in the stadium artwork. */
+  --yard-number: 56px;
   color-scheme: dark;
   --night: #050905;
   --ink: #edf2ec;
@@ -23,6 +48,7 @@
   --defense: #8462fa;
   --defense-text: #b3a1ff;
   --gutter: clamp(16px, 5vw, 64px);
+  --page-width: min(1184px, 100% - 2 * var(--gutter));
 }
 
 body {
@@ -71,7 +97,7 @@ section[id] {
   scroll-margin-top: 24px;
 }
 .page-width {
-  width: min(1184px, 100% - 2 * var(--gutter));
+  width: var(--page-width);
   margin-inline: auto;
 }
 
@@ -80,7 +106,7 @@ section[id] {
   align-items: center;
   flex-shrink: 0;
   justify-self: start;
-  width: 172px;
+  width: 144px;
   height: 36px;
 }
 .wordmark img {
@@ -93,11 +119,12 @@ section[id] {
   gap: 9px;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: 40px;
+  line-height: var(--ui-line);
   padding: 8px 14px;
   border-radius: 7px;
   white-space: nowrap;
-  font-size: 15px;
+  font-size: var(--ui);
   font-weight: 550;
   letter-spacing: -0.02em;
   color: var(--night);
@@ -137,7 +164,7 @@ section[id] {
 .eyebrow {
   color: var(--green);
   font:
-    15px/17px Silkscreen,
+    var(--ui)/var(--ui-line) Silkscreen,
     monospace;
   text-transform: uppercase;
 }
@@ -160,7 +187,7 @@ section[id] {
   border-radius: 8px;
   background: var(--ink);
   color: var(--night);
-  font-size: 15px;
+  font-size: var(--ui);
   font-weight: 550;
   transform: translateX(-50%);
 }
@@ -173,7 +200,13 @@ section[id] {
   min-width: 65px;
   white-space: nowrap;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--ui);
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --page-width: min(1184px, 100% - 16px);
+  }
 }
 
 @media (min-width: 1800px) {
@@ -195,11 +228,30 @@ section[id] {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --headline: 34px;
+    --headline-line: 36px;
+    --title: 30px;
+    --title-line: 34px;
+    --docs-hero: var(--title);
+    --docs-hero-line: var(--title-line);
+    --result-title: 20px;
+    --result-line: 28px;
+    --number: 40px;
+    --number-line: 44px;
+    --pair: 32px;
+    --pair-line: 36px;
+    --lead: 16px;
+    --card-line: 24px;
+    --typed: 16px;
+    --secondary-line: 21px;
+  }
+  .action { min-height: 44px; }
   .wordmark {
     width: min(42vw, 150px);
   }
   .eyebrow {
-    font-size: clamp(10px, 2.9vw, 15px);
+    font-size: var(--ui);
   }
   /* Enlarge the players on phones and keep the pass between their hands. */
   .quarterback,

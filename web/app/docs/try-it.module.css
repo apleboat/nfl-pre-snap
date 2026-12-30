@@ -5,22 +5,22 @@
 .tryIt pre { max-height: 780px; overflow-y: auto; }
 
 .title { display: flex; align-items: center; justify-content: space-between; height: 49px; padding: 0 20px; border-bottom: 1px solid var(--line); }
-.title h2 { font-size: 16px; font-weight: 550; line-height: 24px; }
-.title span { color: var(--muted); font-size: 14px; line-height: 20px; }
+.title h2 { font-size: var(--ui); font-weight: 550; line-height: var(--ui-line); }
+.title span { color: var(--muted); font-size: var(--ui); line-height: var(--ui-line); }
 
 .values { display: grid; gap: 12px; padding: 20px; }
 /* Each row holds one field, with its label on the left. */
-.values > div > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 44px; }
-.values > div > div > :is(label, span):first-child { color: #d3dcd2; font: 14px/22px var(--mono); letter-spacing: 0; }
+.values > div > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 36px; }
+.values > div > div > :is(label, span):first-child { color: #d3dcd2; font: var(--ui)/var(--ui-line) var(--mono); letter-spacing: 0; }
 .values :is(input, button[role="combobox"]) {
-  width: 100%; height: 44px; padding: 0 14px; border: 1px solid #4a5e4c; border-radius: 8px; background: #060b07; font-size: 15px;
+  width: 100%; height: 36px; padding: 0 14px; border: 1px solid #4a5e4c; border-radius: 8px; background: #060b07; font-size: var(--ui);
 }
 .values input::placeholder { color: var(--muted); opacity: 1; }
 .values input:hover { border-color: #6d7e6e; }
 .values input:focus-visible { border-color: var(--green); outline: 1px solid var(--green); outline-offset: 0; }
 .values > [data-bad] :is(input, button[role="combobox"]) { border-color: #ffb09a; }
-.values > div > p { margin-top: 6px; padding-left: 128px; color: #ffb09a; font-size: 14px; line-height: 20px; }
-.values > .problem { color: #ffb09a; font-size: 15px; line-height: 22px; }
+.values > div > p { margin-top: 6px; padding-left: 128px; color: #ffb09a; font-size: var(--ui); line-height: var(--ui-line); }
+.values > .problem { color: #ffb09a; font-size: var(--ui); line-height: var(--ui-line); }
 
 /* Drawn 44 by 24 inside a 44px tall target. */
 .switch { position: relative; width: 44px; height: 44px; }
@@ -30,8 +30,8 @@
 .switch[aria-checked="true"]::after { background: var(--night); translate: 20px; }
 
 .send {
-  display: flex; align-items: center; justify-content: center; gap: 9px; height: 46px; border-radius: 8px;
-  background: var(--green); color: var(--night); font-size: 16px; font-weight: 550;
+  display: flex; align-items: center; justify-content: center; gap: 9px; height: 40px; border-radius: 8px;
+  background: var(--green); color: var(--night); font-size: var(--ui); font-weight: 550;
 }
 .send:hover:not([aria-disabled="true"]) { filter: brightness(1.09); color: var(--night); }
 .send[aria-disabled="true"], .send[aria-disabled="true"]:hover { background: #1e3a20; color: var(--green); cursor: default; }
@@ -42,7 +42,8 @@
   .title { padding: 0 16px; }
   .values { padding: 16px; }
   /* Smaller text would make iPhones zoom in on the field. */
-  .values input { font-size: 16px; }
+  .values :is(input, button[role="combobox"]), .send { height: 44px; }
+  .values input { font-size: var(--typed); }
 }
 @media (prefers-reduced-motion: reduce) {
   .send[aria-disabled="true"] svg { animation: none; }

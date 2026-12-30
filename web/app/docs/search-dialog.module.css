@@ -4,14 +4,14 @@
 .box { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 6px 0 18px; border-bottom: 1px solid var(--line); }
 .box svg { flex: none; color: var(--soft); }
 /* The cursor and the box around it show the focus. */
-.box input { flex: 1; min-width: 0; height: 100%; background: none; font-size: 17px; outline: none; }
+.box input { flex: 1; min-width: 0; height: 100%; background: none; font-size: var(--ui); outline: none; }
 .box input::placeholder { color: var(--muted); opacity: 1; }
 .dialog > div:has(input:focus-visible) { border-color: var(--green); }
 .box button { display: grid; place-items: center; width: 44px; height: 44px; }
 .dialog ul { max-height: min(440px, 100dvh - 240px); padding: 6px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .dialog ul:empty { display: none; }
-.dialog li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 6px; font-size: 16px; line-height: 22px; cursor: pointer; }
-.dialog li small { flex: none; color: var(--muted); font-size: 14px; }
+.dialog li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 6px; font-size: var(--ui); line-height: var(--ui-line); cursor: pointer; }
+.dialog li small { flex: none; color: var(--muted); font-size: var(--ui); }
 .dialog li[aria-selected="true"] { background: #1e3a20; }
-.dialog p:not([role]) { padding: 18px; color: var(--soft); font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+.dialog p:not([role]) { padding: 18px; color: var(--soft); font-size: var(--ui); line-height: var(--ui-line); overflow-wrap: anywhere; }
 @media (max-width: 760px) { .dialog { margin-top: 10px; } }

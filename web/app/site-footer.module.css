@@ -1,14 +1,14 @@
 .footer { overflow: clip; border-top: 1px solid var(--line); color: var(--soft); letter-spacing: -0.01em; }
 .links { display: flex; justify-content: space-between; gap: 40px; padding: 72px 0 64px; }
-.links p { width: 250px; margin-top: 18px; font-size: 16px; line-height: 25px; }
+.links p { width: 250px; margin-top: 18px; font-size: var(--ui); line-height: var(--ui-line); }
 .columns { display: flex; }
-.columns nav { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 168px; font-size: 15px; line-height: 22px; }
+.columns nav { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 168px; font-size: var(--ui); line-height: var(--ui-line); }
 .columns nav:last-child { width: 104px; }
 .columns h2 { padding-bottom: 4px; color: var(--ink); font-weight: 550; }
 .columns a { position: relative; display: flex; align-items: center; height: 24px; }
 /* Widens the tap area into the space between links. */
 .columns a::after { position: absolute; inset: -6px -12px; content: ""; }
-.legal { padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: 14px; line-height: 22px; }
+.legal { padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: var(--ui); line-height: var(--ui-line); }
 .legal p + p { margin-top: 4px; color: var(--faint); }
 .wide, .narrow { display: block; background: #16391f; }
 .narrow { display: none; }
