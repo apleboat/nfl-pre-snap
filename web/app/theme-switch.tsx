@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { THEME_KEY, applyTheme, pageColors, themes, type Theme } from "./theme";
+import { THEME_KEY, applyTheme, defaultTheme, pageColors, themes, type Theme } from "./theme";
 import styles from "./theme-switch.module.css";
 
 const options = { light: { name: "Light", Icon: Sun }, dark: { name: "Dark", Icon: Moon }, system: { name: "System", Icon: Monitor } };
@@ -13,9 +13,9 @@ let unsaved: Theme | undefined; // Used when the browser blocks storage
 function read(): Theme {
   try {
     const saved = localStorage.getItem(THEME_KEY);
-    return unsaved ?? themes.find((theme) => theme === saved) ?? "system";
+    return unsaved ?? themes.find((theme) => theme === saved) ?? defaultTheme;
   } catch {
-    return unsaved ?? "system";
+    return unsaved ?? defaultTheme;
   }
 }
 
@@ -41,7 +41,7 @@ function subscribe(listener: () => void) {
 
 /** Real radio buttons, so one Tab reaches the group and the arrow keys move inside it. */
 export default function ThemeSwitch() {
-  const picked = useSyncExternalStore(subscribe, read, () => "system");
+  const picked = useSyncExternalStore(subscribe, read, () => defaultTheme);
 
   useEffect(() => {
     applyTheme(read(), pageColors);

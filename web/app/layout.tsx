@@ -7,13 +7,8 @@ import "@fontsource/silkscreen/latin-400.css";
 import { pageColors, themeScript } from "./theme";
 import "./globals.css";
 
-/** On System the browser picks one. A picked theme adds its own in theme.ts. */
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: pageColors.light },
-    { media: "(prefers-color-scheme: dark)", color: pageColors.dark },
-  ],
-};
+/** Dark is the default. Light and System add their own color in theme.ts. */
+export const viewport: Viewport = { themeColor: pageColors.dark };
 
 export const metadata: Metadata = {
   title: "PRESNAP",

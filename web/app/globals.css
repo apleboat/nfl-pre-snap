@@ -32,7 +32,7 @@
   --number-line: var(--headline-line);
   /* Decorative field paint in the stadium artwork. */
   --yard-number: 56px;
-  color-scheme: light dark;
+  color-scheme: dark;
   --mono: "Geist Mono Variable", monospace;
   --display: "Courbe Sans", monospace;
   --gutter: clamp(16px, 5vw, 64px);
@@ -227,9 +227,10 @@
   --switch-icon: light-dark(#55655a, #8b9a8b);
 }
 
-/* A picked theme wins over the device. The coming soon page has no light design. */
+/* Dark is the default. The coming soon page has no light design. */
 :root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"], :root:has(.always-dark) { color-scheme: dark; }
+:root[data-theme="system"] { color-scheme: light dark; }
+:root:has(.always-dark) { color-scheme: dark; }
 
 /* Grass that keeps its mowing stripes in daylight, where the page doesn't continue below the field. */
 .mown {

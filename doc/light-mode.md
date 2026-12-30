@@ -1,6 +1,6 @@
 # Light mode and footer walkthrough
 
-Visitors can now read the site in light, dark or the theme their device uses. The switch for it is in the new footer, which also links to every endpoint and says whether the API is working. The two were built together because the footer holds the switch. Later pages get both themes by using the same color variables, and a new page such as Privacy policy needs one line to appear in the footer.
+Visitors can read the site in light, dark or the theme their device uses. It starts in dark. The switch for it is in the new footer, which also links to every endpoint and says whether the API is working. The two were built together because the footer holds the switch. Later pages get both themes by using the same color variables, and a new page such as Privacy policy needs one line to appear in the footer.
 
 The coming soon page at `/` has no light design, so it is always dark.
 
@@ -28,7 +28,7 @@ Every color that changes is a **CSS variable** in [`globals.css`](../web/app/glo
 --panel: light-dark(#ffffff, #0d140e);
 ```
 
-**`light-dark()`** is a CSS function that holds both values. The browser picks one from `color-scheme`, a property that says which themes an element supports. On System it is `light dark`, so the device decides. A picked theme sets it to only one of the two. Changing one property therefore changes every color, and also the browser's own scrollbars and form controls.
+**`light-dark()`** is a CSS function that holds both values. The browser picks one from `color-scheme`, a property that says which themes an element supports. It is `dark` unless the visitor picks something else. Light sets it to `light`, and System sets it to `light dark`, so the device decides. Changing one property therefore changes every color, and also the browser's own scrollbars and form controls.
 
 In a CSS file, write `var(--panel)` and never a color. The exceptions are the coming soon page, players, helmets and jerseys, which look the same in both themes.
 
@@ -51,7 +51,7 @@ The drawings in `illustrations.tsx` use variables too, so there is one drawing f
 
 ## 5. Remember the choice without a flash
 
-The server doesn't know which theme a visitor picked, because the choice is in the browser's **local storage**. If React applied it, the page would show the wrong colors for a moment. So [`theme.ts`](../web/app/theme.ts) has a tiny script that `layout.tsx` puts in the page's head. The browser runs it before it draws anything. It sets `data-theme` on the page and adds the matching `theme-color`, which colors the browser's own bars on phones.
+The server doesn't know which theme a visitor picked, because the choice is in the browser's **local storage**. If React applied it, the page would show the wrong colors for a moment. So [`theme.ts`](../web/app/theme.ts) has a tiny script that `layout.tsx` puts in the page's head. The browser runs it before it draws anything. Dark needs no work, because the CSS starts there. For Light and System the script sets `data-theme` on the page and adds a light `theme-color`, which colors the browser's own bars on phones. To change the default, edit `defaultTheme` in `theme.ts`, the first `color-scheme` in `globals.css` and `themeColor` in `layout.tsx`, and let `applyTheme` skip the new default.
 
 React would normally warn that the page no longer matches what the server sent. `suppressHydrationWarning` on the `html` element allows this one difference. **Hydration** is the step where React takes over the HTML from the server.
 
