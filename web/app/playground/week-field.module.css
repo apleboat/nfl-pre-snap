@@ -22,7 +22,7 @@
 
 /* The sign sticks out above the field, so nothing here may clip it. */
 .field {
-  --s: 1.25px; --height: 80px; --feet: 54px; --hash: 6px; --top: calc(var(--feet) - 62 * var(--s));
+  --s: 1.25px; --wide: 96px; --height: 80px; --feet: 54px; --hash: 6px; --top: calc(var(--feet) - 62 * var(--s));
   --x: round(calc((var(--at) - 1) / 18 * 100%), 1px);
   --x-from: round(calc((var(--from) - 1) / 18 * 100%), 1px);
   position: relative; isolation: isolate; grid-column: 1 / -1; height: var(--height); margin-top: 32px;
@@ -54,25 +54,39 @@
 .weeks > [data-state="added"]:nth-child(odd) { --grass: var(--week-added); }
 .weeks > [data-state="dropped"] { --grass: var(--week-dropped-even); }
 .weeks > [data-state="dropped"]:nth-child(odd) { --grass: var(--week-dropped); }
+.weeks > [data-state="lost"] { --grass: var(--week-lost-even); --yard: var(--week-lost-line); color: var(--week-lost-text); }
+.weeks > [data-state="lost"]:nth-child(odd) { --grass: var(--week-lost); }
 .weeks > [data-locked] { color: var(--week-locked); cursor: not-allowed; }
 .weeks > [data-near] { font-size: var(--ui); }
 .weeks > [data-target] { color: var(--marker-text); font-size: var(--ui); font-weight: 700; }
+/* The week being played now */
+.weeks b { padding: 0 6px 0 5px; background: var(--ink); color: var(--panel); font-weight: 700; }
+.weeks > [data-target] b { background: var(--marker); color: #1b0e06; }
 .weeks > [data-split]:not(:first-child) { --line-top: 20px; --line-bottom: calc(var(--height) - 48px); }
 .weeks p {
   position: absolute; top: 14px; translate: -50%; pointer-events: none; white-space: nowrap;
   font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); letter-spacing: -0.02em;
 }
-.weeks p[data-unused] { color: var(--unused); }
+.weeks p[data-side="unused"] { color: var(--unused); }
+.weeks p[data-side="lost"] { color: var(--week-lost-text); }
 .weeks svg { position: absolute; top: calc(var(--feet) / 2); left: 50%; width: 12.5px; height: 17.5px; translate: -50% -43%; fill: var(--marker); }
 .weeks svg[data-left] { scale: -1 1; }
 
-.old, .line, .chain, .crew, .copy, .sign, .bubble { position: absolute; }
+.old, .line, .chain, .crew, .copy, .tag, .sign, .bubble { position: absolute; }
 .old, .line { top: 0; bottom: 0; background: var(--marker); }
 .old { left: var(--x-from); width: 2px; margin-left: -1px; opacity: .55; }
 .line { left: var(--x); width: calc(var(--s) * 2); margin-left: calc(var(--s) * -1); }
 .chain {
   top: calc(var(--feet) - var(--s)); right: calc(100% - max(var(--x), var(--x-from))); left: min(var(--x), var(--x-from)); height: var(--s);
   background: repeating-linear-gradient(90deg, var(--marker) 0 calc(var(--s) * 2), transparent 0 calc(var(--s) * 3));
+}
+
+/* During a season the other end of the chain is a white pole at the current week, and the chain stays out. */
+.field[data-live] .old { background: var(--ink); opacity: 1; }
+.field[data-live] .old[data-tagged] { top: calc(var(--top) - 4px); }
+.field[data-live] .chain {
+  top: calc(var(--feet) - 2px); height: 2px;
+  background: repeating-linear-gradient(90deg, var(--marker) 0 5px, transparent 0 7px);
 }
 
 /* The foot of the marker is at x 48 of 66, or 18 when the crew faces left. The crew ignores the pointer, so it can't start a hover.
@@ -91,11 +105,24 @@
 .copy { top: 0; left: calc(-26 * var(--s)); width: 100%; height: 100%; opacity: .28; clip-path: inset(calc(var(--top) * -1) 0 0); }
 .copy[data-far] { left: calc(-52 * var(--s)); opacity: .12; }
 
+/* "This week" stands on the pole. With the sign on the current week, it joins the sign.
+   Its width and the sign's are repeated in week-field.tsx, which works out whether both fit. */
+.tag {
+  --tag: 76px; --sign: clamp(-8px, calc(var(--x) - var(--wide) / 2), calc(100% - var(--wide) + 8px));
+  top: calc(var(--top) - 4px); left: calc(var(--x-from) - 1px); display: grid; place-items: center; width: var(--tag); height: 26px;
+  background: var(--ink); cursor: pointer; color: var(--panel); font-size: var(--secondary); font-weight: 600; line-height: var(--secondary-line); letter-spacing: -0.01em; white-space: nowrap;
+}
+.tag::before { position: absolute; inset: -14px 0 0; content: ""; }
+.tag[data-side="left"] { left: calc(var(--x-from) + 1px - var(--tag)); }
+.tag[data-moved]:not(:focus-visible) { opacity: 0; }
+.tag[data-joined="left"] { left: calc(var(--sign) - var(--tag)); cursor: grab; }
+.tag[data-joined="right"] { left: calc(var(--sign) + var(--wide)); cursor: grab; }
+.tag:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
 /* The sign is what you drag. It stays inside the card at both ends. */
 .sign {
-  --wide: 108px;
-  top: calc(var(--top) - 6px); left: clamp(-8px, calc(var(--x) - var(--wide) / 2), calc(100% - var(--wide) + 8px));
-  display: flex; align-items: center; justify-content: space-between; width: var(--wide); height: 28px; padding: 0 10px;
+  top: calc(var(--top) - 4px); left: clamp(-8px, calc(var(--x) - var(--wide) / 2), calc(100% - var(--wide) + 8px));
+  display: flex; align-items: center; justify-content: space-between; width: var(--wide); height: 26px; padding: 0 8px;
   border-bottom: var(--s) solid var(--marker-shade); background: var(--marker); cursor: grab; transition: translate 120ms;
   color: #1b0e06; font-size: var(--ui); font-weight: 700; line-height: var(--ui-line); letter-spacing: -0.02em; white-space: nowrap;
 }
@@ -104,24 +131,27 @@
 .sign[data-lean="right"] { translate: calc(10 * var(--s)); }
 /* A taller area to grab than the sign itself */
 .sign::before { position: absolute; inset: -16px 0 0; content: ""; }
-.sign [data-by] { position: relative; display: flex; align-items: center; align-self: stretch; width: 34px; margin: 0 -10px; padding: 0 10px; cursor: pointer; }
+.sign [data-by] { position: relative; display: flex; align-items: center; align-self: stretch; width: 28px; margin: 0 -8px; padding: 0 8px; cursor: pointer; }
 .sign [data-by]::before { position: absolute; inset: -16px 0 0; content: ""; }
 .sign [data-by="1"] { justify-content: flex-end; }
 .sign [data-dim] svg { opacity: .3; }
-.sign svg { flex: none; width: 7px; height: 12px; fill: currentColor; }
+.sign svg { flex: none; width: 6px; height: 10px; fill: currentColor; }
 .field[data-dragging], .field[data-dragging] :is(.sign, .sign [data-by], [data-locked]) { cursor: grabbing; }
 .field:not([data-pressed]) input:focus-visible ~ .sign { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--green); }
 
 .bubble {
-  display: grid; place-items: center; top: 0; left: calc(100% + 12px); width: 190px; height: 28px; border-radius: 6px; background: var(--ink); pointer-events: none;
+  display: grid; place-items: center; top: 0; left: calc(100% + 12px); width: 190px; height: 26px; border-radius: 6px; background: var(--ink); pointer-events: none;
   color: var(--panel); font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); letter-spacing: 0; text-align: center;
 }
-.bubble::before { position: absolute; top: 7px; left: -6px; width: 7px; height: 14px; background: inherit; clip-path: polygon(100% 0, 100% 100%, 0 50%); content: ""; }
+.bubble::before { position: absolute; top: 6px; left: -6px; width: 7px; height: 14px; background: inherit; clip-path: polygon(100% 0, 100% 100%, 0 50%); content: ""; }
 .bubble[data-side] { right: calc(100% + 12px); left: auto; }
+/* The bubble leaves room for the tag beside the sign. */
+.bubble[data-side][data-past-tag="left"] { right: calc(100% + 76px + 12px); }
+.bubble:not([data-side])[data-past-tag="right"] { left: calc(100% + 76px + 12px); }
 .bubble[data-side]::before { right: -6px; left: auto; scale: -1 1; }
 
 @media (max-width: 760px) {
-  .field { --height: 80px; --feet: 54px; --hash: 4px; margin-top: 48px; }
+  .field { --wide: 90px; --height: 80px; --feet: 54px; --hash: 4px; margin-top: 48px; }
   .weeks > span {
     padding-bottom: 4px; font-size: var(--note); line-height: var(--note-line);
     background: var(--paint) 0 0 / 1px var(--line-top, 100%), var(--paint) 50% 0 / 1px var(--hash), var(--grass);
@@ -131,13 +161,18 @@
   .weeks { isolation: isolate; }
   /* Two digits are wider than a week here, so they sit above the next one. */
   .weeks > [data-target] { position: relative; z-index: 1; text-indent: 8px; font-size: var(--ui); }
+  .weeks b { position: relative; z-index: 1; flex: none; padding: 0 4px 0 3px; text-indent: 0; }
+  .weeks > [data-target] b { translate: 4px; }
   .weeks > [data-minor] { color: transparent; }
+  .weeks > [data-minor] b { background: none; color: inherit; }
+  /* The pole stops above a week number that would touch it. */
+  .field[data-live] .old[data-short] { bottom: calc(var(--height) - var(--feet)); }
+  .tag { --tag: 68px; font-size: var(--note); line-height: var(--note-line); }
+  .tag::before { inset: -9px 0; }
   .weeks p, .bubble { display: none; }
   .weeks svg { width: 7.5px; height: 10.5px; }
-  .sign { --wide: 90px; top: calc(var(--top) - 4px); height: 26px; padding: 0 8px; font-size: var(--secondary); line-height: var(--secondary-line); }
+  .sign { font-size: var(--secondary); line-height: var(--secondary-line); }
   .sign::before, .sign [data-by]::before { inset: -9px 0; }
-  .sign [data-by] { width: 28px; margin: 0 -8px; padding: 0 8px; }
-  .sign svg { width: 6px; height: 10px; }
   .box, .stepper button { flex: 1; }
   .stepper button { height: 44px; padding: 0 4px; gap: 3px; }
   .stepper button span span { display: none; }
@@ -151,6 +186,6 @@
 /* High contrast mode drops background colors, so the weeks, the sign and its line need their own. */
 @media (forced-colors: active) {
   .weeks > span { border-left: 1px solid; }
-  .line, .old { background: Highlight; }
-  .sign { border: 1px solid; }
+  .line, .field .old { background: Highlight; }
+  .sign, .tag { border: 1px solid; }
 }

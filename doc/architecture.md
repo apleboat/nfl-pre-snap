@@ -49,7 +49,7 @@ flowchart TD
         MC --> MS[MatchupService] --> MR[MatchupRepository] --> NFL
         MS --> RS
         MS --> TPR[TeamPlayerRepository] --> NFL
-        SDC["SeasonDirectoryController<br/>GET /api/seasons and /api/seasons/{season}/players"] --> TPR
+        SDC["SeasonDirectoryController<br/>GET /api/seasons, /api/seasons/current and /api/seasons/{season}/players"] --> TPR
         MS --> SMR[SimilarMatchupRepository] --> NFL
         MS --> SM[SimilarMatchups] --> S
         WC["WeeklySignalController<br/>GET /api/signals"]
@@ -122,6 +122,7 @@ Only regular-season data is kept. `players.parquet` maps snap-count player IDs t
 | `src/test/java/com/presnap/engine/matchup/ReplayComparisonTests.java`, `ReplayIT.java` | Test comparison rules, attendance statuses and season replay isolation |
 | `src/main/java/com/presnap/engine/matchup/Replay.java`, `ActualResult.java` | Put the finished pregame response and the actual result side by side in the JSON |
 | `src/main/java/com/presnap/engine/matchup/TeamCodes.java` | Maps old and alternate team codes to the current one |
+| `src/main/java/com/presnap/engine/player/SeasonDirectoryController.java` | `GET /api/seasons` lists the seasons with data, `GET /api/seasons/{season}/players` lists everyone in one, and `GET /api/seasons/current` returns the week being played now, from the dates in `nfl.schedules`. See the [week picker](playground.md#the-week-being-played-now) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchController.java` | `GET /api/players?name=amon`; returns matching players, most recent last season first and then by name (empty list if none, every player if no name) |
 | `src/main/java/com/presnap/engine/player/PlayerSearchService.java` | Matches names ignoring case, accents, spaces and punctuation; adds each player's receiving-log URL |
 | `src/main/java/com/presnap/engine/player/PlayerSummary.java` | Record for one search result |

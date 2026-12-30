@@ -1,5 +1,7 @@
 package com.presnap.engine.player;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 import org.springframework.context.annotation.Profile;
@@ -15,6 +17,9 @@ import com.presnap.engine.matchup.TeamPlayerRepository;
 @RestController
 @Profile("!fixture")
 class SeasonDirectoryController {
+    /** The schedule lists game days in US Eastern time. */
+    private static final ZoneId EASTERN = ZoneId.of("America/New_York");
+
     private final JdbcClient jdbc;
     private final TeamPlayerRepository directory;
 
@@ -29,6 +34,27 @@ class SeasonDirectoryController {
                 SELECT DISTINCT season FROM nfl.player_week
                 WHERE season_type = 'REG' AND season IS NOT NULL ORDER BY season DESC
                 """).query(Integer.class).list();
+    }
+
+    /** Both are null between seasons. */
+    record CurrentWeek(Integer season, Integer week) {}
+
+    @GetMapping("/api/seasons/current")
+    CurrentWeek current() {
+        return current(LocalDate.now(EASTERN));
+    }
+
+    /**
+     * The week of the next regular-season game, counting games on the day itself. A week lasts through its last game day.
+     * No two weeks are more than seven days apart, so a longer wait means the season is over or hasn't started.
+     */
+    CurrentWeek current(LocalDate today) {
+        return jdbc.sql("""
+                SELECT season, week FROM nfl.schedules
+                WHERE game_type = 'REG' AND gameday BETWEEN :today AND :limit
+                ORDER BY gameday, week LIMIT 1
+                """).param("today", today.toString()).param("limit", today.plusDays(7).toString())
+                .query(CurrentWeek.class).optional().orElse(new CurrentWeek(null, null));
     }
 
     @GetMapping(value = "/api/seasons/{season}/players", params = "playerId")

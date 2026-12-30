@@ -13,12 +13,13 @@ const clamp = (week: number, first = 1) => Math.min(LAST_WEEK, Math.max(first, w
  *
  * The position goes straight to the element as --at. React only hears about a new week, pose or direction.
  */
-export function useRun(field: RefObject<HTMLElement | null>, goal: number) {
+export function useRun(field: RefObject<HTMLElement | null>, goal: number, current?: number) {
   const [view, setView] = useState({ shown: goal, running: false, stride: false, left: goal < 3, copies: 0, width: 0 });
   const [motion] = useState(() => createMotion(goal, setView));
 
   useEffect(() => motion.attach(field.current!), [motion, field]);
   useEffect(() => motion.runTo(goal), [motion, goal]);
+  useEffect(() => motion.playing(current), [motion, current]);
 
   return { ...view, grab: motion.grab, drag: motion.drag, release: motion.release, runTo: motion.runTo };
 }
@@ -33,6 +34,7 @@ function createMotion(start: number, onView: (view: View) => void) {
   let at = start;
   let speed = 0; // Weeks per second
   let goal = start;
+  let current: number | undefined; // The week being played now, where the other end of the chain stays
   let held: { pointer: number; offset: number; keep: boolean; first: number } | null = null;
 
   let view: View = { shown: start, running: false, stride: false, left: start < 3, copies: 0, width: 0 };
@@ -48,11 +50,16 @@ function createMotion(start: number, onView: (view: View) => void) {
     onView(view);
   }
 
-  /** Whether the crew fits between the pole and the edge of the card on the side they would stand. */
+  /**
+   * Whether the crew fits between the pole and the edge of the card on the side they would stand. During a season the
+   * right side also needs a chain long enough to stand on, unless the left side has no room at all.
+   */
   function fits(left: boolean) {
     const pixel = parseFloat(getComputedStyle(field!).getPropertyValue("--s"));
-    const behind = left ? LAST_WEEK + 1 - at : at - 1;
-    return (behind / LAST_WEEK) * field!.clientWidth >= 31 * pixel;
+    const room = (weeks: number, pixels: number) => (weeks / LAST_WEEK) * field!.clientWidth >= pixels * pixel;
+    if (!left) return room(at - 1, 31);
+    const spot = held ? at : goal;
+    return room(LAST_WEEK + 1 - at, 31) && (!current || !room(spot - 1, 31) || room(current - spot, 26));
   }
 
   function wake() {
@@ -130,6 +137,15 @@ function createMotion(start: number, onView: (view: View) => void) {
     },
     runTo(week: number) {
       goal = week;
+      wake();
+    },
+    /** Sets the week being played now. A crew that starts at an earlier week stands on the chain. */
+    playing(week?: number) {
+      current = week;
+      if (week && !held && at === goal && at < week && fits(true)) {
+        turn = { from: at, time: 0 };
+        show({ left: true });
+      }
       wake();
     },
     /** Starts a drag. The marker keeps its distance to the pointer if that's where it was picked up. */

@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 class PlayerStatsIT {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate db;
+    @Autowired SeasonDirectoryController seasons;
 
     @BeforeEach
     void seed() {
@@ -70,6 +71,33 @@ class PlayerStatsIT {
         mvc.perform(get("/api/players?name=zyxorder")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].playerId").value(
                         org.hamcrest.Matchers.contains("order-3", "order-5", "order-2", "order-1", "order-4")));
+    }
+
+    @Test
+    void currentWeekFollowsTheSchedule() throws Exception {
+        mvc.perform(get("/api/seasons/current")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.season").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.week").value(org.hamcrest.Matchers.nullValue()));
+        // Week 3 has a game that was moved to the Tuesday after Week 17.
+        db.update("""
+                INSERT INTO nfl.schedules(game_id,season,game_type,week,gameday) VALUES
+                    ('now-1',2026,'REG',1,'2026-09-09'), ('now-3',2026,'REG',3,'2027-01-05'),
+                    ('now-16',2026,'REG',16,'2026-12-28'),
+                    ('now-17a',2026,'REG',17,'2026-12-31'), ('now-17b',2026,'REG',17,'2027-01-04'),
+                    ('now-18',2026,'REG',18,'2027-01-10'), ('now-19',2026,'WC',19,'2027-01-16')
+                """);
+        assertThat(week("2026-12-28")).isEqualTo(16); // The last game day still belongs to its week.
+        assertThat(week("2026-12-29")).isEqualTo(17);
+        assertThat(week("2027-01-04")).isEqualTo(17);
+        assertThat(week("2027-01-06")).isEqualTo(18);
+        assertThat(week("2027-01-10")).isEqualTo(18);
+        assertThat(week("2027-01-11")).isNull(); // Playoff weeks aren't on the picker.
+        assertThat(week("2026-08-01")).isNull();
+        assertThat(week("2026-09-02")).isEqualTo(1);
+    }
+
+    private Integer week(String today) {
+        return seasons.current(java.time.LocalDate.parse(today)).week();
     }
 
     @Test
