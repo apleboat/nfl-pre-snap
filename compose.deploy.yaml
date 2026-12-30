@@ -2,7 +2,9 @@
 #   docker compose -f compose.yaml -f compose.deploy.yaml up --build -d
 # See doc/deployment.md.
 services:
+  # postgres, engine and scheduler come back after a server restart. The setup services run once.
   postgres:
+    restart: unless-stopped
     ports: !reset []
 
   # Administrator. Creates the three accounts, then exits.
@@ -59,6 +61,7 @@ services:
 
   # The public API can only read, and does not hold the migration password.
   engine:
+    restart: unless-stopped
     depends_on:
       grants:
         condition: service_completed_successfully
@@ -69,6 +72,16 @@ services:
       - api_credentials:/database:ro
 
   ingest:
+    environment:
+      PRESNAP_DB_USER: presnap_importer
+    volumes: !override
+      - importer_credentials:/database:ro
+      - ./pipeline/data/catalog:/pipeline/data/catalog
+
+  # Always on when deployed.
+  scheduler:
+    profiles: !reset []
+    restart: unless-stopped
     environment:
       PRESNAP_DB_USER: presnap_importer
     volumes: !override

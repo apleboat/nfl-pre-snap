@@ -38,9 +38,9 @@ docker compose exec -T postgres psql -qAt -U postgres presnap < database/verify.
 
 After an error, inspect `docker compose logs ingest` for the table, file or PostgreSQL error. Correct the cause and run `docker compose up` again. For a damaged cached file, move only the affected file aside first. A new upstream column needs a reviewed migration. Failed imports exit with a nonzero code and leave earlier committed tables intact.
 
-Completion records assume the underlying data remains intact. Restarting does not poll for updated stats or repair manually edited tables. Use the [manual refresh](postgres.md#historical-nfl-catalog) for new weeks or seasons. It updates completion records as part of the refresh transaction.
+Completion records assume the underlying data remains intact. Restarting does not poll for updated stats or repair manually edited tables. Use the [data refresh](data-refresh.md) for new weeks or seasons. It updates completion records as part of the refresh transaction.
 
-A database populated before V5 may contain rows without completion records. The importer stops rather than assuming a partial table is complete. Run the manual refresh for such a database, or compare it with an independent fresh import using `database/verify.sql` before recording matching tables as `verified-existing`. Never mark an incomplete table as complete.
+A database populated before V5 may contain rows without completion records. The importer stops rather than assuming a partial table is complete. Run `scripts/refresh-data.sh --all` for such a database, or compare it with an independent fresh import using `database/verify.sql` before recording matching tables as `verified-existing`. Never mark an incomplete table as complete.
 
 ## 4. Stop safely
 

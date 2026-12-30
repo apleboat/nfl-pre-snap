@@ -43,6 +43,27 @@ docker compose ps -a ingest
 
 Then open [the research page](http://localhost:8080/). PostgreSQL listens on localhost port 5432. If a port is busy, set another one, for example `PRESNAP_PORT=8081 PRESNAP_DB_PORT=5433 docker compose up`.
 
+### Refresh the data
+
+Restarting does not fetch new stats. With the stack running and the first import finished, run this from the repository root. It updates the current season.
+
+```sh
+scripts/refresh-data.sh
+```
+
+Add `--season 2025` for another season, `--all` for every season, or `--dry-run` to test the download and load without saving anything to the database. The API serves the old data until the whole refresh succeeds. If a refresh fails, the command exits with a nonzero code and the database keeps its old data.
+
+### Refresh on a schedule
+
+The `scheduler` service runs the same refresh after each game window, in US Eastern time. It is off by default. Turn it on locally with:
+
+```sh
+docker compose --profile scheduler up --build -d
+docker compose logs -f scheduler
+```
+
+The [deployment setup](doc/deployment.md) turns it on automatically. You can still run `scripts/refresh-data.sh` at any time, because a lock prevents two refreshes from overlapping. [How the refresh works](doc/data-refresh.md) has the full schedule and a local test.
+
 ### Stop
 
 Press Ctrl+C, or run this from the repository root. Your database and downloads are kept.
@@ -88,6 +109,7 @@ Try `beforeWeek=1`. With no earlier games, the API returns a sample size of zero
 | [Homepage walkthrough](doc/homepage.md) | Run the new homepage and follow a demo request to the engine and back |
 | [Light mode and footer walkthrough](doc/light-mode.md) | See how the theme, the footer and its status check work |
 | [Playground walkthrough](doc/playground.md) | Pick a player and week, then follow the request from the URL to the chart |
+| [Data refresh walkthrough](doc/data-refresh.md) | Refresh a season safely, by hand or on a schedule |
 | [Request walkthrough](doc/walkthrough.md) | Trace the example above and try the edge cases |
 | [Player signals](doc/signals.md) | See when a player's recent role changed, and the exact rules behind it |
 | [Replay](doc/replay.md) | Compare the pre-game research with what happened |

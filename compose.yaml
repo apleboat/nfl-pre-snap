@@ -40,6 +40,16 @@ services:
       - credentials:/database:ro
       - ./pipeline/data/catalog:/pipeline/data/catalog
 
+  # Refreshes data after game windows. The times are in pipeline/src/nfl_pre_snap/schedule.py.
+  # Off by default. compose.deploy.yaml turns it on.
+  scheduler:
+    extends:
+      service: ingest
+    profiles: [scheduler]
+    entrypoint: ["/pipeline/.venv/bin/python", "-m", "nfl_pre_snap.schedule"]
+    environment:
+      TZ: America/New_York
+
   # Runs once per start, then exits. Creates a local password if there is none, shares it with the
   # services above and makes the download folder writable for ingest. Root is needed for ownership.
   db-init:

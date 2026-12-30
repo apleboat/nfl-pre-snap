@@ -11,12 +11,12 @@ from .catalog import download, jobs
 from .load_catalog import connect, prepare, publish, record_import
 
 
-def fetch(job):
+def fetch(job, force=False):
     path, _ = job
-    if path.is_file():
+    if path.is_file() and not force:
         return
     for attempt in range(3):
-        if download(job):
+        if download(job, force):
             return
         if attempt < 2:
             print(f"Retrying {path} in {2 ** attempt}s", flush=True)
@@ -36,7 +36,7 @@ def import_one(db, name, sources):
         cur.execute(sql.SQL("SELECT EXISTS (SELECT FROM {})").format(table))
         if cur.fetchone()[0]:
             raise RuntimeError("Existing rows without an import record. Verify the existing "
-                               "catalog or run the manual refresh before retrying.")
+                               "catalog or run scripts/refresh-data.sh --all before retrying.")
         with ThreadPoolExecutor(max_workers=4) as pool:
             list(pool.map(fetch, sources))
         paths = [path for path, _ in sources]

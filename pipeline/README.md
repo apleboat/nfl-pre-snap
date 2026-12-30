@@ -58,11 +58,11 @@ The tests use small hand-made fixtures (`tests/conftest.py`) shaped like the nfl
 
 ## Full historical catalog
 
-The [PostgreSQL walkthrough](../doc/postgres.md#historical-nfl-catalog) covers the independent, all-position catalog. Compose runs the [initial load](../doc/bootstrap.md) automatically. Run the following from this directory for an explicit refresh once the ingest service exits.
+The [PostgreSQL walkthrough](../doc/postgres.md#historical-nfl-catalog) covers the independent, all-position catalog. Compose runs the [initial load](../doc/bootstrap.md) automatically. To update the data later, run `scripts/refresh-data.sh` from the repository root. See the [data refresh walkthrough](../doc/data-refresh.md). The same work in two separate steps, for all seasons, from this directory:
 
 ```sh
 uv run --locked python -m nfl_pre_snap.catalog
 uv run --locked python -m nfl_pre_snap.load_catalog
 ```
 
-The first command downloads local Parquet files. The second inserts and updates data in existing tables. It preserves rows missing from newer feeds. The original viewer still uses `data/raw`. Use `--force` on the first command for fresh results, including the current season. Check the source terms before redistributing data.
+The first command downloads local Parquet files. The second updates the existing tables. Tables with a key keep rows missing from newer feeds. The other nine replace the rows of each file. The original viewer still uses `data/raw`. Use `--force` on the first command for fresh results, including the current season. Check the source terms before redistributing data.

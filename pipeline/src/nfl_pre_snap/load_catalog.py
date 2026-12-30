@@ -1,6 +1,5 @@
 """Publish typed nflverse snapshots to the local Compose PostgreSQL instance."""
 
-from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -39,22 +38,23 @@ def align(frame, schema):
     ).collect()
 
 
-def validate_columns(name, source, target):
+def validate_columns(name, source, target, partial=False):
     if not target:
         raise ValueError(f"Missing nfl.{name}. Start the engine to run Flyway first.")
     extra = sorted(set(source) - set(target))
-    missing = sorted(set(target) - set(source))
+    # A single season may lack fields that other years have. They load as NULL.
+    missing = [] if partial else sorted(set(target) - set(source))
     if extra or missing:
         raise ValueError(f"nfl.{name}: unexpected columns {extra}, missing columns {missing}. "
                          "Review the source and add a Flyway migration before importing.")
 
 
-def prepare(cur, name, paths):
+def prepare(cur, name, paths, partial=False):
     frames = [snapshot(path) for path in paths]
     schema = pl.concat(frames, how="diagonal_relaxed").collect_schema()
     cur.execute("""SELECT column_name FROM information_schema.columns
                    WHERE table_schema='nfl' AND table_name=%s""", (name,))
-    validate_columns(name, schema, [row[0] for row in cur])
+    validate_columns(name, schema, [row[0] for row in cur], partial)
     cur.execute("""SELECT k.column_name FROM information_schema.table_constraints c
                    JOIN information_schema.key_column_usage k
                      USING (constraint_schema, constraint_name, table_name)
@@ -82,42 +82,39 @@ def upsert(cur, table, data, keys):
         ON CONFLICT ({keys}) DO UPDATE SET {updates}
         WHERE old IS DISTINCT FROM excluded
     """).format(table=table, keys=identifiers(keys), updates=updates)
+    changed = 0
     for batch in data.iter_slices(1000):
         cur.execute(query, (batch.write_json(),))
+        changed += cur.rowcount
+    return changed
 
 
-def unseen_rows(cur, table, data):
-    # No reliable key: match complete rows, including repeated identical records.
-    # Read one source partition at a time to bound memory for historical feeds.
-    query = sql.SQL("SELECT {} FROM {}").format(identifiers(data.columns), table)
-    params = ()
+def clear_source(cur, table, data):
+    """No reliable key: remove the rows this file replaces, so corrections never sit beside old copies."""
+    query, params = sql.SQL("DELETE FROM {}").format(table), ()
     if "source_season" in data.columns:
         query += sql.SQL(" WHERE source_season = %s")
         params = (data["source_season"][0],)
-    with cur.connection.cursor(name="existing_rows") as reader:
-        reader.execute(query, params)
-        existing = Counter(reader)
-    keep = []
-    for row in data.iter_rows():
-        keep.append(existing[row] == 0)
-        if existing[row]:
-            existing[row] -= 1
-    return data.filter(pl.Series(keep))
+    cur.execute(query, params)
+    if data.height < cur.rowcount / 2:
+        raise ValueError(f"{table.as_string(cur)}: the new file has {data.height:,} rows, fewer than half "
+                         f"of the {cur.rowcount:,} it would replace. Check the source before importing.")
 
 
 def publish(cur, name, frames, schema, keys):
     table = sql.Identifier("nfl", name)
     cur.execute(sql.SQL("SELECT EXISTS (SELECT FROM {})").format(table))
     populated = cur.fetchone()[0]
+    written = 0
     for frame in frames:
         data = align(frame, schema)
         if data.is_empty():
             raise ValueError(f"Empty snapshot for {name}")
         if populated and keys:
-            upsert(cur, table, data, keys)
+            written += upsert(cur, table, data, keys)
             continue
         if populated:
-            data = unseen_rows(cur, table, data)
+            clear_source(cur, table, data)
         query = sql.SQL("COPY {} ({}) FROM STDIN WITH (FORMAT CSV)").format(
             table, identifiers(schema))
         with cur.copy(query) as copy:
@@ -125,7 +122,9 @@ def publish(cur, name, frames, schema, keys):
                 copy.write(batch.write_csv(include_header=False))
         if cur.rowcount != data.height:
             raise ValueError(f"{name}: expected {data.height}, copied {cur.rowcount}")
+        written += data.height
     print(f"Processed {name}", flush=True)
+    return written
 
 
 def connect():

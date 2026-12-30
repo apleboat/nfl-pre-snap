@@ -68,6 +68,11 @@ flowchart TD
     Flyway --> Health[Engine healthy] --> Bootstrap[ingest service]
     Bootstrap --> Catalog
     Bootstrap --> Ledger[public.catalog_imports]
+    Script["scripts/refresh-data.sh"] --> Refresh["refresh.py"]
+    Scheduler["scheduler service<br/>schedule.py, Eastern time"] --> Refresh
+    Refresh -->|download| Catalog
+    Refresh -->|one transaction| Import
+    Refresh --> Ledger
     CSV -->|sample COPY on first startup| DB[("PostgreSQL 16<br/>sample.weekly_receiving")]
     C[curl or browser] -->|HTTP| P & A & RC & PC & MC & WC
     C -->|opens /| UI
@@ -182,7 +187,7 @@ Existing files are not downloaded again unless you pass `--force`.
 
 ### Local PostgreSQL
 
-The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service before PostgreSQL. It creates a missing local password, copies it to the `credentials` volume and makes the download folder writable. The other containers read the password from that volume and never mount the `database/` folder. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Compose importer validates and commits each table independently. The manual Python refresh validates all sources and writes in one transaction. The Spring API queries the catalog through JDBC. The HTML viewer keeps its own regular-season snapshots.
+The [database walkthrough](postgres.md) covers the default Compose database service, password file and reload command. Compose runs a short-lived `db-init` service before PostgreSQL. It creates a missing local password, copies it to the `credentials` volume and makes the download folder writable. The other containers read the password from that volume and never mount the `database/` folder. The database has its own named volume. The sample script refreshes only the sample table. The [historical catalog](postgres.md#historical-nfl-catalog) also uses this database. Flyway owns all 26 NFL table definitions. The Compose importer validates and commits each table independently. The [data refresh](data-refresh.md) validates all sources and writes one season, or all of them, in one transaction. It runs from `scripts/refresh-data.sh` or the optional `scheduler` service. The Spring API queries the catalog through JDBC. The HTML viewer keeps its own regular-season snapshots.
 
 ### Engine with Docker
 

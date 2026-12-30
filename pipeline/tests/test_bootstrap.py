@@ -27,6 +27,13 @@ def test_missing_download_retries_then_reuses_file(tmp_path, monkeypatch):
     bootstrap.fetch((path, lambda: pytest.fail("unexpected network request")))
 
 
+def test_forced_fetch_replaces_file(tmp_path):
+    path = tmp_path / "2025.parquet"
+    for week in (1, 2):
+        bootstrap.fetch((path, lambda: pl.DataFrame({"season": [2025], "week": [week]})), force=True)
+        assert pl.read_parquet(path)["week"].to_list() == [week]
+
+
 def test_download_failure_names_file(tmp_path, monkeypatch):
     monkeypatch.setattr(bootstrap, "sleep", lambda _: None)
     with pytest.raises(RuntimeError, match="2025.parquet.*3 attempts"):

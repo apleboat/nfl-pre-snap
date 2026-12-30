@@ -46,7 +46,7 @@ printf 'LOCAL_UID=%s\nLOCAL_GID=%s\n' "$(id -u)" "$(id -g)" > .env
 | Account | Can | Cannot |
 | --- | --- | --- |
 | `presnap_migrator` | Create and change tables. It owns them | Create accounts or act as an administrator |
-| `presnap_importer` | Read, add and update NFL rows and import records | Delete rows, change tables, read the migration history |
+| `presnap_importer` | Read, add and update NFL rows and import records. Delete rows in the nine tables without a key | Delete from other tables, change tables, read the migration history |
 | `presnap_api` | Read the `nfl` tables | Write anything, or read other schemas' tables |
 
 A **role** is PostgreSQL's word for an account. A **grant** gives a role one permission. An **owner** can change or drop a table, so only the migrator owns tables. On an existing database, `roles.sql` moves ownership from `postgres` to the migrator. That changes who owns the tables and leaves the rows alone.
@@ -71,6 +71,15 @@ flowchart LR
 3. `grants` runs after every migration, so new tables are covered.
 4. `engine` starts with Flyway off and reads as `presnap_api`. It never sees the other passwords.
 5. `ingest` loads any missing data as `presnap_importer`.
+6. `scheduler` refreshes the data after each game window, also as `presnap_importer`. It needs no extra option.
+
+Check its history with `docker compose -f compose.yaml -f compose.deploy.yaml logs scheduler`. To refresh by hand in this mode, tell the script to use both files:
+
+```sh
+COMPOSE_FILE=compose.yaml:compose.deploy.yaml scripts/refresh-data.sh
+```
+
+The [data refresh walkthrough](data-refresh.md) covers the schedule and what happens on failure.
 
 Use both `-f` options for every later command, such as `ps`, `logs` and `down`. To return to local mode, run `docker compose up -d --remove-orphans`. The administrator can still use every table.
 
@@ -98,6 +107,7 @@ docker compose -f compose.yaml -f compose.deploy.yaml exec postgres \
 
 - The API still listens on `127.0.0.1` only. Put a reverse proxy with HTTPS in front of it.
 - Database traffic is not encrypted. That is fine inside one Compose network, but use TLS if the database is on another machine.
+- `postgres`, `engine` and `scheduler` restart after a server reboot, as long as Docker itself starts at boot. On Linux, check with `systemctl is-enabled docker`. A service you stopped yourself stays stopped.
 - Set up backups. A Docker volume is not a backup.
 - The API has no sign-in or rate limit.
 - To replace a deployment password, remove that account's `*_credentials` volume while the stack is down, then start again. Never remove `postgres_data`, which holds the database.

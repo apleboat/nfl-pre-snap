@@ -63,9 +63,9 @@ The December 26, 2026 audit checked duplicates, nulls and unmatched references b
 
 ## 4. Load or refresh data
 
-[Compose ingestion](bootstrap.md) loads fresh tables in dependency order and commits each table with its completion record. See the [manual refresh commands](postgres.md#historical-nfl-catalog) for updating downloaded data.
+[Compose ingestion](bootstrap.md) loads fresh tables in dependency order and commits each table with its completion record. See the [data refresh](data-refresh.md) for updating it.
 
-Python checks the combined column names for every dataset before writing. Historical gaps within one season are filled with nulls. COPY inserts into empty tables. Subsequent runs update changed keyed rows or insert new ones. For the nine tables without stable keys, the loader compares whole rows and their occurrence counts per source partition. A correction can appear alongside an earlier value. Missing rows never cause deletion. Large partitions can require substantial memory. The explicit manual refresh commits all tables together.
+Python checks the combined column names for every dataset before writing. Historical gaps within one season are filled with nulls. COPY inserts into empty tables. Subsequent runs update changed keyed rows or insert new ones. Keyed rows that disappear from the source are kept. For the nine tables without stable keys, the loader deletes the rows that came from the same source file and loads the new file in their place. It stops if the new file has fewer than half as many rows. A refresh commits all tables together.
 
 ## 5. Verify the result
 
