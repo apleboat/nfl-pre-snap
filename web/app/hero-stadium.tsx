@@ -1,4 +1,6 @@
 import {
+  Cloud,
+  DaySky,
   EastStand,
   Floodlight,
   Moon,
@@ -6,6 +8,7 @@ import {
   PlayerShadow,
   ReleaseQuarterback,
   StrideReceiver,
+  Sun,
   TrailDefender,
   WestStand,
 } from "./illustrations";
@@ -27,13 +30,13 @@ steps.forEach(({ x, top, end }, step) => [0, 12].forEach((offset, half) => {
 }));
 
 const deck = [
-  ["#09150d", steps.map(({ x, top, end }) => box(x, top, 24, end - top)).join("")],
-  ["#1f3823", steps.map(({ x, top }) => box(x, top, 24, 4)).join("")],
-  ["#10231a", crowd[0]],
-  ["#1a3823", crowd[1]],
-  ["#2f4e35", crowd[2]],
-  ["#0e2014", steps.map(({ x, end }) => box(x, end, 24, 14)).join("")],
-  ["#5f8f52", steps.map(({ x, end }) => box(x + 3, end + 5, 6, 3) + box(x + 15, end + 5, 6, 3)).join("")],
+  ["var(--deck)", steps.map(({ x, top, end }) => box(x, top, 24, end - top)).join("")],
+  ["var(--deck-rim)", steps.map(({ x, top }) => box(x, top, 24, 4)).join("")],
+  ["var(--deck-fan-1)", crowd[0]],
+  ["var(--deck-fan-2)", crowd[1]],
+  ["var(--deck-fan-3)", crowd[2]],
+  ["var(--deck-front)", steps.map(({ x, end }) => box(x, end, 24, 14)).join("")],
+  ["var(--deck-light)", steps.map(({ x, end }) => box(x + 3, end + 5, 6, 3) + box(x + 15, end + 5, 6, 3)).join("")],
 ];
 
 function UpperDeck() {
@@ -63,6 +66,10 @@ const dashes = Array.from({ length: 100 }, (_, index) => {
 export default function HeroStadium() {
   return (
     <div aria-hidden className={styles.stadium}>
+      <DaySky className={styles.daySky} />
+      <div className={styles.cloud}><Cloud shape="tall" /></div>
+      <div className={styles.cloud} data-right><Cloud shape="small" /></div>
+      <div className={styles.sun}><Sun /></div>
       <div className={styles.stars}><NightSky /></div>
       <div className={styles.stars} data-right><NightSky /></div>
       <div className={styles.moon}><Moon scale={0.75} /></div>

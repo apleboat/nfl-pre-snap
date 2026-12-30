@@ -10,7 +10,7 @@
 .ruled h2, .questions h2 { font-size: var(--title); font-weight: 600; line-height: var(--title-line); letter-spacing: -0.035em; }
 .number {
   display: grid; flex-shrink: 0; place-items: center; width: 32px; height: 32px; border-radius: 6px;
-  background: #142715; color: var(--green); font: 500 var(--ui)/var(--ui-line) var(--mono);
+  background: var(--number-tile); color: var(--green); font: 500 var(--ui)/var(--ui-line) var(--mono);
 }
 .replayKey { display: flex; align-items: center; justify-content: space-between; gap: 6px 24px; padding-top: 14px; }
 .replayKey ul { gap: 8px 24px; color: var(--soft); font-size: var(--secondary); line-height: var(--secondary-line); }
@@ -21,9 +21,11 @@
 /* Hero. The art sits behind the card. From 1200px it is HeroStadium, and below that one picture that scales with the screen. */
 .section, .hero, .final { font-size: var(--ui); line-height: var(--ui-line); }
 .hero { position: relative; isolation: isolate; overflow: clip; padding-bottom: 64px; }
-.heroCopy { padding: 40px var(--gutter) 0; text-align: center; }
+.heroCopy { position: relative; padding: 40px var(--gutter) 0; text-align: center; }
+/* Below 1200px the field scales with the screen, so the horizon is a share of the width below the words. */
+.heroSky { z-index: -2; height: calc(100% + 20.06vw); }
 .heroCopy h1 { font: var(--headline)/var(--headline-line) var(--display); text-transform: uppercase; }
-.heroCopy h1 span { color: var(--green); }
+.heroCopy h1 span { color: var(--green-on-color); }
 .heroCopy h1 + p { max-width: 490px; margin: 12px auto 20px; color: var(--soft); font-size: var(--lead); line-height: var(--lead-line); letter-spacing: -0.015em; }
 .heroCopy .actions { justify-content: center; gap: 12px; }
 .stage { position: relative; padding-top: 96px; }
@@ -33,25 +35,25 @@
 .line { padding-top: 104px; }
 .field {
   border-block: 1px solid var(--line);
-  background: linear-gradient(to right, #174022 50%, #070b07 50%);
+  background: linear-gradient(to right, var(--counted-even) 50%, var(--left-out) 50%);
 }
-.fieldInner { position: relative; display: flex; width: var(--page-width); height: 360px; margin-inline: auto; background: #070b07; }
+.fieldInner { position: relative; display: flex; width: var(--page-width); height: 360px; margin-inline: auto; background: var(--left-out); }
 .fieldInner > ol { display: flex; flex: 670; }
-.fieldInner li { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; padding: 24px 0 22px clamp(8px, 1.25vw, 18px); background: #1b4a28; letter-spacing: -0.01em; }
-.fieldInner li:nth-child(even) { background: #174022; }
+.fieldInner li { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; padding: 24px 0 22px clamp(8px, 1.25vw, 18px); background: var(--counted); letter-spacing: -0.01em; }
+.fieldInner li:nth-child(even) { background: var(--counted-even); }
 .fieldInner strong { font: 500 var(--medium)/var(--medium-line) var(--mono); letter-spacing: -0.04em; }
 .fieldInner li > span { color: var(--soft); font-size: var(--ui); line-height: var(--ui-line); }
 .fieldInner small { margin-top: auto; font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
 .scrimmage { flex: 0 0 4px; background: var(--green); }
 .out { position: relative; flex: 510; padding: 24px 4px 0 0; text-align: right; letter-spacing: -0.01em; }
-.out p { position: relative; z-index: 1; width: fit-content; margin-left: auto; background: #070b07; font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
+.out p { position: relative; z-index: 1; width: fit-content; margin-left: auto; background: var(--left-out); font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
 .out p + p { color: var(--faint); font-size: var(--ui); font-weight: 400; line-height: var(--ui-line); }
 .out > div { position: absolute; inset: 0; display: flex; }
 .out > div span {
   display: flex; flex: 1 1 0; align-items: flex-end; justify-content: center; padding-bottom: 22px;
-  color: #8b9a8b; font-size: var(--ui); font-weight: 500; line-height: var(--ui-line);
+  color: var(--unused); font-size: var(--ui); font-weight: 500; line-height: var(--ui-line);
 }
-.out > div span + span { border-left: 1px solid #162018; }
+.out > div span + span { border-left: 1px solid var(--line-faint); }
 .out > div span:first-child { color: var(--green); }
 /* The art ends at the players' feet, just above the week labels. */
 .fieldInner > svg { position: absolute; bottom: 64px; left: 0; width: 100%; height: auto; pointer-events: none; }
@@ -65,7 +67,7 @@
 .how .number { display: none; }
 .how h3 { font-size: var(--lead); font-weight: 550; line-height: var(--card-line); letter-spacing: -0.01em; }
 .how p { margin: 6px 0 8px; color: var(--muted); line-height: var(--ui-line); letter-spacing: -0.01em; }
-.how code { color: #a4e28d; font-size: var(--secondary); line-height: var(--secondary-line); }
+.how code { color: var(--code-accent); font-size: var(--secondary); line-height: var(--secondary-line); }
 
 /* Quickstart */
 .quicksteps li { display: grid; grid-template-columns: 32px 348fr 744fr; align-items: center; gap: 20px; padding-top: 28px; }
@@ -87,9 +89,9 @@
 .group { display: grid; grid-template-columns: 280fr 880fr; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .group h3 { padding-top: 16px; font-size: var(--lead); font-weight: 550; line-height: var(--card-line); letter-spacing: -0.01em; }
 .group p { max-width: 230px; margin-top: 4px; color: var(--muted); line-height: var(--ui-line); letter-spacing: -0.01em; }
-.group li + li { border-top: 1px solid #162018; }
+.group li + li { border-top: 1px solid var(--line-faint); }
 .group a { display: grid; grid-template-columns: 56px 410fr 396fr 18px; align-items: center; min-height: 44px; outline-offset: -2px; border-radius: 8px; }
-.group a:hover { background: #122014; box-shadow: -12px 0 #122014, 12px 0 #122014; }
+.group a:hover { background: var(--link-row-hover); box-shadow: -12px 0 var(--link-row-hover), 12px 0 var(--link-row-hover); }
 .group a > span:first-child { color: var(--green); font: 500 var(--ui)/var(--ui-line) var(--mono); }
 .group code { font-size: var(--secondary); line-height: var(--secondary-line); }
 .group code span { display: inline-block; }
@@ -103,14 +105,14 @@
 .years div span { position: absolute; }
 .years > :last-child, .coverage p { padding-left: 48px; }
 .coverage li { min-height: 56px; }
-.coverage li + li { border-top: 1px solid #1c271d; }
+.coverage li + li { border-top: 1px solid var(--line-row); }
 .coverage h3 { font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
 .coverage p { color: var(--soft); line-height: var(--ui-line); }
 .coverage li > div { display: flex; height: 20px; }
 .coverage i { flex: 1; background: var(--bar); }
 .coverage i[data-kind] { flex: none; }
-.coverage i[data-kind="missing"] { border: 1px dashed #4b5c4d; border-right: 0; background: none; }
-.coverage i[data-kind="current"] { background: #2a5a2a; }
+.coverage i[data-kind="missing"] { border: 1px dashed var(--season-missing); border-right: 0; background: none; }
+.coverage i[data-kind="current"] { background: var(--season-in-progress); }
 .seasons { display: none; }
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; padding-top: 32px; letter-spacing: -0.01em; }
 .facts dt { font-size: var(--ui); font-weight: 550; line-height: var(--ui-line); }
@@ -130,6 +132,8 @@
 
 /* Final call to action. The art is fixed to the bottom and grows with the page. */
 .final { position: relative; isolation: isolate; overflow: clip; min-height: calc(54.86vw + clamp(0px, (1440px - 100vw) * 0.34, 230px)); border-top: 1px solid var(--line); }
+.finalDaySky { height: calc(100% - 16.95vw); }
+.finalSun { position: absolute; top: 70px; left: 89.6%; z-index: -1; }
 .final > svg { position: absolute; bottom: 0; left: 0; z-index: -1; width: 100%; height: auto; overflow: visible; }
 .finalCopy { padding-top: 88px; }
 .finalCopy h2 { font: var(--headline)/var(--headline-line) var(--display); text-transform: uppercase; }
@@ -144,7 +148,7 @@
   .stage { position: absolute; inset: 0; z-index: -1; padding-top: 306px; }
   .heroCopy .actions :global(.primary) { width: 136px; }
   .heroCopy .actions :global(.secondary) { width: 128px; }
-  .hero > :global(.sky), .stage > :global(.stadium) { display: none; }
+  .heroSky, .hero > :global(.sky), .stage > :global(.stadium) { display: none; }
 }
 
 @media (max-width: 1199px) {
@@ -172,6 +176,7 @@
   .stage > :global(.stadium) > svg:is(:nth-of-type(1), :nth-of-type(3)) { display: none; }
   /* The moon sits in the corner, clear of the headline. */
   .hero > :global(.sky) > svg:last-child { transform: translate(-438px, -97px) scale(1.46); transform-origin: 0 0; }
+  .hero > :global(.sky) > svg:nth-last-child(2) { transform: translate(-915px, -100px) scale(1.846); transform-origin: 0 0; }
   /* Paper draws the players larger than the field on phones. */
   .stage g:is(:global(.quarterback), :global(.defender), :global(.receiver), :global(.pass)) { scale: none; transform-origin: 0 0; }
   .stage :global(.quarterback) { transform: translate(-140px, -359px) scale(1.846); }
@@ -237,6 +242,9 @@
   .finalCopy .actions { gap: 8px; }
   .finalCopy .actions :global(.action) { flex: 1 1 0; width: auto; }
   .star { flex-basis: 100%; }
+  .finalDaySky { height: calc(100% - 41.5vw); }
+  .finalSun { top: 64px; right: 26px; left: auto; }
+  .finalSun svg { width: 48px; height: 48px; }
   .finalSky, .finalShadows { display: none; }
   .finalWest { transform: translate(0, -615px) scale(1.477); }
   .finalEast { transform: translate(-685px, -615px) scale(1.477); }

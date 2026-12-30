@@ -4,9 +4,16 @@ import { Agentation } from "agentation";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@fontsource/silkscreen/latin-400.css";
+import { pageColors, themeScript } from "./theme";
 import "./globals.css";
 
-export const viewport: Viewport = { themeColor: "#050905" };
+/** On System the browser picks one. A picked theme adds its own in theme.ts. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: pageColors.light },
+    { media: "(prefers-color-scheme: dark)", color: pageColors.dark },
+  ],
+};
 
 export const metadata: Metadata = {
   title: "PRESNAP",
@@ -16,7 +23,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The script adds the picked theme to this element before React starts, so React must accept the difference.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         {children}
         {process.env.NODE_ENV === "development" && <Agentation />}

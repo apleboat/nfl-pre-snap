@@ -13,7 +13,7 @@
   color: var(--muted); font-size: var(--ui); line-height: var(--ui-line); outline-offset: -2px;
 }
 .links a:hover { color: var(--ink); }
-.links a[aria-current] { border-color: var(--green); background: #142817; color: var(--ink); font-weight: 500; }
+.links a[aria-current] { border-color: var(--green); background: var(--selected-row); color: var(--ink); font-weight: 500; }
 
 .main {
   display: grid; flex: 1; grid-template: auto 1fr / minmax(0, 736px) 232px; justify-content: space-between; align-content: start;
@@ -28,12 +28,12 @@
 .title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .title h1 { font-size: var(--title); font-weight: 600; line-height: var(--title-line); letter-spacing: -0.035em; }
 .title button {
-  flex: none; min-height: 40px; padding: 0 14px; border: 1px solid #324236; border-radius: 8px; color: #d3dcd2; font-weight: 500;
+  flex: none; min-height: 40px; padding: 0 14px; border: 1px solid var(--card-edge); border-radius: 8px; color: var(--strong); font-weight: 500;
 }
 .lead { max-width: 660px; color: var(--soft); font-size: var(--lead); line-height: var(--lead-line); letter-spacing: -0.012em; }
 .lead code { color: var(--ink); font-size: var(--secondary); }
 .endpoint {
-  display: flex; gap: 14px; margin-top: 8px; padding: 11px 16px; border: 1px solid #324236; border-radius: 8px; background: var(--panel);
+  display: flex; gap: 14px; margin-top: 8px; padding: 11px 16px; border: 1px solid var(--card-edge); border-radius: 8px; background: var(--panel);
   font: var(--ui)/var(--ui-line) var(--mono); letter-spacing: 0; overflow-wrap: anywhere;
 }
 .endpoint strong { color: var(--green); font-weight: 600; }

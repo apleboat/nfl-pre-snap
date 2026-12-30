@@ -1,0 +1,28 @@
+.switch { display: flex; flex: none; padding: 2px; border: 1px solid var(--switch-edge); border-radius: 8px; background: var(--switch); }
+.switch legend { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.switch label { position: relative; display: grid; place-items: center; width: 34px; height: 28px; border-radius: 6px; color: var(--switch-icon); cursor: pointer; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.switch label:has(:checked) { background: var(--switch-on); }
+.switch label:is(:has(:checked), :hover) { color: var(--ink); }
+.switch label:has(:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* The name also labels the radio, so it's hidden from sight but never removed. */
+.switch span {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50%; padding: 3px 7px; border-radius: 4px;
+  background: var(--ink); color: var(--page); font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+}
+.switch label:has(:focus-visible) span { opacity: 1; }
+@media (hover: hover) {
+  .switch label:hover span { opacity: 1; }
+  .switch:has(label:hover) label:not(:hover) span { opacity: 0; }
+}
+
+@media (max-width: 860px) {
+  .switch label { width: 44px; height: 38px; }
+  /* The whole height of the switch, and a little more, takes a tap. */
+  .switch input { inset: -3px 0; height: 44px; }
+}
+@media (forced-colors: active) {
+  .switch label:has(:checked) { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+}

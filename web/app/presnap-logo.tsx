@@ -1,16 +1,13 @@
-import Image from "next/image";
+const letters = "M599.07,54.26v45l-32.57,95.05h-101.43v95.05h-48.03V54.26H599.07ZM465.07,149.31h68.85l17.13-50.05h-85.98V149.31ZM801.25,54.26v45l-32.58,95.05,32.58,95.05h-48.03l-32.57-95.05h-53.4v95.05h-48.03V54.26H801.25ZM667.25,149.31h68.85l17.12-50.05h-85.97V149.31ZM1009.47,54.26v45h-140.05v50.05h73.89v45h-73.89v50.04h140.05v45.01h-188.07V54.26H1009.47ZM1223.74,54.26v45h-147.1v31.57l147.1,50.72v107.81h-195.46v-45.01h147.1v-31.23l-147.1-50.72V54.26H1223.74ZM1454.14,54.26v235.1h-88.67l-65.49-190.1h-8.06v190.1h-48.03V54.26h88.67l65.49,190.09h8.06V54.26H1454.14ZM1620.71,54.26l48.36,140.05v95.05h-48.36v-64.82h-98.07v64.82h-48.36v-95.05l48.36-140.05H1620.71ZM1528.02,179.53h87.65l-27.53-80.27h-32.58L1528.02,179.53ZM1871.26,54.26v45l-32.58,95.05h-101.43v95.05h-48.02V54.26H1871.26ZM1737.25,149.31h68.85l17.13-50.05h-85.98V149.31Z";
 
+/** Drawn here instead of loaded as an image, so the letters and the mark can follow the theme. */
 export default function PresnapLogo({ href = "#top" }: { href?: string }) {
   return (
     <a className="wordmark" href={href} aria-label="PRESNAP home">
-      <Image
-        src="/logo/PRESNAP%20wordmark%2Blogo.svg"
-        width={172}
-        height={33}
-        alt="PRESNAP"
-        fetchPriority="high"
-        unoptimized
-      />
+      <svg aria-hidden viewBox="0 0 1871.26 359.07">
+        <path fill="var(--ink)" d={letters} />
+        <path fill="var(--green)" d="M297.48 213.9L297.48 260.07L181.53 260.07L181.53 359.07L107.7 359.07L107.7 260.07L0 260.07L0 213.9L73.83 0L124.12 0L82.06 191.32L215.94 191.32L173.87 0L223.62 0Z" />
+      </svg>
     </a>
   );
 }

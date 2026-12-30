@@ -6,6 +6,8 @@ import matchupJson from "./examples/matchup.json";
 import replayJson from "./examples/replay.json";
 import HeroStadium from "./hero-stadium";
 import {
+  Cloud,
+  DaySky,
   EastStand,
   Floodlight,
   Football,
@@ -17,6 +19,7 @@ import {
   PlayerShadow,
   PressDefender,
   SwatDefender,
+  Sun,
   Turf,
   WestStand,
 } from "./illustrations";
@@ -36,6 +39,7 @@ export function Hero() {
     <section className={styles.hero} aria-labelledby="hero-title">
       <Sky />
       <div className={styles.heroCopy}>
+        <DaySky className={styles.heroSky} />
         <h1 id="hero-title">
           NFL research, <br />
           <span>as it looked <br className={styles.narrow} />before kickoff.</span>
@@ -283,19 +287,23 @@ export function Questions() {
 export function FinalCall() {
   return (
     <section className={styles.final} aria-labelledby="final-title">
+      <DaySky className={styles.finalDaySky} />
+      <div aria-hidden className={styles.finalSun}><Sun /></div>
       <svg aria-hidden="true" viewBox="0 0 1440 790">
         <g className={styles.finalSky}>
           <svg x={-330} y={20} width={1440} height={370}><NightSky /></svg>
+          <Cloud x={1030} y={48} shape="small" />
+          <Cloud x={690} y={150} shape="wide" />
           <Floodlight x={1288} y={178} />
           <Floodlight x={1026} y={364} scale={0.68} />
         </g>
         <g className={styles.finalWest}><WestStand y={329} /></g>
         <g className={styles.finalEast}><EastStand x={984} y={329} /></g>
-        <g className={styles.finalTurf}><Turf y={546} /></g>
+        <g className={`mown ${styles.finalTurf}`}><Turf y={546} /></g>
         <g className={styles.finalPost}>
           <svg x={1100} y={286} width={160} height={260} viewBox="0 0 40 65" shapeRendering="crispEdges">
-            <path fill="#647483" d="M2 0h1v42h-1ZM39 0h1v42h-1ZM2 44h38v1h-38ZM21 45h1v20h-1Z" />
-            <path fill="#dde6dc" d="M0 0h2v42h-2ZM37 0h2v42h-2ZM0 42h40v2h-40ZM18 45h3v20h-3Z" />
+            <path fill="var(--goal-post-shade)" d="M2 0h1v42h-1ZM39 0h1v42h-1ZM2 44h38v1h-38ZM21 45h1v20h-1Z" />
+            <path fill="var(--goal-post)" d="M0 0h2v42h-2ZM37 0h2v42h-2ZM0 42h40v2h-40ZM18 45h3v20h-3Z" />
           </svg>
         </g>
         <g className={styles.finalShadows}>

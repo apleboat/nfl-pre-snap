@@ -27,7 +27,7 @@ import {
 import { toPath, type Choice } from "./url-state";
 import TeamHelmet from "../team-helmet";
 import { replayBars, replayKey } from "../replay-bars";
-import { city, jerseysClash, kit, teams } from "../teams";
+import { city, jerseysClash, kit, teams, daylight } from "../teams";
 import WeekBars, { Key, type KeyItem, type WeekBar } from "../week-bars";
 import styles from "./playground.module.css";
 import LoadingPanel, { LoadingLine } from "./loading-panel";
@@ -86,8 +86,14 @@ function Big({ value, label, main }: { value: string | number | null; label: str
 
 const lastName = (name: string) => name.split(" ").slice(1).join(" ") || name;
 
-const sideStyle = (code: string) =>
-  ({ "--side": teams[code]?.side, "--fill": teams[code]?.chart }) as CSSProperties;
+/** Both themes' colors. The CSS picks one, so changing the theme needs no new render. */
+const sideStyle = (code: string) => {
+  const team = teams[code];
+  const day = team && daylight(team);
+  return {
+    "--side-dark": team?.side, "--side-light": day?.side, "--fill-dark": team?.chart, "--fill-light": day?.chart,
+  } as CSSProperties;
+};
 
 const metrics: Record<Metric, { name: string; share?: boolean }> = {
   targets: { name: "targets" },

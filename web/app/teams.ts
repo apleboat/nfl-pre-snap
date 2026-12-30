@@ -73,6 +73,41 @@ function oklab(hex: string) {
   ];
 }
 
+const toHex = (value: number) => {
+  const share = Math.min(1, Math.max(0, value));
+  const curved = share <= 0.0031308 ? share * 12.92 : 1.055 * share ** (1 / 2.4) - 0.055;
+  return Math.round(curved * 255).toString(16).padStart(2, "0");
+};
+
+/** The way back from OKLab, from a lightness, a strength and a hue in radians. */
+function fromOklab(lightness: number, strength: number, hue: number) {
+  const [a, b] = [strength * Math.cos(hue), strength * Math.sin(hue)];
+  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return `#${[
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+  ].map(toHex).join("")}`;
+}
+
+/**
+ * A team's colors in light mode, worked out from its dark ones so all 32 follow one rule.
+ * The side keeps its hue but turns pale, for dark text. A side with almost no color takes the hue of the bars.
+ * The bars turn darker. Lightness 0.645 is the most that still stands out 3 to 1 on white.
+ */
+export function daylight({ side, chart }: Pick<Team, "side" | "chart">) {
+  const [, sideA, sideB] = oklab(side);
+  const [lightness, chartA, chartB] = oklab(chart);
+  const strength = Math.hypot(chartA, chartB);
+  const [a, b] = Math.hypot(sideA, sideB) < 0.03 ? [chartA, chartB] : [sideA, sideB];
+  return {
+    side: fromOklab(0.925, Math.min(0.045, Math.hypot(a, b)), Math.atan2(b, a)),
+    chart: fromOklab(Math.min(0.645, lightness * 0.84), strength, Math.atan2(chartB, chartA)),
+  };
+}
+
 /** True when two teams' jerseys are too close to tell apart. */
 export function jerseysClash(one: string, other: string) {
   if (!teams[one] || !teams[other]) return false;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import {
-  EastStand, LoadedQuarterback, NightSky, PlayerShadow, Turf,
+  DaySky, EastStand, LoadedQuarterback, NightSky, PlayerShadow, Turf,
 } from "../illustrations";
 import SiteFooter from "../site-footer";
 import SiteNav from "../site-nav";
@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Playground | PRESNAP" };
 function Stadium() {
   return (
     <div aria-hidden className={styles.stadium}>
+      <DaySky className={styles.daySky} />
       {/* The art is 1440px wide and repeats, so two copies cover larger screens. */}
       <div className={styles.sky}><NightSky /><NightSky /></div>
       <div className={styles.stand}><EastStand /></div>

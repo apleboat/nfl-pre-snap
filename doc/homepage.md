@@ -16,7 +16,7 @@ docker compose up --build -d
 npm --prefix web run dev
 ```
 
-`NEXT_PUBLIC_API_URL` in `web/.env.local` must be `http://localhost:8080`. Use `localhost` in the browser too, because the engine only accepts browser requests from `http://localhost:3000` and `http://localhost:5173`.
+`NEXT_PUBLIC_API_URL` in `web/.env.local` must be `http://localhost:8080`. Use `localhost` in the browser too, because the engine only accepts browser requests from the addresses listed in `ApiCorsConfiguration`.
 
 ## 2. Follow the page from top to bottom
 
@@ -72,6 +72,8 @@ At 1600px only the players, their shadows and the endpoints of the pass change. 
 
 `--page-width` in `globals.css` caps content at 1184px. The same file defines the headline, title, body, control, code and chart sizes shared with the playground and docs. The phone rules change those variables at 760px. Keep the stadium’s painted yard numbers separate from interface text.
 
+By day the same pieces show a blue sky, sun and clouds. [Light mode and footer](light-mode.md) explains how the drawings change.
+
 ## 7. Check the layout
 
 At 1440×800, the card should end at y = 728. Switch between all presets and response tabs, then press Run. The card should stay still and GET should stay on one line. At 1728px the field gets wider while the card keeps its width. At 390px check the pass above the stacked controls. Scroll to the cutoff field and check that both teams stand above the week labels.
@@ -80,6 +82,8 @@ At 1440×800, the card should end at y = 728. Switch between all presets and res
 
 - Presets: the `presets` list in `demo-card.tsx`.
 - API reference rows: `endpointGroups` in `requests.ts`.
+- Colors: the variables in `globals.css`. Each has a light and a dark value.
+- Footer links: `columns` and `legal` in `site-footer.tsx`.
 - Homepage layout: `home.module.css`. Shared component styles: `research.module.css`. A **CSS module** keeps its class names private to the files that import it, so the homepage can't restyle `/docs` by accident.
 - Players: `illustrations.tsx` draws them, `stadium.tsx` and `home-sections.tsx` place them, and `hero-stadium.module.css` places the wide hero. Every height there counts from `--field`, the top of the grass. The hero uses `<Stadium redrawn />` for the new player art on small screens. The coming soon page leaves `redrawn` out, so it keeps the old art. At launch, delete the old `Quarterback`, `Defender` and `Receiver` along with that prop.
 
