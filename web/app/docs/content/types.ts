@@ -25,9 +25,13 @@ export type Block =
       plain?: boolean;
     }
   | { type: "fields"; fields: { name: string; type: string; rule?: string; text: string }[] }
+  /** The address of a second request on an API page. The path starts after /v1. */
+  | { type: "endpoint"; path: string }
+  /** Rows that open and close. Each row is [field, type, what it is], and `where` shows while a row is closed. */
+  | { type: "objects"; objects: { name: string; where: string; text?: string; rows: string[][] }[] }
   | { type: "note"; title: string; text: string; tone?: "warning" }
   /** A drawing from figures.tsx. `text` says the same in words, for screen readers, search and Copy page. */
-  | { type: "figure"; name: "cutoff" | "missing-games" | "last-5-chart" | "seasons"; text: string }
+  | { type: "figure"; name: "cutoff" | "missing-games" | "last-5-chart" | "seasons" | "receiver-card" | "backtest"; text: string }
   | { type: "examples"; tasks: Task[] }
   | { type: "changes"; date: string; items: { tag: "New" | "Changed"; title: string; text: string }[] };
 

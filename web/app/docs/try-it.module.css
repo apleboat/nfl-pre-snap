@@ -10,8 +10,8 @@
 
 .values { display: grid; gap: 12px; padding: 20px; }
 /* Each row holds one field, with its label on the left. */
-.values > div > div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 36px; }
-.values > div > div > :is(label, span):first-child { color: var(--strong); font: var(--ui)/var(--ui-line) var(--mono); letter-spacing: 0; }
+.values > div > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 36px; }
+.values > div > div > :is(label, span):first-child { color: var(--strong); font: var(--secondary)/var(--ui-line) var(--mono); letter-spacing: 0; }
 .values :is(input, button[role="combobox"]) {
   width: 100%; height: 36px; padding: 0 14px; border: 1px solid var(--field-edge); border-radius: 8px; background: var(--input); font-size: var(--ui);
 }

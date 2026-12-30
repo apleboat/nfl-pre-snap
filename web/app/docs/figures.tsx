@@ -1,8 +1,10 @@
 import { Football } from "../illustrations";
+import WeekBars, { Key } from "../week-bars";
 import { firstSeason, firstSnapSeason, lastSeason } from "./content/seasons";
 import styles from "./figures.module.css";
 
-// Every drawing here is hidden from screen readers. The page gives them the same facts in words.
+// The drawings are hidden from screen readers. The page gives them the same facts in words.
+// The backtest chart isn't, because its weeks can be picked with the keyboard.
 
 /** Amon-Ra St. Brown, 2025 receiving yards. Week 8 was a bye. */
 const yards = [45, 115, 77, 70, 100, 45, 86, null, 97, 58, 42, 149, 0, 92, 164, 54, 68, 139];
@@ -91,4 +93,46 @@ function Seasons() {
   );
 }
 
-export const figures = { cutoff: Cutoff, "missing-games": MissingGames, "last-5-chart": Last5Chart, seasons: Seasons };
+/** What the code in the guide draws, before Week 10 and before the first game. */
+function ReceiverCard() {
+  const bars = [4, 5, 6, 7, 9].map((week) => ({ week, value: yards[week - 1] }));
+  return (
+    <div aria-hidden className={styles.receivers}>
+      <div>
+        <p><strong>Amon-Ra St. Brown</strong>Week 10 at WAS</p>
+        <p><b>79.4</b> yards a game, 8 games</p>
+        <WeekBars bars={bars} />
+      </div>
+      <div>
+        <p><strong>Amon-Ra St. Brown</strong>Week 1 at GB</p>
+        <p>No games yet</p>
+      </div>
+    </div>
+  );
+}
+
+function Backtest() {
+  const bars = yards.map((value, index) => {
+    const earlier = yards.slice(0, index).filter((each) => each !== null);
+    const average = earlier.reduce((sum, each) => sum + each, 0) / earlier.length;
+    return { week: index + 1, value, average, missing: "bye" as const, tone: value !== null && value < average ? "below" as const : undefined };
+  }).slice(3);
+  return (
+    <div className={styles.backtest}>
+      <div>
+        <p><strong>Amon-Ra St. Brown</strong>Receiving yards, Weeks 4 to 18 of 2025</p>
+        <WeekBars season bars={bars} />
+        <Key items={[["Season average before the game", "average"], ["Above it"], ["Below it", "below"]]} />
+      </div>
+      <dl>
+        <div><dt>Season average</dt><dd><b>37.0</b> yards off a game</dd></div>
+        <div><dt>Last 3 games</dt><dd><b>38.4</b> yards off a game</dd></div>
+      </dl>
+    </div>
+  );
+}
+
+export const figures = {
+  cutoff: Cutoff, "missing-games": MissingGames, "last-5-chart": Last5Chart, seasons: Seasons,
+  "receiver-card": ReceiverCard, backtest: Backtest,
+};

@@ -1,0 +1,38 @@
+.objects { padding-top: 12px; }
+.bar { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--field-edge); }
+.bar p { font-size: var(--ui); font-weight: 550; line-height: var(--ui-line); }
+.bar button { height: 32px; padding: 0 12px; border: 1px solid var(--card-edge); border-radius: 6px; color: var(--soft); font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
+
+.object { border-bottom: 1px solid var(--line); }
+.object h2 { scroll-margin-top: 24px; }
+.object h2 button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 12px 0; text-align: left; outline-offset: -2px; }
+.object h2 button > span { display: flex; flex: 1; align-items: center; gap: 20px; min-width: 0; }
+.object svg { flex: none; color: var(--muted); transition: rotate 120ms; }
+.object [aria-expanded="true"] svg { color: var(--ink); rotate: 90deg; }
+/* The same width as the first column of the table below. */
+.object strong { flex: none; width: 162px; font-size: var(--lead); font-weight: 550; line-height: var(--lead-line); }
+.object h2 span > span { color: var(--muted); font-size: var(--ui); line-height: 22px; }
+.object h2 code { color: var(--soft); font-size: var(--secondary); }
+.object small { flex: none; color: var(--muted); font-size: var(--secondary); line-height: var(--lead-line); }
+
+/* Inside the panel, because a closed panel would still show its own padding. */
+.panel > div { display: grid; gap: 12px; padding: 8px 0 24px 28px; }
+/* Closes the rows until the page's code has set hidden="until-found". Without JavaScript they all stay open. */
+@media (scripting: enabled) {
+  .panel[data-closed]:not([hidden]) { content-visibility: hidden; }
+}
+@media (scripting: none) {
+  .bar button, .object svg { display: none; }
+}
+
+@media (max-width: 760px) {
+  .bar button { height: 44px; }
+  .object h2 button { align-items: flex-start; padding: 14px 0; }
+  .object h2 button > span { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .object svg { margin-top: 4px; }
+  .object strong { width: auto; }
+  .panel > div { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .object svg { transition: none; }
+}

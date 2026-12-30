@@ -4,9 +4,9 @@
  */
 .footer { container-type: inline-size; overflow: clip; border-top: 1px solid var(--line); color: var(--soft); font-size: var(--ui); line-height: var(--ui-line); letter-spacing: -0.01em; }
 .inner {
-  --width: min(1184px, 100cqw - 2 * var(--gutter));
-  --column: 148px;
-  --edge: round(down, calc((100cqw - var(--width)) / 2), 1px);
+  --width: var(--footer-width);
+  --column: var(--footer-column);
+  --edge: var(--footer-edge);
   --middle: calc(var(--edge) + 4 * var(--column));
 }
 .links, .legal { display: grid; grid-template-columns: repeat(4, var(--column)) 1fr; width: var(--width); margin-left: var(--edge); }
@@ -58,7 +58,6 @@
 
 /* The logo's side gives up the space, so the longest link still fits its column. */
 @media (max-width: 999px) {
-  .inner { --column: 140px; }
   .links nav + nav, .legal > div:not(:first-child, :last-child) { padding-left: 12px; }
   .controls { flex-direction: column; align-items: flex-start; }
   .controls fieldset { margin-left: 0; }

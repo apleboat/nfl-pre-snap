@@ -17,13 +17,13 @@ test("long curl lines are split before the question mark", () => {
 
 test("Previous and Next stay inside a tab", () => {
   assert.equal(neighbors("/docs").previous, undefined);
-  assert.equal(neighbors("/docs/data-model").next.name, "Chart the last 5 games");
-  assert.equal(neighbors("/docs/chart-last-5-games").next.name, "Errors");
+  assert.equal(neighbors("/docs/data-model").next.name, "Receiver card in React");
+  assert.equal(neighbors("/docs/backtest").next.name, "Errors");
   assert.equal(neighbors("/docs/sources").next, undefined);
 });
 
-test("links to unwritten pages are plain text and misspelled ones fail", () => {
-  assert.equal(linkTo("Season replay"), undefined);
+test("links find their page and misspelled ones fail", () => {
+  assert.equal(linkTo("Season replay"), "/docs/api/season-replay");
   assert.throws(() => linkTo("Sesaon replay"));
 });
 

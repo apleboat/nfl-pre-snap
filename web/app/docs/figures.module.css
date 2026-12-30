@@ -50,7 +50,26 @@
 .seasons i[data-kind="none"] { background: var(--season-none); }
 .seasons > p { color: var(--muted); font-size: var(--ui); }
 
+.receivers { display: flex; gap: 20px; }
+.receivers > div { --height: 60px; --fill: var(--team-bar); display: flex; flex: 1 1 0; flex-direction: column; gap: 20px; min-width: 0; }
+.receivers > div, .backtest { border: 1px solid var(--card-edge); border-radius: 10px; background: var(--panel); }
+.receivers > div, .backtest > div { padding: 24px; }
+:is(.receivers, .backtest) p { color: var(--muted); font-size: var(--ui); line-height: var(--ui-line); }
+:is(.receivers, .backtest) p strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: var(--lead); font-weight: 550; line-height: var(--lead-line); }
+.receivers p b { margin-right: 4px; color: var(--ink); font: 500 var(--title)/var(--title-line) var(--mono); letter-spacing: -0.04em; }
+
+.backtest { container-type: inline-size; }
+.backtest > div { --height: 120px; --fill: var(--team-bar); display: grid; gap: 20px; }
+.backtest dl { display: flex; border-top: 1px solid var(--line); }
+.backtest dl > div { flex: 1 1 0; padding: 16px 24px; }
+.backtest dl > div + div { border-left: 1px solid var(--line); }
+.backtest dt { margin-bottom: 4px; font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
+.backtest dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; color: var(--muted); font-size: var(--ui); line-height: var(--ui-line); }
+.backtest dd b { color: var(--ink); font: 500 var(--medium)/var(--medium-line) var(--mono); letter-spacing: -0.03em; }
+
 @media (max-width: 760px) {
+  .receivers { flex-direction: column; }
+  .backtest > div, .backtest dl > div { padding: 16px; }
   .sides { padding: 16px 16px 0; }
   /* Ten weeks around the cutoff fit on a phone. */
   .field > div:nth-child(n + 11) { display: none; }

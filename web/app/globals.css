@@ -37,6 +37,10 @@
   --display: "Courbe Sans", monospace;
   --gutter: clamp(16px, 5vw, 64px);
   --page-width: min(1184px, 100% - 2 * var(--gutter));
+  /* Where the footer's columns start and how wide they are. The docs sidebar uses them too, so its line meets the footer's. */
+  --footer-width: min(1184px, 100cqw - 2 * var(--gutter));
+  --footer-edge: round(down, calc((100cqw - var(--footer-width)) / 2), 1px);
+  --footer-column: 148px;
 
   /* Every color has a light and a dark value. The browser picks one from color-scheme above. */
   /* Page and text */
@@ -439,6 +443,10 @@ section[id] {
       transparent
     );
   }
+}
+
+@media (max-width: 999px) {
+  :root { --footer-column: 140px; }
 }
 
 @media (max-width: 960px) {

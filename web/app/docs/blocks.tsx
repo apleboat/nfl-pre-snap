@@ -4,7 +4,9 @@ import CodeBlock from "./code-block";
 import type { Block, Cell } from "./content/types";
 import Examples from "./examples";
 import { figures } from "./figures";
+import { objectTable } from "./markdown";
 import { headingId } from "./nav";
+import Objects from "./objects";
 import { requestCode } from "./request-code";
 import RichText from "./rich-text";
 
@@ -20,6 +22,10 @@ function CellText({ cell }: { cell: Cell }) {
       <span className={styles.phone}><RichText text={cell.phone} /></span>
     </>
   );
+}
+
+export function Endpoint({ path }: { path: string }) {
+  return <p className={styles.endpoint} translate="no"><strong>GET</strong><span>{path}</span></p>;
 }
 
 /** Draws one part of a page. The parts are listed in content/types.ts. */
@@ -66,6 +72,19 @@ export default function BlockView({ block }: { block: Block }) {
             </div>
           ))}
         </dl>
+      );
+    case "endpoint":
+      return <Endpoint path={block.path} />;
+    case "objects":
+      return (
+        <Objects
+          items={block.objects.map(({ name, where, text, rows }) => ({
+            name,
+            where: <RichText text={where} />,
+            count: rows.length,
+            fields: <>{text && <BlockView block={{ type: "text", text }} />}<BlockView block={objectTable(rows)} /></>,
+          }))}
+        />
       );
     case "note": {
       const Icon = block.tone ? TriangleAlert : Info;

@@ -26,6 +26,7 @@ const fixes: { message: RegExp; field: string; text: string }[] = [
   { message: /No shared team/, field: "without", text: "They weren’t teammates in those games." },
   { message: /^includeActual needs/, field: "includeActual", text: "Choose a beforeWeek first." },
   { message: /^No regular-season schedule/, field: "week", text: "That season has no such week." },
+  { message: /^No \d+ schedule for team/, field: "team", text: "That team has no games in that season." },
   { message: /beforeWeek must be/, field: "beforeWeek", text: "Choose a week from 1 to 18." },
   { message: /^Week must be/, field: "week", text: "Choose a week from 1 to 18." },
 ];
@@ -64,7 +65,8 @@ export default function TryIt({ path, fields, example }: NonNullable<Page["api"]
         full: JSON.stringify(data, null, 2),
       });
       const fix = !response.ok && fixes.find(({ message }) => message.test(data.detail ?? ""));
-      if (fix) setProblem(fix);
+      // Team defense and Player stats call the week beforeWeek.
+      if (fix) setProblem(fix.field === "week" && !fields.some(({ name }) => name === "week") ? { ...fix, field: "beforeWeek" } : fix);
     } catch (error) {
       setProblem({ text: apiUrl ? explain(error) : (error as Error).message });
     } finally {

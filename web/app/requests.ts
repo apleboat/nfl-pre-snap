@@ -25,7 +25,7 @@ export const requests = [
 export const homePath = "/dev";
 export const githubUrl = "https://github.com/ryukk15/nfl-pre-snap";
 
-/** The homepage API reference. Rows without their own docs page open the start of the docs. */
+/** The homepage API reference. */
 export const endpointGroups = [
   {
     name: "Players",
@@ -40,19 +40,19 @@ export const endpointGroups = [
     about: "What you could have known before a week",
     endpoints: [
       { path: "/api/players/{playerId}/matchup", text: "A player and the defense they face", docs: "/docs/api/matchup" },
-      { path: "/api/teams/{team}/defense", text: "What a defense allowed in earlier games", docs: "/docs" },
-      { path: "/api/players/{playerId}/similar-matchups", text: "How similar players did against that defense", docs: "/docs" },
-      { path: "/api/players/{playerId}/teammate-absence", text: "Games with and without a teammate", docs: "/docs" },
-      { path: "/api/players/{playerId}/replay", text: "A full season, one week at a time", docs: "/docs" },
+      { path: "/api/teams/{team}/defense", text: "What a defense allowed in earlier games", docs: "/docs/api/team-defense" },
+      { path: "/api/players/{playerId}/similar-matchups", text: "How similar players did against that defense", docs: "/docs/api/similar-matchups" },
+      { path: "/api/players/{playerId}/teammate-absence", text: "Games with and without a teammate", docs: "/docs/api/teammate-absence" },
+      { path: "/api/players/{playerId}/replay", text: "A full season, one week at a time", docs: "/docs/api/season-replay" },
     ],
   },
   {
     name: "Discovery",
     about: "Where to look first",
     endpoints: [
-      { path: "/api/signals", text: "Players whose role changed recently", docs: "/docs" },
-      { path: "/api/seasons", text: "Seasons you can query", docs: "/docs" },
-      { path: "/api/seasons/{season}/players", text: "Everyone listed in a season", docs: "/docs" },
+      { path: "/api/signals", text: "Players whose role changed recently", docs: "/docs/api/weekly-signals" },
+      { path: "/api/seasons", text: "Seasons you can query", docs: "/docs/api/seasons" },
+      { path: "/api/seasons/{season}/players", text: "Everyone listed in a season", docs: "/docs/api/season-players" },
     ],
   },
 ];

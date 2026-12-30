@@ -4,17 +4,18 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { findEntries, type Entry } from "./find-entries";
+import { showHeading } from "./objects";
 import styles from "./search-dialog.module.css";
 
 /** Loads every page's words the first time search opens, so other visitors don't download them. */
 async function loadEntries(): Promise<Entry[]> {
-  const [{ content }, { blockToMarkdown }, { findPage, headingId }] =
+  const [{ content }, { blockToMarkdown, plainBlocks }, { findPage, headingId }] =
     await Promise.all([import("./content"), import("./markdown"), import("./nav")]);
 
   return Object.entries(content).flatMap(([href, page]) => {
     const name = findPage(href)!.name;
     const entries: Entry[] = [{ href, page: name, heading: "", text: `${page.title} ${page.lead} ${page.api?.path ?? ""}` }];
-    for (const block of page.blocks) {
+    for (const block of plainBlocks(page.blocks)) {
       const heading = block.type === "section" ? block.title : block.type === "changes" ? block.date : "";
       if (heading) entries.push({ href: `${href}#${headingId(heading)}`, page: name, heading, text: "" });
       entries.at(-1)!.text += ` ${blockToMarkdown(block)}`;
@@ -43,6 +44,7 @@ export default function SearchDialog({ ref, onOpenPage }: {
     ref.current?.close();
     onOpenPage();
     router.push(entry.href);
+    dispatchEvent(new CustomEvent(showHeading, { detail: entry.href.split("#")[1] }));
   }
 
   function onKeyDown(event: React.KeyboardEvent) {

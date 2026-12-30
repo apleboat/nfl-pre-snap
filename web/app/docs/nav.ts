@@ -26,7 +26,11 @@ export const tabs = [
       },
       {
         title: "Guides",
-        pages: [{ name: "Chart the last 5 games", href: "/docs/chart-last-5-games" }],
+        pages: [
+          { name: "Receiver card in React", href: "/docs/receiver-card" },
+          { name: "Chart the last 5 games", href: "/docs/chart-last-5-games" },
+          { name: "Backtest your research", href: "/docs/backtest" },
+        ],
       },
       {
         title: "Reference",
@@ -51,7 +55,24 @@ export const tabs = [
           { name: "Player stats", href: "/docs/api/player-stats" },
         ],
       },
-      { title: "Research", pages: [{ name: "Matchup", href: "/docs/api/matchup" }] },
+      {
+        title: "Research",
+        pages: [
+          { name: "Matchup", href: "/docs/api/matchup" },
+          { name: "Team defense", href: "/docs/api/team-defense" },
+          { name: "Similar matchups", href: "/docs/api/similar-matchups" },
+          { name: "Teammate absence", href: "/docs/api/teammate-absence" },
+          { name: "Season replay", href: "/docs/api/season-replay" },
+        ],
+      },
+      {
+        title: "Discovery",
+        pages: [
+          { name: "Weekly signals", href: "/docs/api/weekly-signals" },
+          { name: "Seasons", href: "/docs/api/seasons" },
+          { name: "Players in a season", href: "/docs/api/season-players" },
+        ],
+      },
       { title: "Schemas", pages: [{ name: "Objects", href: "/docs/api/objects" }] },
     ],
   },
@@ -64,11 +85,6 @@ export const tabs = [
 ];
 
 export type Tab = (typeof tabs)[number];
-
-/** Pages the text already mentions. Their names show as plain text until they are added above. */
-const planned = [
-  "Season replay", "Seasons", "Similar matchups", "Team defense", "Teammate absence", "Weekly signals",
-];
 
 /** Names in [brackets] that aren't page names. */
 const others: Record<string, string> = {
@@ -90,10 +106,10 @@ export function neighbors(href: string) {
   return { previous: pages[index - 1], next: pages[index + 1] };
 }
 
-/** Where a [name] goes, or undefined for a page that isn't written yet. A misspelled name stops the page. */
+/** Where a [name] goes. A name that isn't a page stops the page, so a broken link can't go unnoticed. */
 export function linkTo(name: string) {
   const href = allPages.find((page) => page.name === name)?.href ?? others[name];
-  if (!href && !planned.includes(name)) throw new Error(`The docs link [${name}] matches no page in nav.ts.`);
+  if (!href) throw new Error(`The docs link [${name}] matches no page in nav.ts.`);
   return href;
 }
 

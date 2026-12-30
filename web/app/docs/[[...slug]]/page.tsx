@@ -3,11 +3,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import CopyButton from "../../copy-button";
-import BlockView from "../blocks";
+import BlockView, { Endpoint } from "../blocks";
 import { content } from "../content";
 import styles from "../docs.module.css";
 import Hero from "../hero";
-import { pageToMarkdown } from "../markdown";
+import { pageToMarkdown, plainBlocks } from "../markdown";
 import { neighbors } from "../nav";
 import RichText from "../rich-text";
 import Toc from "../toc";
@@ -39,7 +39,7 @@ export default async function DocsPage({ params }: Props) {
 
   const { title, lead, api, blocks } = page;
   const { previous, next } = neighbors(href);
-  const headings = blocks.flatMap((block) => block.type === "section" ? block.title : block.type === "changes" ? block.date : []);
+  const headings = plainBlocks(blocks).flatMap((block) => block.type === "section" ? block.title : block.type === "changes" ? block.date : []);
   const welcome = href === "/docs";
 
   return (
@@ -54,7 +54,7 @@ export default async function DocsPage({ params }: Props) {
             <p className={styles.lead}><RichText text={lead} /></p>
           </>
         )}
-        {api && <p className={styles.endpoint} translate="no"><strong>GET</strong><span>{api.path}</span></p>}
+        {api && <Endpoint path={api.path} />}
       </div>
       {api ? <TryIt key={href} {...api} /> : !welcome && <Toc key={href} headings={headings} />}
       <article className={styles.article}>
