@@ -56,4 +56,4 @@ PRESNAP uses player and team names solely to identify them in research data. PRE
 
 If you believe PRESNAP is missing or has incorrect attribution, has inaccurate data, or uses data it should not use, contact support@presnap.dev. Include the page or API request, the dataset or record involved, and a description of the concern.
 
-You can also report a general data error through [GitHub issues](https://github.com/apleboat/nfl-pre-snap/issues).
+You can also report a general data error through [GitHub issues](https://github.com/apleboat/presnap/issues).

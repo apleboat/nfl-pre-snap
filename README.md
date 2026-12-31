@@ -3,7 +3,7 @@
 <h1 align="center">PRESNAP</h1>
 
 <p align="center">
-  <a href="https://github.com/apleboat/nfl-pre-snap/actions/workflows/checks.yml"><img src="https://github.com/apleboat/nfl-pre-snap/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
+  <a href="https://github.com/apleboat/presnap/actions/workflows/checks.yml"><img src="https://github.com/apleboat/presnap/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-AGPL--3.0%20%2F%20MIT-blue" alt="License: AGPL-3.0 / MIT"></a>
   <a href="https://presnap.dev/docs"><img src="https://img.shields.io/badge/API-v1-brightgreen" alt="API: v1"></a>
 </p>
@@ -124,8 +124,8 @@ On Linux, if `id -u` does not print 1000, read [the note on file ownership](doc/
 ### Start
 
 ```sh
-git clone https://github.com/apleboat/nfl-pre-snap.git
-cd nfl-pre-snap
+git clone https://github.com/apleboat/presnap.git
+cd presnap
 docker compose up
 ```
 
