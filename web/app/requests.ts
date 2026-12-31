@@ -25,7 +25,7 @@ export const requests = [
 
 /** Where the logo links. */
 export const homePath = "/";
-export const githubUrl = "https://github.com/apleboat/nfl-pre-snap";
+export const githubUrl = "https://github.com/apleboat/presnap";
 
 /** The homepage API reference. */
 export const endpointGroups = [

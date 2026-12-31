@@ -17,8 +17,8 @@ export default {
       ],
     },
     { type: "section", title: "1. Get the code" },
-    { type: "code", title: "Terminal", code: `git clone https://github.com/apleboat/nfl-pre-snap.git
-cd nfl-pre-snap` },
+    { type: "code", title: "Terminal", code: `git clone https://github.com/apleboat/presnap.git
+cd presnap` },
     { type: "section", title: "2. Start it" },
     { type: "code", title: "Terminal", code: "docker compose up" },
     { type: "section", title: "3. Wait for the data", text: "The first start downloads and loads about 6.9 million rows. The API answers before that finishes, so early results can be incomplete. Wait for this line." },

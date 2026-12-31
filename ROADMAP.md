@@ -19,4 +19,4 @@ The same plans are on the site at [presnap.dev/roadmap](https://presnap.dev/road
 - Betting picks or betting recommendations.
 - Fantasy league sync.
 
-Have a suggestion? Open an [issue on GitHub](https://github.com/apleboat/nfl-pre-snap/issues).
+Have a suggestion? Open an [issue on GitHub](https://github.com/apleboat/presnap/issues).

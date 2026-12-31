@@ -6,8 +6,8 @@ Never post API keys, passwords or private information in issues, pull requests o
 
 ## Report a bug
 
-1. Search [existing issues](https://github.com/apleboat/nfl-pre-snap/issues) to see if someone has already reported it.
-2. If not, [open a new issue](https://github.com/apleboat/nfl-pre-snap/issues/new/choose) and describe what happened, what you expected, and how to reproduce it.
+1. Search [existing issues](https://github.com/apleboat/presnap/issues) to see if someone has already reported it.
+2. If not, [open a new issue](https://github.com/apleboat/presnap/issues/new/choose) and describe what happened, what you expected, and how to reproduce it.
 
 For incorrect, missing or unattributed data, use the Data / Attribution Issue template or email support@presnap.dev.
 
@@ -19,12 +19,12 @@ Open an issue describing the problem and how the feature would help you. For lar
 
 ## Make a change
 
-1. Fork [apleboat/nfl-pre-snap](https://github.com/apleboat/nfl-pre-snap) on GitHub.
+1. Fork [apleboat/presnap](https://github.com/apleboat/presnap) on GitHub.
 2. Clone your fork:
 
    ```sh
-   git clone https://github.com/<your-username>/nfl-pre-snap.git
-   cd nfl-pre-snap
+   git clone https://github.com/<your-username>/presnap.git
+   cd presnap
    ```
 
 3. Create a branch for your change:
@@ -65,7 +65,7 @@ git push -u origin fix/short-description
 
 Before running `git add .`, check `git status` and include only the files you intend to submit. Review the diff to make sure it contains no secrets.
 
-Open a pull request from your branch to the `main` branch of `apleboat/nfl-pre-snap`. Explain what changed and why, link any related issue, list the tests you ran, and update the documentation if behavior changed. Keep each pull request focused on one change. We will review it and may ask for adjustments.
+Open a pull request from your branch to the `main` branch of `apleboat/presnap`. Explain what changed and why, link any related issue, list the tests you ran, and update the documentation if behavior changed. Keep each pull request focused on one change. We will review it and may ask for adjustments.
 
 ## Contributor License Agreement / License Grant
 
