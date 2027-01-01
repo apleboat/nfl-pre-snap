@@ -94,6 +94,28 @@ Detroit had a bye in Week 8, so `sampleSize` is 8, not 9: 635 yards over 8 games
 - **Research beyond box scores.** Get defensive matchups, rule-based signals, similar-receiver comps and teammate-absence splits. Add `includeActual=true` to compare the pregame view with what happened.
 - **Automated refreshes.** A scheduler loads new and corrected [nflverse](https://github.com/nflverse/nflverse-data) data into PostgreSQL after each game window.
 
+## How it works
+
+PRESNAP imports public nflverse data into Postgres and serves pregame research through a Spring Boot API.
+
+```mermaid
+flowchart LR
+  N["nflverse"] --> P["Python pipeline<br/>import + scheduled refresh"]
+  P --> DB[("PostgreSQL 16<br/>Flyway migrations")]
+  DB --> API["Spring Boot API · Java 21<br/>API key + rate limit → controller → service + cache"]
+  API --> C["Caddy HTTPS<br/>AWS Lightsail"]
+  C --> U["api.presnap.dev"]
+  W["presnap.dev · Next.js on Vercel<br/>playground uses a server-side key"] --> U
+```
+
+The [architecture walkthrough](doc/architecture.md) has the full diagram.
+
+## Key design decisions
+
+1. **Nothing after kickoff leaks in.** `beforeWeek=N` uses only regular-season weeks 1 to N−1. The cutoff is applied before any totals are calculated. Actual results are added separately, only when you ask for them. Tests like `MatchupIT`, `SignalIT`, and `ReplayIT` change future games and check that the pregame answer stays identical.
+2. **Fast answers from about 6.9M rows.** Indexes match how people ask questions: player by season and week, defense by opponent, and team by week. Repeated questions come from a 30-minute cache, and identical requests arriving together run the calculation once. The public API can only read NFL data.
+3. **Every number shows what it's based on.** Each research answer lists its sample size and the games used. Player stats and team defense warn when fewer than 4 games are available, missing data shows as `null` instead of 0, and snap counts decide whether a player actually played.
+
 ## API endpoints
 
 All endpoints are `GET` requests under `https://api.presnap.dev`. The [docs](https://presnap.dev/docs) cover parameters, response fields, [errors](https://presnap.dev/docs/errors) and [rate limits](https://presnap.dev/docs/rate-limits).
