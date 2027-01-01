@@ -48,7 +48,7 @@ export default {
       ],
     },
     { type: "text", text: "1 API call counts as 1 request. Discovery endpoints (`/players` and `/seasons`) do not count toward your monthly quota (they are still subject to per-minute rate limits). The Starter tier launches with a boosted early-access quota for the first few months and may adjust toward the baseline with notice as demand grows." },
-    { type: "section", small: true, title: "Can I use PRESNAP commercially?", text: "You can use PRESNAP commercially if you follow the applicable licenses and terms." },
+    { type: "section", small: true, title: "Can I use PRESNAP commercially?", text: "**It depends on how you use it.**\n\n**Hosted API:** The free Starter key is for personal, non-commercial use only. Commercial use of api.presnap.dev needs a paid plan. Builder and Pro aren't available yet, so email [support@presnap.dev] if you need commercial access now.\n\n**Self-hosting:** You can run PRESNAP yourself and use it commercially if you follow these licenses:" },
     {
       type: "list",
       items: [
