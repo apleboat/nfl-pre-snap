@@ -40,4 +40,3 @@ get-pip.py
 .env.*
 !.env.example
 
-.playwright-mcp
