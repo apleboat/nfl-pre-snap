@@ -176,11 +176,10 @@
   .hero > :global(.sky) > svg:last-child { transform: translate(-438px, -97px) scale(1.46); transform-origin: 0 0; }
   .hero > :global(.sky) > svg:nth-last-child(2) { transform: translate(-915px, -100px) scale(1.846); transform-origin: 0 0; }
   /* Paper draws the players larger than the field on phones. */
-  .stage g:is(:global(.quarterback), :global(.defender), :global(.receiver), :global(.pass)) { scale: none; transform-origin: 0 0; }
+  .stage g:is(:global(.quarterback), :global(.defender), :global(.receiver)) { scale: none; transform-origin: 0 0; }
   .stage :global(.quarterback) { transform: translate(-140px, -359px) scale(1.846); }
   .stage :global(.defender) { transform: translate(-1233px, -357px) scale(1.846); }
   .stage :global(.receiver) { transform: translate(-1224px, -357px) scale(1.846); }
-  .stage :global(.pass) { transform: translate(75px, -155px) scale(0.925, 1.24); }
 
   .field { border: 0; background: none; }
   .fieldInner { height: auto; aspect-ratio: 350 / 236; overflow: clip; border: 1px solid var(--line); border-radius: 10px; }

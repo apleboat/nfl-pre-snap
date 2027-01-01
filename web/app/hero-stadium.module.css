@@ -3,7 +3,7 @@
  * Nothing here stretches: the left side counts from the left edge, and data-right counts from the right edge.
  */
 .stadium { --field: 380px; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.stadium div, .stadium span, .pass i { position: absolute; }
+.stadium div, .stadium span { position: absolute; }
 /* The wrappers only group a side, so their parts are placed from .stadium. */
 .stadium > div:not([class]) { position: static; }
 
@@ -69,11 +69,6 @@
 .quarterback svg:first-child { left: -7px; }
 .receiver svg:first-child { left: 7px; }
 
-/* The endpoints move with the hand and ball. The arc stays below the buttons. */
-.pass { --climb: 71px; --fall: 80px; top: 270px; right: 33px; left: calc(var(--passer) + 93px); }
-.pass i { width: 6px; height: 4px; background: var(--pass-rise); }
-.pass i[data-falling] { background: var(--pass-fall); }
-
 @media (max-width: 1279px) {
   .defender { display: none; }
 }
@@ -96,7 +91,6 @@
   :is(.quarterback, .defender, .receiver) svg:first-child { width: 119px; }
   .quarterback svg:first-child { left: -9px; }
   .receiver svg:first-child { left: 8px; }
-  .pass { --climb: 52px; --fall: 64px; top: 268px; right: 61px; left: calc(var(--passer) + 111px); }
 }
 
 @media (max-width: 1199px) {

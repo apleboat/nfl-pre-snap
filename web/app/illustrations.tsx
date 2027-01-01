@@ -342,33 +342,6 @@ type PlayerColors = {
   pants?: string;
 };
 
-export function PassTrail({
-  x,
-  y,
-  scale = 1,
-  start = "var(--pass-rise)",
-  finish = "var(--pass-fall)",
-}: Placement & { start?: string; finish?: string }) {
-  return (
-    <svg
-      x={x}
-      y={y}
-      width={1180 * scale}
-      height={108 * scale}
-      viewBox="0 0 1180 108"
-    >
-      <path
-        fill={start}
-        d="M0 90h6v4h-6ZM13 86h6v4h-6ZM26 82h6v4h-6ZM39 78h6v4h-6ZM52 74h6v4h-6ZM65 70h6v4h-6ZM78 67h6v4h-6ZM91 63h6v4h-6ZM104 60h6v4h-6ZM117 57h6v4h-6ZM130 53h6v4h-6ZM143 50h6v4h-6ZM157 47h6v4h-6ZM170 44h6v4h-6ZM183 41h6v4h-6ZM196 39h6v4h-6ZM209 36h6v4h-6ZM222 33h6v4h-6ZM235 31h6v4h-6ZM248 28h6v4h-6ZM261 26h6v4h-6ZM274 24h6v4h-6ZM287 22h6v4h-6ZM300 20h6v4h-6ZM313 18h6v4h-6ZM326 16h6v4h-6ZM339 14h6v4h-6ZM352 13h6v4h-6ZM365 11h6v4h-6ZM378 10h6v4h-6ZM391 9h6v4h-6ZM404 7h6v4h-6ZM417 6h6v4h-6ZM430 5h6v4h-6ZM444 4h6v4h-6ZM457 3h6v4h-6ZM470 3h6v4h-6ZM483 2h6v4h-6ZM496 1h6v4h-6ZM509 1h6v4h-6ZM522 1h6v4h-6ZM535 0h6v4h-6ZM548 0h6v4h-6ZM561 0h6v4h-6Z"
-      />
-      <path
-        fill={finish}
-        d="M574 0h6v4h-6ZM587 0h6v4h-6ZM600 0h6v4h-6ZM613 1h6v4h-6ZM626 1h6v4h-6ZM639 2h6v4h-6ZM652 2h6v4h-6ZM665 3h6v4h-6ZM678 4h6v4h-6ZM691 4h6v4h-6ZM704 5h6v4h-6ZM717 6h6v4h-6ZM730 8h6v4h-6ZM744 9h6v4h-6ZM757 10h6v4h-6ZM770 12h6v4h-6ZM783 13h6v4h-6ZM796 15h6v4h-6ZM809 17h6v4h-6ZM822 18h6v4h-6ZM835 20h6v4h-6ZM848 22h6v4h-6ZM861 24h6v4h-6ZM874 27h6v4h-6ZM887 29h6v4h-6ZM900 31h6v4h-6ZM913 34h6v4h-6ZM926 37h6v4h-6ZM939 39h6v4h-6ZM952 42h6v4h-6ZM965 45h6v4h-6ZM978 48h6v4h-6ZM991 51h6v4h-6ZM1004 54h6v4h-6ZM1017 57h6v4h-6ZM1031 61h6v4h-6ZM1044 64h6v4h-6ZM1057 68h6v4h-6ZM1070 71h6v4h-6ZM1083 75h6v4h-6ZM1096 79h6v4h-6ZM1109 83h6v4h-6ZM1122 87h6v4h-6ZM1135 91h6v4h-6ZM1148 95h6v4h-6ZM1161 100h6v4h-6ZM1174 104h6v4h-6Z"
-      />
-    </svg>
-  );
-}
-
 const shortPasses = {
   wide: {
     width: 427.5, height: 67.5, viewBox: "0 0 570 90",
@@ -382,7 +355,7 @@ const shortPasses = {
   },
 };
 
-// A shorter throw than PassTrail, for the homepage field. Phones get a steeper one.
+// The throw on the homepage field. Phones get a steeper one.
 export function ShortPass({ x, y, shape }: Placement & { shape: keyof typeof shortPasses }) {
   const { rise, fall, ...size } = shortPasses[shape];
   return (

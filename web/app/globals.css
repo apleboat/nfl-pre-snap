@@ -484,7 +484,7 @@ section[id] {
   .wordmark {
     width: min(42vw, 150px);
   }
-  /* Enlarge the players on phones and keep the pass between their hands. */
+  /* Enlarge the players on phones. */
   .quarterback,
   .defender,
   .receiver {
@@ -498,9 +498,5 @@ section[id] {
   }
   .receiver {
     transform-origin: 1440px 428px;
-  }
-  .pass {
-    scale: 0.923 1.237;
-    transform-origin: 1061px 661px;
   }
 }
