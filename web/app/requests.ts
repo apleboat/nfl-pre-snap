@@ -1,4 +1,5 @@
 export const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
+export const siteUrl = "https://presnap.dev";
 /** The hosted API, as every code sample shows it. */
 export const publicApi = "https://api.presnap.dev";
 

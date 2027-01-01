@@ -26,6 +26,8 @@
 /* Below 1200px the field scales with the screen, so the horizon is a share of the width below the words. */
 .heroSky { z-index: -2; height: calc(100% + 20.06vw); }
 .heroCopy h1 { font: var(--headline)/var(--headline-line) var(--display); text-transform: uppercase; }
+/* The line breaks are in the text, so the headline is as tall before its font loads as after. */
+@media (min-width: 761px) { .heroCopy h1 { white-space: nowrap; } }
 .heroCopy h1 span { color: var(--green-on-color); }
 .heroCopy h1 + p { max-width: 490px; margin: 12px auto 20px; color: var(--soft); font-size: var(--lead); line-height: var(--lead-line); letter-spacing: -0.015em; }
 .heroCopy .actions { justify-content: center; gap: 12px; }

@@ -2,6 +2,7 @@ import type { Page } from "../../docs/content/types";
 
 export default {
   title: "Terms of use",
+  description: "The terms for using the PRESNAP website, docs and hosted API.",
   lead: "Effective date: December 31, 2026",
   blocks: [
     { type: "section", title: "Acceptance of Terms", text: "These Terms of Use apply to the website at https://presnap.dev, its documentation and the hosted API at `https://api.presnap.dev/api/v1` (together, the “Service”). The Service is operated by Rajvir Singh (“PRESNAP”, “we”, “us”).\n\nBy using the Service, you agree to these Terms. If you use the Service for an organization, you confirm that you are allowed to accept these Terms for that organization. If you do not agree, do not use the Service.\n\nOur [Privacy Policy] explains how we handle personal information." },

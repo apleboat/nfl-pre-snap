@@ -1,6 +1,7 @@
 import { Loader, Play } from "lucide-react";
 import { Query } from "./code-tabs";
 import styles from "./research.module.css";
+import { scrollable } from "./scrollable";
 
 export function RunButton({ running, onRun }: { running: boolean; onRun: () => void }) {
   return (
@@ -27,7 +28,7 @@ export default function RequestBar({ base, path, children }: { base?: string; pa
   return (
     <div className={styles.requestBar}>
       <span className={styles.get}>GET</span>
-      <code translate="no">
+      <code key={path} ref={scrollable} translate="no">
         {base && <span className={styles.wide}>{base}<wbr /></span>}{route}
         {query && <Query text={`?${query}`} />}
       </code>

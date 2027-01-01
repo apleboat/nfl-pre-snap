@@ -2,6 +2,7 @@ import type { Page } from "../../docs/content/types";
 
 export default {
   title: "Privacy policy",
+  description: "What information PRESNAP collects, why, and how it is used.",
   lead: "Effective date: December 31, 2026",
   blocks: [
     { type: "text", text: "This Privacy Policy explains what information Rajvir Singh (“PRESNAP”, “we”, “us”) collects when you use https://presnap.dev and the hosted API at `https://api.presnap.dev/api/v1`, and how we use it.\n\nThis policy does not cover copies of PRESNAP that other people host themselves. The operator of a self-hosted copy is responsible for that copy." },

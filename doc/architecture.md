@@ -264,6 +264,8 @@ Every page is public, in development and in production.
 | `/faq`, `/roadmap`, `/terms`, `/privacy`, `/data-credits` | `[slug]/page.tsx` |
 | `/get-key` | `get-key/page.tsx` |
 | `/dev` | `dev/page.tsx`, which redirects to `/` |
+| `/robots.txt`, `/sitemap.xml` | `robots.ts` and `sitemap.ts`, for search engines. The docs pages add themselves to the sitemap; add any other new page to `sitemap.ts` |
+| Any other address | `not-found.tsx`, with a 404 status |
 
 Pages load without the engine. The playground, Try it and `/get-key` need the [server variables](api-keys.md#6-how-the-website-uses-keys), on Vercel Preview as well as in production.
 
@@ -277,6 +279,8 @@ The [homepage walkthrough](homepage.md) covers how to run the page, follow a req
 - **On every page:** `site-footer.tsx`, with `footer-links.tsx`, `theme-switch.tsx` and `system-status.tsx`. `scroll-top.tsx` in the root layout starts refreshed pages and followed links at the top. The Back button still returns to the earlier spot. Code licenses, Security and Contributing open docs pages.
 - **Text pages:** `[slug]/page.tsx` serves `/faq`, `/roadmap`, `/terms`, `/privacy` and `/data-credits` with the docs blocks. Their words are in `[slug]/content/`. They describe the planned v1 launch. Don't deploy them before the hosted API, keys and plans work.
 - **Light and dark:** every color is a variable with two values in `globals.css`. Dark is the default. `theme.ts` applies a different choice before the first paint. The [light mode and footer walkthrough](light-mode.md) explains both parts.
+- **Link previews:** the metadata in `layout.tsx` covers every page, and `opengraph-image.png` is the picture shown when someone shares a link.
+- **Security headers:** `web/next.config.ts` sends them with every page.
 - **Visitor counts:** `<Analytics />` in `layout.tsx` sends page views to Vercel Web Analytics. In development it only logs them to the console.
 - **System status:** the footer reads the engine's `/actuator/health` once, when it comes near the screen. The answer includes the database but no details.
 - **Artwork:** `illustrations.tsx` has the drawings. `hero-stadium.tsx` places them from 1200px up at a fixed size, and `stadium.tsx` scales them as one picture on smaller screens. Below 1200px, the demo card sits under the players.
@@ -289,10 +293,10 @@ The [homepage walkthrough](homepage.md) covers how to run the page, follow a req
 The [playground walkthrough](playground.md) follows a request from the URL to the chart. The code is in `web/app/playground/`. Its season, position, team and player fields share `menu.tsx`, with `dropdown.tsx` for the fixed lists and `team-helmet.tsx` for the team icons.
 
 - **State:** `url-state.ts` keeps the feature and its choices in the URL, so links, reload and Back work.
-- **Requests:** `use-request.ts` ties each answer to the request that asked for it, so a slow answer can't replace a newer one.
+- **Requests:** `use-request.ts` ties each answer to the request that asked for it, so a slow answer can't replace a newer one. `recall` in `playground-client.ts` reuses answers for five minutes.
 - **Results:** `results.tsx` draws all six results. `teams.ts` holds the team colors for the result, its charts and the helmets.
 - **Comparisons:** Similar matchups uses the engine’s ordered games and summaries. Teammate absence looks up options before requesting the selected split and a Stats log for the chart. Unknown weeks stay out of both averages.
-- **Panels:** `player-picker.tsx` searches and remembers recent players in browser storage. `team-list.tsx` shows the chosen player's team as it was before the picked week. The week controls drive automatic requests after a 300ms pause. Result and Code share the third panel.
+- **Panels:** `player-picker.tsx` searches and remembers recent players in browser storage. `team-list.tsx` shows the chosen player's team as it was before the picked week. The week controls drive automatic requests after a 300ms pause, and the team list follows after a second. Result and Code share the third panel.
 - **Phones:** At 760px and narrower `phone-controls.tsx` replaces the sidebar and the week panel with two rows that stick to the top of the screen. It shares the state and requests of `playground.tsx`. `results.tsx` then shows one part of a result at a time, with `tabs.tsx` to switch. `use-phone.ts` tells the components which layout is on.
 
 ### Docs site

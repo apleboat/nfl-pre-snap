@@ -54,9 +54,11 @@
 .rows button[aria-pressed="true"] { background: var(--selected); color: var(--green); font-weight: 500; }
 
 /* The week */
-.week { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; height: 44px; border: 1px solid var(--field-edge); border-radius: 8px; background: var(--input); }
+.week { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; height: 44px; border: 1px solid var(--field-edge); border-radius: 8px; background: var(--input); }
 .week[data-open] { border-color: var(--green); outline: 1px solid var(--green); }
 .week > button { position: relative; display: grid; place-items: center; outline-offset: -2px; }
+/* The arrows take a tap on the border too, which makes them 44px tall. */
+.week > button:not(.field)::after { position: absolute; inset: -1px 0; content: ""; }
 .week > button:disabled { color: var(--unused); }
 .stripes { position: absolute; inset: 0; display: flex; }
 .stripes span { flex: 1; background: var(--week-unused-even); }

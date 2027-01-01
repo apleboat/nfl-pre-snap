@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { request } from "../playground-client";
+import { recall } from "../playground-client";
 import TeamHelmet from "../team-helmet";
 import { teamName, type Player } from "./player-picker";
 import type { Choice } from "./url-state";
@@ -7,6 +7,12 @@ import styles from "./playground.module.css";
 
 type Group = { window: string; players: Player[] };
 type Entry = Omit<Player, "name"> & { playerName: string };
+
+/** The team's four leaders by targets. A chosen player who isn't one of them goes first instead of the fourth. */
+function withChosen(chosen: Player, players: Player[]) {
+  const leaders = players.slice(0, 4);
+  return leaders.some(p => p.playerId === chosen.playerId) ? leaders : [chosen, ...leaders.slice(0, 3)];
+}
 
 /**
  * The chosen player, and their team's leaders unless the endpoint is about one player.
@@ -26,25 +32,39 @@ export function useRoster(choice: Choice, current?: Player) {
   useEffect(() => {
     if (visible || unassigned) return;
     let stale = false;
+    const leadersOf = (team: string) => recall(`/api/v1/teams/${encodeURIComponent(team)}/players?season=${season}${cutoff}`);
+    const show = (players: Player[]) => setGroup({ window: windowKey, players });
+
+    /** Most players stay on their team, so one request for its players is often enough. */
+    async function sameTeam() {
+      const team = group?.players.find(p => p.playerId === player)?.team;
+      if (absence || !team) return false;
+      const run = await leadersOf(team);
+      const players = "data" in run ? run.data as Player[] : [];
+      const chosen = players.find(p => p.playerId === player);
+      if (chosen && !stale) show(withChosen(chosen, players));
+      return chosen !== undefined;
+    }
+
     async function load() {
-      const directory = await request(`/api/v1/seasons/${season}/players?playerId=${encodeURIComponent(player)}${cutoff}`);
-      if (stale || !("data" in directory)) return;
+      if (await sameTeam() || stale) return;
+      const directory = await recall(`/api/v1/seasons/${season}/players?playerId=${encodeURIComponent(player)}${cutoff}`);
+      if (stale) return;
+      if ("error" in directory && directory.retryIn) timer = setTimeout(load, (directory.retryIn + 1) * 1000);
+      if (!("data" in directory)) return;
       const entry = (directory.data as Entry[]).find(p => p.playerId === player);
       if (!entry) return;
       const chosen: Player = { playerId: player, name: entry.playerName, team: entry.team, position: entry.position };
       let players = [chosen];
       if (!absence && entry.team) {
-        const run = await request(`/api/v1/teams/${encodeURIComponent(entry.team)}/players?season=${season}${cutoff}`);
+        const run = await leadersOf(entry.team);
         if (stale) return;
-        if ("data" in run) {
-          const leaders = (run.data as Player[]).slice(0, 4);
-          players = leaders.some(p => p.playerId === player) ? leaders : [chosen, ...leaders.slice(0, 3)];
-        }
+        if ("data" in run) players = withChosen(chosen, run.data as Player[]);
       }
-      setGroup({ window: windowKey, players });
+      show(players);
     }
     // Quick week changes only ask for the last one, so they don't use up the visitor's request limit.
-    const timer = setTimeout(load, group ? 300 : 0);
+    let timer = setTimeout(load, group ? 1000 : 0);
     return () => { stale = true; clearTimeout(timer); };
   }, [visible, group, windowKey, player, season, cutoff, absence, unassigned]);
 

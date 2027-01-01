@@ -11,6 +11,8 @@ const support = "support@presnap.dev";
 export default function KeyForm() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  /** Whether the email caused the error. If the server did, the field stays as it is. */
+  const [badEmail, setBadEmail] = useState(false);
   const [key, setKey] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const result = useRef<HTMLHeadingElement>(null);
@@ -20,18 +22,20 @@ export default function KeyForm() {
     if (key) result.current?.focus();
   }, [key]);
 
-  function fail(text: string) {
+  function fail(text: string, email = false) {
     setError(text);
-    field.current?.focus();
+    setBadEmail(email);
+    if (email) field.current?.focus();
   }
 
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending) return;
-    if (!field.current?.value.trim() || !field.current.validity.valid) return fail("Enter an email address, such as you@example.com.");
+    if (!field.current?.value.trim() || !field.current.validity.valid) return fail("Enter an email address, such as you@example.com.", true);
     const values = Object.fromEntries(new FormData(event.currentTarget));
     setSending(true);
     setError("");
+    setBadEmail(false);
     try {
       const response = await fetch("/api/keys", {
         method: "POST",
@@ -41,7 +45,7 @@ export default function KeyForm() {
       });
       const data = await response.json();
       if (response.ok) setKey(data.apiKey);
-      else fail(data.detail);
+      else fail(data.detail, /EMAIL/.test(data.code));
     } catch {
       fail("We couldn’t reach the server. Check your connection and try again.");
     } finally {
@@ -70,7 +74,7 @@ export default function KeyForm() {
       <label htmlFor="email">Email</label>
       <input
         ref={field} id="email" name="email" type="email" autoComplete="email" maxLength={254} placeholder="you@example.com"
-        aria-invalid={error ? true : undefined} aria-describedby={error ? "email-error" : undefined}
+        aria-invalid={badEmail || undefined} aria-describedby={badEmail ? "email-error" : undefined}
       />
       {error && (
         <p id="email-error" role="alert" className={styles.error}>

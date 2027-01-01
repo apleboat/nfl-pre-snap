@@ -167,9 +167,9 @@
   .head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .head p svg { flex: none; }
   .toggleOne, .block button {
-    height: 40px; padding-inline: 12px; border: 1px solid var(--field-edge); border-radius: 8px; font-weight: 500;
+    height: 44px; padding-inline: 12px; border: 1px solid var(--field-edge); border-radius: 8px; font-weight: 500;
   }
-  .toggleOne { margin-top: 3px; }
+  .toggleOne { margin-top: 1px; }
   .head h2 { white-space: normal; }
   .toggleOne:hover { background: var(--row-hover); }
   .block { justify-items: start; gap: 4px; padding: 16px; }
@@ -217,8 +217,8 @@
   .tabs { display: flex; flex: 0 1 auto; gap: 16px; align-self: stretch; min-width: 0; margin-bottom: -1px; overflow-x: auto; scrollbar-width: none; }
   .tabs button { flex: none; border-block: 2px solid transparent; color: var(--soft); white-space: nowrap; outline-offset: -4px; }
   .tabs button[aria-selected="true"] { border-bottom-color: var(--green); color: var(--ink); font-weight: 600; }
-  .pager { flex: none; margin-right: -10px; }
-  .pager button { width: 36px; height: 44px; }
+  .pager { flex: none; margin-right: -14px; }
+  .pager button { width: 44px; height: 44px; }
   .pager button:disabled { color: var(--unused); }
 
   .chart, .chart[data-season] { padding: 12px 16px; --height: 88px; }

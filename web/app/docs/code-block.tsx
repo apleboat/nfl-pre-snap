@@ -2,6 +2,7 @@
 
 import CodeTabs from "../code-tabs";
 import CopyButton from "../copy-button";
+import { scrollable } from "../scrollable";
 import styles from "./blocks.module.css";
 import { languages, type Language } from "./request-code";
 import { useLanguage } from "./use-language";
@@ -16,11 +17,6 @@ function Highlighted({ text }: { text: string }) {
       : index % 4 === 1 ? <span key={index} className={styles.comment}>{part}</span>
       : index % 4 === 3 ? <span key={index} className={styles.string}>{part}</span>
       : part);
-}
-
-/** Lets the keyboard scroll the code, only when it doesn’t fit its box. */
-function scrollable(box: HTMLPreElement | null) {
-  if (box && (box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight)) box.tabIndex = 0;
 }
 
 export default function CodeBlock({ code, title, status, copy, flush }: {
@@ -50,7 +46,7 @@ export default function CodeBlock({ code, title, status, copy, flush }: {
             : <p>{title}</p>}
         <CopyButton key={text} text={copy ?? text} label={`Copy ${name}`}><span className={styles.wide}>Copy</span></CopyButton>
       </div>
-      <pre key={text} ref={scrollable} translate="no" aria-label={name}><code><Highlighted text={text} /></code></pre>
+      <pre key={text} ref={scrollable} translate="no" role="group" aria-label={name}><code><Highlighted text={text} /></code></pre>
     </div>
   );
 }
