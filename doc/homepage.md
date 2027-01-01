@@ -63,12 +63,12 @@ Null and zero mean different things. Week 1 has no earlier games, so its average
 
 The hero has two stadiums, and CSS shows one of them:
 
-- **1200px and wider:** [`hero-stadium.tsx`](../web/app/hero-stadium.tsx). Each piece keeps its size and is pinned to the left or right edge. A wider window adds field between the two sides instead of making the pixels bigger. The dashes of the pass are placed by percentage, so the pass always runs from the quarterback's hand to the ball.
+- **1200px and wider:** [`hero-stadium.tsx`](../web/app/hero-stadium.tsx). Each piece keeps its size and is pinned to the left or right edge. A wider window adds field between the two sides instead of making the pixels bigger.
 - **Below 1200px:** `<Stadium />` from `stadium.tsx`, one picture that scales with the window. The demo card sits under the players.
 
 Desktop uses one layout from 1200px up. The 72px nav sits over a 764px hero. From the top of that hero, the headline starts at 40px, the 816px-wide card starts at 306px and the field begins at 380px. Switching tabs keeps the card at 350px. Code scrolls inside it. The week and request share one row, with the week strip under “Games used”.
 
-At 1600px only the players, their shadows and the endpoints of the pass change. The players use Paper’s 0.56 and 0.67 scales. The original SVGs use three pixels per square, so the CSS applies those scales to the four-pixel grid dimensions in the design. Below 1280px the defender hides to leave room for the catch.
+At 1600px only the players and their shadows change. The players use Paper’s 0.56 and 0.67 scales. The original SVGs use three pixels per square, so the CSS applies those scales to the four-pixel grid dimensions in the design. Below 1280px the defender hides to leave room for the catch.
 
 `--page-width` in `globals.css` caps content at 1184px. The same file defines the headline, title, body, control, code and chart sizes shared with the playground and docs. The phone rules change those variables at 760px. Keep the stadium’s painted yard numbers separate from interface text.
 
@@ -76,7 +76,7 @@ By day the same pieces show a blue sky, sun and clouds. [Light mode and footer](
 
 ## 7. Check the layout
 
-At 1440×800, the card should end at y = 728. Switch between all presets and response tabs, then press Run. The card should stay still and GET should stay on one line. At 1728px the field gets wider while the card keeps its width. At 390px check the pass above the stacked controls. Scroll to the cutoff field and check that both teams stand above the week labels.
+At 1440×800, the card should end at y = 728. Switch between all presets and response tabs, then press Run. The card should stay still and GET should stay on one line. At 1728px the field gets wider while the card keeps its width. At 390px check the players above the stacked controls. Scroll to the cutoff field and check that both teams stand above the week labels.
 
 ## 8. Change something
 

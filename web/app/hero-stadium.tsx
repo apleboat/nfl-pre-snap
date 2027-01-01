@@ -48,18 +48,6 @@ function UpperDeck() {
 }
 
 /**
- * The pass, as dashes from the throw to the catch. `drop` is how far a dash is below the top of the arc:
- * a share of the climb before the top, and of the fall after it.
- */
-const TOP = 0.476;
-const dashes = Array.from({ length: 100 }, (_, index) => {
-  const along = index / 99;
-  const falling = along >= TOP;
-  const drop = (falling ? (along - TOP) / (1 - TOP) : (TOP - along) / TOP) ** 2;
-  return { left: `${along * 100}%`, top: `round(${drop.toFixed(4)} * var(${falling ? "--fall" : "--climb"}), 1px)`, falling };
-});
-
-/**
  * The homepage stadium on screens 1200px and wider. Each side is pinned to its own edge at a fixed size, so a wider
  * screen shows more field instead of bigger pixels. Smaller screens use Stadium, which scales as one picture.
  */
@@ -91,9 +79,6 @@ export default function HeroStadium() {
       <div className={styles.quarterback}><PlayerShadow /><ReleaseQuarterback /></div>
       <div className={styles.defender}><PlayerShadow /><TrailDefender /></div>
       <div className={styles.receiver}><PlayerShadow /><StrideReceiver /></div>
-      <div className={styles.pass}>
-        {dashes.map(({ left, top, falling }) => <i key={left} data-falling={falling || undefined} style={{ left, top }} />)}
-      </div>
     </div>
   );
 }

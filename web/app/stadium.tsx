@@ -3,7 +3,6 @@ import {
   Floodlight,
   Moon,
   NightSky,
-  PassTrail,
   PlayerShadow,
   ReleaseQuarterback,
   StrideReceiver,
@@ -24,8 +23,7 @@ export function Sky() {
 }
 
 export function Stadium() {
-  // Paper's field starts at y=233. Keep the players aligned with the pass
-  // when the console moves below the field on narrow screens.
+  // Paper's field starts at y=233.
   return (
     <svg className="stadium" aria-hidden="true" viewBox="0 0 1440 682">
       <Floodlight />
@@ -47,9 +45,6 @@ export function Stadium() {
         <g className="receiver">
           <PlayerShadow x={1288} y={467} scale={0.85} />
           <StrideReceiver x={1279} y={343} />
-        </g>
-        <g className="pass">
-          <PassTrail x={230} y={231} />
         </g>
       </g>
     </svg>
