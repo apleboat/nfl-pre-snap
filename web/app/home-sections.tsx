@@ -15,10 +15,11 @@ import {
   Holder,
   Kicker,
   KickTrail,
-  LoadedQuarterback,
   NightSky,
+  OverShoulderReceiver,
   PlayerShadow,
-  PressDefender,
+  ReleaseQuarterback,
+  ShortPass,
   SwatDefender,
   Sun,
   Turf,
@@ -126,10 +127,20 @@ export function NothingPastTheLine() {
             </div>
             <p className={styles.narrow}>W{matchup.week} to W{LAST_WEEK}</p>
           </div>
-          <svg aria-hidden="true" viewBox="0 0 1184 356">
-            <g className={styles.loaded}><LoadedQuarterback x={484} y={148} /></g>
-            <g className={styles.press}><PressDefender x={694} y={184} /></g>
-            <g className={styles.swat}><SwatDefender x={952} y={140} /></g>
+          <svg aria-hidden="true" className={styles.wide} viewBox="0 0 1184 356">
+            <ShortPass shape="wide" x={648} y={125} />
+            <ReleaseQuarterback x={497} y={184} scale={172 / 150} />
+            <g transform="rotate(20 1095 149.5)"><Football x={1076} y={139} scale={0.86} /></g>
+            <SwatDefender x={912} y={170.24} scale={0.86} pants="var(--day-pants)" />
+            <OverShoulderReceiver x={1053} y={156.48} scale={0.86} pants="var(--day-pants)" highlight="var(--day-gloves)" />
+          </svg>
+          {/* Phones draw the same play closer together. */}
+          <svg aria-hidden="true" className={styles.narrow} viewBox="0 0 348 234">
+            <ShortPass shape="phone" x={196} y={72} />
+            <ReleaseQuarterback x={132} y={117} scale={76 / 150} />
+            <g transform="rotate(20 312.5 99.5)"><Football x={304} y={95} scale={0.38} /></g>
+            <SwatDefender x={233} y={110.92} scale={0.38} pants="var(--day-pants)" />
+            <OverShoulderReceiver x={295} y={104.84} scale={0.38} pants="var(--day-pants)" highlight="var(--day-gloves)" />
           </svg>
         </div>
       </div>

@@ -216,6 +216,9 @@
   --shadow-center: light-dark(#357f34, #0a1b0f);
   --pass-rise: light-dark(#1a7431, #4d8f49);
   --pass-fall: light-dark(#2e8b3d, #85d26b);
+  /* White pants and pale gloves, darker by day so they show on the pale side of the homepage field. */
+  --day-pants: light-dark(#d9e4dc, #f6fff3);
+  --day-gloves: light-dark(#8bd64a, #bafb7a);
   --goal-post: light-dark(#f2b90f, #dde6dc);
   --goal-post-shade: light-dark(#b07a00, #647483);
   /* Menus in the top bar. Their yard lines use the footer's colors. */
