@@ -60,12 +60,7 @@
 .out > div span + span { border-left: 1px solid var(--line-faint); }
 .out > div span:first-child { color: var(--green); }
 /* The art ends at the players' feet, just above the week labels. */
-.fieldInner > svg { position: absolute; bottom: 64px; left: 0; width: 100%; height: auto; pointer-events: none; }
-
-@media (min-width: 761px) {
-  .fieldInner > svg { bottom: 62px; }
-  .fieldInner g { transform-box: fill-box; transform-origin: bottom left; scale: .86; }
-}
+.fieldInner > svg { position: absolute; bottom: 62px; left: 0; width: 100%; height: auto; pointer-events: none; }
 
 .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; padding-top: 44px; }
 .how .number { display: none; }
@@ -199,10 +194,7 @@
   .out p { margin: 0; }
   .out p, .out p + p { font-size: var(--ui); font-weight: 500; line-height: var(--ui-line); }
   .out > .wide { display: none; }
-  .fieldInner > svg { bottom: 41px; overflow: visible; }
-  .loaded { transform: translate(-675px, -431px) scale(2.21); }
-  .press { transform: translate(-724px, -431px) scale(2.21); }
-  .swat { display: none; }
+  .fieldInner > svg { bottom: 0; }
 
   .how { grid-template-columns: 1fr; gap: 26px; padding-top: 30px; }
   .how li { display: flex; gap: 14px; }
