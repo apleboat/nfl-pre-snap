@@ -2,7 +2,7 @@
 .hero {
   --horizon: 184px;
   position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between;
-  height: 288px; padding: 32px; overflow: clip; border-radius: 12px;
+  height: 288px; padding: 32px; overflow: clip; border-radius: 12px; container-type: inline-size;
 }
 .art { position: absolute; inset: 0; z-index: -1; }
 .art > div { position: absolute; }
@@ -10,9 +10,10 @@
 .sky { top: 0; left: -260px; }
 .daySky { height: var(--horizon); }
 .cloud { top: 20px; right: 480px; }
-.sun { top: 30px; right: 436px; }
+/* The sun and the stand move right as the card gets narrower, to stay clear of the words. 100cqw is the card inside its padding. */
+.sun { top: 30px; right: calc(436px - clamp(0px, 944px - 100cqw, 224px)); }
 .light { top: 20px; right: 342px; }
-.stand { top: calc(var(--horizon) - 217px); right: -48px; }
+.stand { top: calc(var(--horizon) - 217px); right: calc(-48px - clamp(0px, 850px - 100cqw, 130px)); }
 .turf { top: var(--horizon); left: 0; }
 .shadow { top: 250px; right: 122px; }
 .shadow svg { width: 136px; height: auto; }
@@ -30,10 +31,13 @@
 .actions a:first-child { border-color: var(--green); background: var(--green); color: var(--on-green); }
 .actions a:hover { filter: brightness(1.15); }
 
+/* No room for these beside the words. */
+@container (max-width: 943px) { .cloud, .light { display: none; } }
+
 @media (max-width: 760px) {
   .hero { --horizon: 292px; height: 440px; padding: 20px; }
   .sky { left: -700px; }
-  .light { top: 150px; right: -6px; }
+  .light { display: block; top: 150px; right: -6px; }
   .cloud { display: none; }
   .sun { top: 164px; right: 24px; }
   .stand { right: -286px; }

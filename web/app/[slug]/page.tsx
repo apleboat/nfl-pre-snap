@@ -26,7 +26,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = pages[(await params).slug];
-  return page && { title: `${page.title} | PRESNAP`, description: page.lead };
+  return page && { title: `${page.title} | PRESNAP`, description: page.description ?? page.lead };
 }
 
 export default async function TextPage({ params }: Props) {

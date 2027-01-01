@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { ArrowUpRight } from "lucide-react";
 import type { Absence } from "../api-types";
 import Dropdown from "../dropdown";
-import { request } from "../playground-client";
+import { recall } from "../playground-client";
 import { features } from "../site-links";
 import TeamHelmet from "../team-helmet";
 import { city, teams } from "../teams";
@@ -45,7 +45,7 @@ type Calendar = { seasons: number[]; current?: { season: number; week: number } 
 function useCalendar() {
   const [calendar, setCalendar] = useState<Calendar>();
   useEffect(() => {
-    Promise.all([request("/api/v1/seasons"), request("/api/v1/seasons/current")]).then(([list, now]) => {
+    Promise.all([recall("/api/v1/seasons"), recall("/api/v1/seasons/current")]).then(([list, now]) => {
       const current = "data" in now ? (now.data as { season: number | null; week: number | null }) : undefined;
       setCalendar({
         seasons: "data" in list ? (list.data as number[]) : [],
@@ -164,6 +164,14 @@ function Builder({ calendar }: { calendar?: Calendar }) {
     window.addEventListener("popstate", reset);
     return () => window.removeEventListener("popstate", reset);
   }, []);
+
+  // After the visitor's limit for the minute, the same request goes out again by itself.
+  const retryIn = !pending && answer && "error" in answer.run ? answer.run.retryIn : undefined;
+  useEffect(() => {
+    if (!retryIn) return;
+    const timer = setTimeout(() => setAttempt((count) => count + 1), (retryIn + 1) * 1000);
+    return () => clearTimeout(timer);
+  }, [retryIn, answer]);
 
   useEffect(() => {
     result.current?.scrollTo(0, 0);
@@ -331,8 +339,8 @@ function Builder({ calendar }: { calendar?: Calendar }) {
           >
             {!notice && answer && "error" in answer.run ? (
               <div className={styles.block}>
-                <h2>That request didn’t work</h2>
-                <p>{answer.run.error}</p>
+                <h2>{retryIn ? "Request limit reached" : "That request didn’t work"}</h2>
+                <p>{answer.run.error}{retryIn && " The result will load by itself when the minute is up."}</p>
                 <button className="action secondary" disabled={pending} onClick={() => setAttempt(attempt + 1)}>
                   Try again
                 </button>

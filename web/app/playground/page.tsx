@@ -8,7 +8,10 @@ import SiteNav from "../site-nav";
 import Playground from "./playground";
 import styles from "./playground.module.css";
 
-export const metadata: Metadata = { title: "Playground | PRESNAP" };
+export const metadata: Metadata = {
+  title: "Playground | PRESNAP",
+  description: "Try every PRESNAP endpoint with real NFL data. Pick a player and a week to see stats, matchups and role changes.",
+};
 
 /** Each piece is placed on its own, so the field can fill wide screens while the art keeps its size. */
 function Stadium() {

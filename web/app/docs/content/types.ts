@@ -47,6 +47,8 @@ export type Field = { name: string; value?: string; placeholder?: string; option
 export type Page = {
   title: string;
   lead: string;
+  /** For search engines and link previews, when the lead doesn’t describe the page. */
+  description?: string;
   blocks: Block[];
   /** For API pages: the path after /api/v1, and the form that sends a real request. */
   api?: { path: string; fields: Field[]; example: string };

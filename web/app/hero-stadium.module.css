@@ -22,8 +22,9 @@
 
 .light { top: calc(var(--field) - 510px); left: -10px; }
 .light[data-right] { right: -9px; left: auto; }
-.smallLight { top: calc(var(--field) - 309px); left: 196px; }
-.smallLight[data-right] { right: 196px; left: auto; }
+/* Closer to the edge on narrow screens, to stay clear of the headline */
+.smallLight { --edge: min(196px, 50% - 430px); top: calc(var(--field) - 309px); left: var(--edge); }
+.smallLight[data-right] { right: var(--edge); left: auto; }
 .deck { top: calc(var(--field) - 368px); left: 0; }
 .deck[data-right] { right: 0; left: auto; scale: -1 1; }
 .stand { top: calc(var(--field) - 218px); left: 0; }
@@ -75,6 +76,11 @@
 
 @media (max-width: 1279px) {
   .defender { display: none; }
+}
+
+/* No room beside the logo and the Get API key button. */
+@media (max-width: 1409px) {
+  .light { display: none; }
 }
 
 @media (max-width: 1439px) {

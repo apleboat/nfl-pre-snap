@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Absence, Stats } from "../api-types";
 import { toHref, toPath, type Choice } from "./url-state";
-import { request, type Run } from "../playground-client";
+import { recall, request, type Run } from "../playground-client";
 
 const waiting: Run = { running: true };
 
@@ -33,25 +33,47 @@ type Answer = {
   stats?: Stats;
 };
 
+type Teammate = Absence["teammateOptions"][number];
+
+const getsTheBall = ({ position }: Teammate) => ["QB", "RB", "FB", "WR", "TE"].includes(position ?? "");
+
+/** The teammate with the most targets, for when nobody has a confirmed absence to suggest. */
+async function leader(choice: Choice, options: Teammate[]) {
+  const log = await recall(toPath({ ...choice, feature: "stats" }));
+  const team = "data" in log && (log.data as Stats).games.at(-1)?.team;
+  if (!team) return;
+  const players = await recall(`/api/v1/teams/${encodeURIComponent(team)}/players?season=${choice.season}&week=${choice.week}`);
+  if (!("data" in players)) return;
+  for (const { playerId } of players.data as { playerId: string }[]) {
+    const teammate = options.find((t) => t.playerId === playerId);
+    if (teammate) return teammate;
+  }
+}
+
 // The engine returns suggestions only when "without" is omitted. Validate a
 // shared selection against this window before asking for its split.
 async function load(choice: Choice, stale: () => boolean): Promise<Answer> {
-  if (choice.feature !== "absence") return { choice, run: await request(toPath(choice)) };
+  if (choice.feature !== "absence") return { choice, run: await recall(toPath(choice)) };
   const base = { ...choice, without: "" };
-  const directory = await request(toPath(base));
+  const directory = await recall(toPath(base));
   if (!("data" in directory) || stale()) return { choice, run: directory };
   const { teammateOptions, suggestedTeammates } = directory.data as Absence;
   const ids = new Set(suggestedTeammates.map(({ teammate }) => teammate.playerId));
+  const others = teammateOptions.filter((t) => !ids.has(t.playerId));
   const options = [
     ...suggestedTeammates.map((s) => s.teammate),
-    ...teammateOptions.filter((t) => !ids.has(t.playerId)),
+    ...others.filter(getsTheBall),
+    ...others.filter((t) => !getsTheBall(t)),
   ];
-  const without = options.find((t) => t.playerId === choice.without)?.playerId ?? options[0]?.playerId;
+  const without = (options.find((t) => t.playerId === choice.without)
+    ?? suggestedTeammates[0]?.teammate
+    ?? await leader(choice, options)
+    ?? options[0])?.playerId;
   if (!without) return { choice: base, run: directory, options };
   const selected = { ...choice, without };
   const [run, log] = await Promise.all([
-    request(toPath(selected)),
-    request(toPath({ ...choice, feature: "stats" })),
+    recall(toPath(selected)),
+    recall(toPath({ ...choice, feature: "stats" })),
   ]);
   return { choice: selected, run, options, stats: "data" in log ? (log.data as Stats) : undefined };
 }
