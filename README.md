@@ -25,11 +25,11 @@ PRESNAP is a point-in-time NFL pregame research API: query historical player sta
 
 ## Demos
 
-**Make your first API call** (58 seconds, with sound): get a free key, find a player, then ask about a matchup before Week 6.
+**Make your first API call**
 
 https://github.com/user-attachments/assets/a7ef6e99-154c-42e8-a589-21bf8fa1e4ab
 
-**Tour the playground** (54 seconds, with sound): try every endpoint in the browser, move the cutoff week and copy the code. No key needed.
+**Tour the playground** 
 
 https://github.com/user-attachments/assets/fceca0f0-1d71-46cd-9706-63e1f7e98b14
 
